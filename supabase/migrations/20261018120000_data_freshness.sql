@@ -11,3 +11,6 @@ $$;
 
 revoke all on function public.data_freshness() from public;
 grant execute on function public.data_freshness() to authenticated;
+
+-- Supabase grants EXECUTE to anon by default; revoke so only logged-in users can call it.
+revoke execute on function public.data_freshness() from anon;
