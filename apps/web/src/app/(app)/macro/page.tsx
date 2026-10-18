@@ -1,16 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { MacroCharts } from '@/components/MacroCharts';
-import { MarketCharts } from '@/components/MarketCharts';
-import { MarketHeatmap } from '@/components/MarketHeatmap';
-import { TaiwanOverview, UsMacroOverview } from '@/components/MarketOverview';
-import { UsIndices } from '@/components/UsIndices';
+import { TaiwanMarket } from '@/components/TaiwanMarket';
+import { UsMarket } from '@/components/UsMarket';
 
 type Tab = 'tw' | 'us';
 const TABS: { key: Tab; label: string; hint: string }[] = [
-  { key: 'tw', label: '台股', hint: '期貨、選擇權與全市場資金流向' },
-  { key: 'us', label: '美國', hint: '美股四大指數與重大經濟數據' },
+  { key: 'tw', label: '台股', hint: '期貨、選擇權與全市場資金流向;每份數據配一張圖' },
+  { key: 'us', label: '美國', hint: '美股四大指數與重大經濟數據;每份數據配一張圖' },
 ];
 const STORE = 'zys-macro-tab';
 
@@ -51,19 +48,7 @@ export default function MacroPage() {
         <span className="text-sm text-ink-faint">{TABS.find((t) => t.key === tab)!.hint}</span>
       </div>
 
-      {tab === 'tw' ? (
-        <>
-          <TaiwanOverview />
-          <MarketHeatmap />
-          <MarketCharts />
-        </>
-      ) : (
-        <>
-          <UsIndices />
-          <UsMacroOverview />
-          <MacroCharts />
-        </>
-      )}
+      {tab === 'tw' ? <TaiwanMarket /> : <UsMarket />}
     </div>
   );
 }

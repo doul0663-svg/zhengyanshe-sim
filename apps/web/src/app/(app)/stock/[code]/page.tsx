@@ -18,6 +18,7 @@ import { isStale, useAccount, useOrders, usePositions, useQuotes } from '@/lib/h
 import { supabase } from '@/lib/supabase/client';
 import { useChartData } from '@/lib/useChartData';
 import { useIndexBars } from '@/lib/useIndexBars';
+import { fmtUpdated, latestOf, useFreshness } from '@/lib/useFreshness';
 import { COMPARE_NOTE, alignIndexClose, periodCompare } from '@zys/shared';
 import { useChipData } from '@/lib/useChipData';
 import { useCompanyProfile } from '@/lib/useCompanyProfile';
@@ -256,12 +257,15 @@ function useCompare(chart: ReturnType<typeof useChartData>) {
   const indexClose = useMemo(() => (on && bars && idx.data && idx.data.length > 0 ? alignIndexClose(bars.map((b) => b.date), idx.data) : null), [on, bars, idx.data]);
   const closes = useMemo(() => (bars ? bars.map((b) => b.close as number | null) : []), [bars]);
   const periods = useMemo(() => (indexClose ? [5, 20, 60].map((n) => periodCompare(closes, indexClose, n)) : []), [indexClose, closes]);
-  return { on, toggle, indexClose, periods, loaded: idx.data !== null, missing: idx.data !== null && idx.data.length === 0, error: idx.error };
+  const lastIndexDate = idx.data && idx.data.length > 0 ? idx.data[idx.data.length - 1]!.date : null;
+  return { on, toggle, indexClose, periods, lastIndexDate, loaded: idx.data !== null, missing: idx.data !== null && idx.data.length === 0, error: idx.error };
 }
 
 const sp = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
 
 function ComparePanel({ cmp }: { cmp: ReturnType<typeof useCompare> }) {
+  const fresh = useFreshness();
+  const indexUpdated = fmtUpdated(latestOf(fresh.data, 'index_daily'));
   return (
     <div className="card space-y-3 p-4">
       <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -296,6 +300,7 @@ function ComparePanel({ cmp }: { cmp: ReturnType<typeof useCompare> }) {
               );
             })}
           </div>
+          <p className="text-xs text-ink-faint">大盤(加權指數)資料日 {cmp.lastIndexDate ?? '—'}{indexUpdated ? ` · 更新於 ${indexUpdated}` : ''} · 資料來源:臺灣證券交易所</p>
           <p className="text-xs text-ink-faint">{COMPARE_NOTE}</p>
         </>
       )}

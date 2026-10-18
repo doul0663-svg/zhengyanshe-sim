@@ -34,6 +34,8 @@ interface Props {
   /** 預設顯示最近幾根(沒有操作時);預設 25,和其他圖表一致 */
   height?: number;
   note?: string;
+  /** 放在別的卡片裡時不再自己加邊框 */
+  bare?: boolean;
 }
 
 const FULL_HEIGHT = 'max(260px, 60vh)';
@@ -42,7 +44,7 @@ const FULL_HEIGHT = 'max(260px, 60vh)';
  * 通用走勢圖(K 線 / 折線 / 長條),操作方式與個股圖表一致:預設最近 25 根、可縮放拖曳(有極限、不彈回)、可全螢幕。
  * 父元件每次重繪都會產生新的陣列,所以用資料內容算出的 key 決定要不要重建圖表,避免縮放位置被重置。
  */
-export function SeriesChart({ title, series, refLines = [], height = 220, note }: Props) {
+export function SeriesChart({ title, series, refLines = [], height = 220, note, bare = false }: Props) {
   const el = useRef<HTMLDivElement | null>(null);
   const key = useMemo(
     () => series.map((s) => `${s.id}:${s.data.length}:${s.data[s.data.length - 1]?.time ?? ''}:${JSON.stringify(s.data[s.data.length - 1] ?? '')}`).join('|') + refLines.map((r) => r.value).join(','),
@@ -112,7 +114,7 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note }
   return (
     <ChartFrame title={title}>
       {(full) => (
-        <div className="card overflow-hidden">
+        <div className={bare ? 'overflow-hidden rounded-md border border-line' : 'card overflow-hidden'}>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 pt-2 pr-20 text-xs">
             <span className="font-medium text-ink-soft">{title}</span>
             {series.map((s) => (

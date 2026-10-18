@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { aggregateIndustries, changePct, industryNet, netValue, squarify, type FlowMode, type HeatStock, type IndustryAgg, type Rect } from '@zys/shared';
 import { useHeatmap } from '@/lib/useHeatmap';
+import { fmtUpdated } from '@/lib/useFreshness';
 import { ChartFrame } from './ChartFrame';
 
 type Mode = 'change' | FlowMode;
@@ -107,7 +108,7 @@ export function MarketHeatmap() {
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">資金流向熱力圖{data ? <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {data.date}</span> : null}</h2>
+        <h2 className="text-lg font-bold">資金流向熱力圖{data ? <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {data.date} · 更新於 {fmtUpdated(data.computedAt)}</span> : null}</h2>
         <div className="flex gap-1" role="tablist" aria-label="熱力圖顯示方式">
           {MODES.map((m) => (
             <button
