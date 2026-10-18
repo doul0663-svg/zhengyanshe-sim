@@ -1,0 +1,22 @@
+# 台指期日夜盤、Put/Call Ratio、法人期貨部位,以及美國總經數據的實際值與 FOMC 利率。
+# 台北時間:06:10(週二至週六,夜盤收盤後)、15:20、17:20、20:40、21:40(平日;美國數據 20:30 或 21:30 公布)、
+# 每天 02:10 與 03:10(FOMC 決策 14:00 美東時間)。這些工作每次都會執行,重複執行不會出錯。
+name: 期貨與總經
+
+on:
+  schedule:
+    - cron: '10 22 * * 0-4'
+    - cron: '20 7 * * 1-5'
+    - cron: '20 9 * * 1-5'
+    - cron: '40 12 * * 1-5'
+    - cron: '40 13 * * 1-5'
+    - cron: '10 18 * * *'
+    - cron: '10 19 * * *'
+  workflow_dispatch:
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: futures macro
+    secrets: inherit

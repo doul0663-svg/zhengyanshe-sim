@@ -1,0 +1,16 @@
+# 融資融券(官方約 21:30 後公布)。台北時間 21:35、22:35(平日);22:35 是最後一次機會。
+name: 融資融券
+
+on:
+  schedule:
+    - cron: '35 13 * * 1-5'
+    - cron: '35 14 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: chips-margin
+      final: ${{ github.event.schedule == '35 14 * * 1-5' && 'chips-margin' || '' }}
+    secrets: inherit

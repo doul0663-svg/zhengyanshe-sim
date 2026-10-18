@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+scratch
+node_modules
+**/node_modules
+.next
+**/.next
+.vercel

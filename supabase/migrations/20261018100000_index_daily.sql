@@ -1,0 +1,5 @@
+﻿-- Taiwan weighted index (TAIEX) daily OHLC, written by the worker (service role); logged-in users can read. Re-runnable.
+create table if not exists public.index_daily (date date primary key, open numeric not null, high numeric not null, low numeric not null, close numeric not null);
+alter table public.index_daily enable row level security;
+drop policy if exists "login read" on public.index_daily;
+create policy "login read" on public.index_daily for select to authenticated using (true);

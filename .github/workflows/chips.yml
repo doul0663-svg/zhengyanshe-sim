@@ -1,0 +1,19 @@
+# 三大法人(17:00 起抓)、熱力圖補上法人買賣超、估值(本益比等)、每月 1–15 日的月營收與 EPS。
+# 台北時間 17:05、17:35、18:35、19:35(平日);19:35 是最後一次機會。
+name: 三大法人與估值
+
+on:
+  schedule:
+    - cron: '5 9 * * 1-5'
+    - cron: '35 9 * * 1-5'
+    - cron: '35 10 * * 1-5'
+    - cron: '35 11 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: ${{ github.event.schedule == '35 10 * * 1-5' && 'chips-institutional heatmap valuation monthly' || 'chips-institutional heatmap valuation' }}
+      final: ${{ github.event.schedule == '35 11 * * 1-5' && 'chips-institutional heatmap valuation' || '' }}
+    secrets: inherit

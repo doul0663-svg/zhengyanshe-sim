@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from 'next';
+import { IBM_Plex_Mono, Noto_Sans_TC, Noto_Serif_TC } from 'next/font/google';
+import { ZoomGuard } from '@/components/ZoomGuard';
+import './globals.css';
+
+const sans = Noto_Sans_TC({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-sans', display: 'swap', preload: false });
+const serif = Noto_Serif_TC({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-serif', display: 'swap', preload: false });
+const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono', display: 'swap' });
+
+export const metadata: Metadata = {
+  title: '證研社模擬交易',
+  description: '東吳大學證券研習社 · 模擬交易教學平台',
+};
+
+/** 手機瀏覽器禁止雙指縮放網頁(看不清楚字請用右上角的「文字大小」) */
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+};
+
+/** 在畫面繪製前套用已儲存的文字大小,避免載入時字體跳動 */
+const TEXT_SCALE_SCRIPT = "try{var s=Number(localStorage.getItem('zys-text-scale'));if([0.875,1,1.125,1.25,1.5].indexOf(s)>=0)document.documentElement.style.setProperty('--text-scale',String(s))}catch(e){}";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="zh-TW" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
+      <body className="min-h-screen">
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_SCRIPT }} />
+        <ZoomGuard />
+        {children}
+      </body>
+    </html>
+  );
+}

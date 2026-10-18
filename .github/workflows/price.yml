@@ -1,0 +1,20 @@
+# 收盤後的價量資料:日 K 與技術指標/型態/籌碼訊號重算、加權指數、熱力圖(先存價量,法人買賣超 17:00 後補上)。
+# 時間為台北時間 14:10、14:40、15:40、17:10(平日);GitHub 的排程可能延遲數分鐘到數十分鐘。
+# 官方日成交資料約 14:00–14:30 公布,沒公布就等下一個時段;17:10 是最後一次機會,仍沒有就視為失敗。
+name: 收盤後價量
+
+on:
+  schedule:
+    - cron: '10 6 * * 1-5'
+    - cron: '40 6 * * 1-5'
+    - cron: '40 7 * * 1-5'
+    - cron: '10 9 * * 1-5'
+  workflow_dispatch:
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: daily index heatmap
+      final: ${{ github.event.schedule == '10 9 * * 1-5' && 'daily index' || '' }}
+    secrets: inherit

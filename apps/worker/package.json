@@ -1,0 +1,38 @@
+{
+  "name": "@zys/worker",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "tsx --env-file=../../.env src/index.ts",
+    "seed": "tsx --env-file=../../.env src/seed.ts",
+    "backfill": "tsx --env-file=../../.env src/backfill.ts",
+    "pattern-stats": "tsx --env-file=../../.env src/pattern-stats.ts",
+    "backfill-chips": "tsx --env-file=../../.env src/backfill-chips.ts",
+    "backfill-fundamentals": "tsx --env-file=../../.env src/backfill-fundamentals.ts",
+    "market-overview": "tsx --env-file=../../.env src/market-overview-run.ts",
+    "backfill-market": "tsx --env-file=../../.env src/backfill-market.ts",
+    "heatmap": "tsx --env-file=../../.env src/heatmap-run.ts",
+    "backfill-index": "tsx --env-file=../../.env src/backfill-index.ts",
+    "backfill-us-index": "tsx --env-file=../../.env src/backfill-us-index.ts",
+    "job": "tsx src/run-job.ts",
+    "job:local": "tsx --env-file=../../.env src/run-job.ts",
+    "add-stocks": "tsx --env-file=../../.env src/add-stocks.ts",
+    "load-profiles": "tsx --env-file=../../.env src/load-company-profiles.ts",
+    "storage-report": "tsx --env-file=../../.env src/storage-report.ts",
+    "recompute": "tsx --env-file=../../.env src/recompute.ts",
+    "add-top": "tsx --env-file=../../.env src/add-top-stocks.ts",
+    "probe": "tsx src/probe.ts",
+    "typecheck": "tsc --noEmit",
+    "e2e": "tsx --env-file=../../.env src/e2e-check.ts",
+    "e2e:client": "tsx --env-file=../../.env src/e2e-client.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "@zys/shared": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

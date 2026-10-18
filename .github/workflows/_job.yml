@@ -1,0 +1,46 @@
+# 共用的「執行一組收盤後工作」流程,由其他排程檔呼叫。
+# 所有工作都由程式依規則計算,沒有使用 AI;資料庫金鑰來自 GitHub Secrets。
+name: 執行工作(共用)
+
+on:
+  workflow_call:
+    inputs:
+      jobs:
+        description: 要依序執行的工作名稱(空白分隔),見 apps/worker/src/run-job.ts
+        type: string
+        required: true
+      final:
+        description: 這一次是「今天最後一次機會」的工作名稱(空白分隔);來源仍沒公布就視為失敗並寄出通知
+        type: string
+        default: ''
+    secrets:
+      SUPABASE_URL:
+        required: true
+      SUPABASE_SERVICE_ROLE_KEY:
+        required: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 執行工作
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOBS: ${{ inputs.jobs }}
+          FINAL_JOBS: ${{ inputs.final }}
+        run: |
+          status=0
+          for j in $JOBS; do
+            f=0
+            for x in $FINAL_JOBS; do [ "$x" = "$j" ] && f=1; done
+            FINAL=$f npm run job -w @zys/worker -- "$j" || status=1
+          done
+          exit $status

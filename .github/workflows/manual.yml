@@ -1,0 +1,18 @@
+# 手動執行單一工作(測試、補資料用):到 GitHub 的 Actions 頁面選這個流程,挑工作名稱後按 Run workflow。
+name: 手動執行工作
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 要執行的工作
+        type: choice
+        required: true
+        options: [daily, index, heatmap, chips-institutional, chips-margin, valuation, monthly, futures, macro, us-index]
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: ${{ inputs.job }}
+    secrets: inherit

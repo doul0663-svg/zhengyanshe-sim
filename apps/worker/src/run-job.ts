@@ -1,0 +1,190 @@
+import { isWeekend, taipeiParts } from '@zys/shared';
+import { runChipsUpdate } from './chips-daily';
+import { runDailyUpdate } from './daily';
+import { db, logJob } from './db';
+import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
+import { runHeatmapUpdate } from './heatmap-daily';
+import { runIndexUpdate } from './index-daily';
+import { runFomcRates, runFuturesUpdate, runMacroActuals, runMacroSeries, seedMacroEvents } from './market-overview';
+import { runUsIndexUpdate } from './us-index';
+
+/**
+ * 單次執行一項「收盤後」工作(給 GitHub Actions 排程用,電腦不用開機)。
+ * 用法:tsx src/run-job.ts <工作名稱>
+ *   環境變數 FINAL=1:這是當天最後一次機會,來源還沒公布就視為失敗(讓 GitHub 寄出失敗通知)。
+ *
+ * 每項工作的行為:
+ * - 不是交易日(週末或休市)就跳過(期貨、總經、美股指數不看交易日)。
+ * - 今天已經成功做過(job_runs 有今天的成功紀錄,不論是本機 worker 還是 Actions 做的)就跳過,不重複抓資料。
+ * - 來源還沒公布就正常結束,等下一個排程時段再試;所有寫入都是 upsert,重複執行不會出錯。
+ * 這些工作全部由程式依規則計算,沒有使用任何 AI。
+ */
+
+interface Outcome {
+  ready: boolean;
+  message: string;
+}
+interface Job {
+  /** 寫進 job_runs 的名稱(和本機 worker 相同,兩邊會互相知道「今天已經做過」) */
+  log: string;
+  tradingDayOnly: boolean;
+  /** 「今天已做過」的判斷:成功紀錄的 message 必須包含這段文字(例如熱力圖要「法人已含」才算完成) */
+  doneNeedle?: string;
+  /** 每次都要執行,不看「今天已做過」(例如期貨、總經實際值) */
+  always?: boolean;
+  /** 只在每月幾日(含)以前執行 */
+  maxDayOfMonth?: number;
+  run: (date: string) => Promise<Outcome>;
+}
+
+const JOBS: Record<string, Job> = {
+  daily: {
+    log: 'daily_bars',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runDailyUpdate(d);
+      return { ready: r.ready, message: `${r.updated} 檔` };
+    },
+  },
+  index: {
+    log: 'index_daily',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runIndexUpdate(d);
+      return { ready: r.ready, message: `${r.count} 筆` };
+    },
+  },
+  heatmap: {
+    log: 'market_heatmap',
+    tradingDayOnly: true,
+    doneNeedle: '法人已含',
+    run: async (d) => {
+      const r = await runHeatmapUpdate(d);
+      return { ready: r.ready && r.inst, message: `${r.count} 檔,法人${r.inst ? '已含' : '待補'}` };
+    },
+  },
+  'chips-institutional': {
+    log: 'chips_institutional',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runChipsUpdate('institutional', d);
+      return { ready: r.ready, message: `${r.updated} 檔` };
+    },
+  },
+  'chips-margin': {
+    log: 'chips_margin',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runChipsUpdate('margin', d);
+      return { ready: r.ready, message: `${r.updated} 檔` };
+    },
+  },
+  valuation: {
+    log: 'valuation_daily',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runValuationUpdate(d);
+      return { ready: r.ready, message: `${r.updated} 檔` };
+    },
+  },
+  monthly: {
+    log: 'monthly_fundamentals',
+    tradingDayOnly: true,
+    maxDayOfMonth: 15,
+    run: async () => {
+      const r = await runMonthlyUpdate();
+      return { ready: true, message: `營收 ${r.revenue}、EPS ${r.eps}` };
+    },
+  },
+  futures: {
+    log: 'futures_daily',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runFuturesUpdate();
+      return { ready: true, message: `台指期 ${r.bars}、PCR ${r.pcr}、法人 ${r.inst}` };
+    },
+  },
+  macro: {
+    log: 'macro_actuals',
+    tradingDayOnly: false,
+    always: true,
+    run: async (d) => {
+      await seedMacroEvents();
+      const n = (await runMacroActuals(new Date(), d)) + (await runFomcRates(new Date(), d));
+      const s = await runMacroSeries(d);
+      return { ready: true, message: `實際值/前值 ${n} 筆${s ? `、歷史序列 ${s} 筆` : ''}` };
+    },
+  },
+  'us-index': {
+    log: 'us_index_daily',
+    tradingDayOnly: false,
+    run: async () => {
+      const r = await runUsIndexUpdate();
+      return { ready: true, message: `${r.count} 筆` };
+    },
+  },
+};
+
+async function isTradingDay(date: string): Promise<boolean> {
+  const { data } = await db.from('trading_calendar').select('is_open').eq('date', date).maybeSingle();
+  return data ? Boolean(data.is_open) : !isWeekend(taipeiParts());
+}
+
+async function alreadyDone(job: Job, date: string): Promise<boolean> {
+  let q = db.from('job_runs').select('message').eq('job', job.log).eq('status', 'success').gte('finished_at', `${date}T00:00:00+08:00`).limit(20);
+  const { data, error } = await q;
+  if (error) throw new Error(`讀取工作紀錄失敗: ${error.message}`);
+  return (data ?? []).some((r) => !job.doneNeedle || String(r.message ?? '').includes(job.doneNeedle));
+}
+
+async function main(): Promise<number> {
+  const name = process.argv[2] ?? '';
+  const job = JOBS[name];
+  if (!job) {
+    console.error(`未知的工作「${name}」。可用:${Object.keys(JOBS).join('、')}`);
+    return 2;
+  }
+  const final = process.env.FINAL === '1';
+  const p = taipeiParts();
+  const date = p.date;
+  console.log(`[${name}] 台北時間 ${date} ${String(Math.floor(p.minutesOfDay / 60)).padStart(2, '0')}:${String(p.minutesOfDay % 60).padStart(2, '0')}${final ? '(今天最後一次機會)' : ''}`);
+
+  if (job.tradingDayOnly && !(await isTradingDay(date))) {
+    console.log('今天不是交易日,跳過。');
+    return 0;
+  }
+  if (job.maxDayOfMonth && Number(date.slice(8, 10)) > job.maxDayOfMonth) {
+    console.log(`每月 ${job.maxDayOfMonth} 日以後不需要執行,跳過。`);
+    return 0;
+  }
+  if (!job.always && (await alreadyDone(job, date))) {
+    console.log('今天已經成功做過了,跳過。');
+    return 0;
+  }
+
+  try {
+    const r = await job.run(date);
+    if (r.ready) {
+      await logJob(job.log, 'success', r.message);
+      console.log(`✅ 完成:${r.message}`);
+      return 0;
+    }
+    if (r.message && !r.message.startsWith('0 ')) await logJob(job.log, 'success', r.message); // 部分完成(例如熱力圖先存價量),留下紀錄
+    if (final) {
+      const msg = `今天最後一次嘗試仍然沒有取得資料(${r.message})`;
+      await logJob(job.log, 'failed', msg);
+      console.error(`❌ ${msg}`);
+      return 1;
+    }
+    console.log(`來源還沒公布,等下一個時段再試(${r.message})`);
+    return 0;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    await logJob(job.log, 'failed', msg);
+    console.error(`❌ 失敗:${msg}`);
+    return 1;
+  }
+}
+
+process.exit(await main());

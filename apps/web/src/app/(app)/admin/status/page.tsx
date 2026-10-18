@@ -1,0 +1,170 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { fmtDateTime } from '@/lib/format';
+import { supabase } from '@/lib/supabase/client';
+
+interface Fresh {
+  label: string;
+  value: string | null;
+  /** 距今幾天(以台北時間的日期差計);null 代表沒資料 */
+  ageDays: number | null;
+  note: string;
+}
+
+interface JobRow {
+  job: string;
+  status: string;
+  message: string | null;
+  started_at: string;
+}
+
+const JOB_LABEL: Record<string, string> = {
+  quote_poll: '盤中報價與撮合',
+  daily_bars: '日 K 與指標更新',
+  chips_institutional: '三大法人',
+  chips_margin: '融資融券',
+  valuation_daily: '本益比等估值',
+  monthly_fundamentals: '月營收與 EPS(每月)',
+  equity_snapshots: '資產快照',
+  expire_orders: '收盤委託失效',
+};
+
+const taipeiToday = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
+const daysBetween = (isoDate: string) => Math.round((Date.parse(taipeiToday()) - Date.parse(isoDate.slice(0, 10))) / 86_400_000);
+
+/** 市場資料的新鮮度:週末會自然落後 2–3 天,所以 3 天內算正常 */
+const tone = (age: number | null, ok = 3, warn = 5) => (age === null ? 'text-up' : age <= ok ? 'text-down' : age <= warn ? 'text-amber-700' : 'text-up');
+const dot = (age: number | null, ok = 3, warn = 5) => (age === null ? '🔴' : age <= ok ? '🟢' : age <= warn ? '🟡' : '🔴');
+
+/** 管理員專用:系統狀態。確認自動更新有沒有在跑、資料有沒有停在舊的日期。 */
+export default function StatusPage() {
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [fresh, setFresh] = useState<Fresh[]>([]);
+  const [jobs, setJobs] = useState<JobRow[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data: auth } = await supabase.auth.getUser();
+      const { data: me } = auth.user ? await supabase.from('profiles').select('role').eq('id', auth.user.id).maybeSingle() : { data: null };
+      const admin = me?.role === 'admin';
+      setIsAdmin(admin);
+      if (!admin) return;
+
+      const latest = async (table: string, col: string, code?: string) => {
+        let q = supabase.from(table).select(col).order(col, { ascending: false }).limit(1);
+        if (code) q = q.eq('code', code);
+        const { data } = await q;
+        return ((data as unknown as Record<string, string>[] | null)?.[0]?.[col] as string | undefined) ?? null;
+      };
+      const [bars, chips, val, sig, rev, quote, stats, jobRows] = await Promise.all([
+        latest('daily_bars', 'date', '2330'),
+        latest('chips_daily', 'date', '2330'),
+        latest('valuation_daily', 'date', '2330'),
+        latest('signals_daily', 'date', '2330'),
+        latest('monthly_revenue', 'year_month', '2330'),
+        supabase.from('quotes_live').select('updated_at').order('updated_at', { ascending: false }).limit(1),
+        latest('pattern_stats', 'computed_at'),
+        supabase.from('job_runs').select('job, status, message, started_at').order('started_at', { ascending: false }).limit(200),
+      ]);
+      if (jobRows.error) setError(jobRows.error.message);
+      setJobs((jobRows.data as JobRow[] | null) ?? []);
+
+      const quoteAt = quote.data?.[0]?.updated_at as string | undefined;
+      const revAge = rev ? (() => { const [y, m] = rev.split('-').map(Number) as [number, number]; const n = new Date(Date.now() + 8 * 3600_000); return (n.getUTCFullYear() - y) * 12 + (n.getUTCMonth() + 1 - m); })() : null;
+      setFresh([
+        { label: '日 K 與技術指標', value: bars, ageDays: bars ? daysBetween(bars) : null, note: '收盤後 14:30 起自動更新' },
+        { label: '三大法人與融資融券', value: chips, ageDays: chips ? daysBetween(chips) : null, note: '法人約 16:00 後、融資券約 21:30 後公布' },
+        { label: '本益比等估值', value: val, ageDays: val ? daysBetween(val) : null, note: '約 17:30 後公布' },
+        { label: '每日訊號', value: sig, ageDays: sig ? daysBetween(sig) : null, note: '隨以上資料更新後重算' },
+        { label: '月營收(最新月份)', value: rev, ageDays: revAge === null ? null : revAge * 30, note: '每月 10 日前後公布,落後 1–2 個月屬正常' },
+        { label: '歷史統計', value: stats ? stats.slice(0, 10) : null, ageDays: stats ? daysBetween(stats) : null, note: '日 K 更新後重算' },
+        { label: '最後一次即時報價', value: quoteAt ? fmtDateTime(quoteAt) : null, ageDays: quoteAt ? daysBetween(quoteAt) : null, note: '只有盤中有人在看或有委託時才會更新,週末與盤後停在上次是正常的' },
+      ]);
+    })();
+  }, []);
+
+  if (isAdmin === null) return <p className="text-ink-faint">載入中…</p>;
+  if (!isAdmin) return <div className="card p-6 text-sm text-ink-soft">這一頁只有幹部可以看。</div>;
+
+  // 每個工作最後一次成功與最後一次失敗
+  const byJob = new Map<string, { ok?: JobRow; fail?: JobRow }>();
+  for (const j of jobs) {
+    const e = byJob.get(j.job) ?? {};
+    if (j.status === 'success' && !e.ok) e.ok = j;
+    if (j.status === 'failed' && !e.fail) e.fail = j;
+    byJob.set(j.job, e);
+  }
+  const problems = fresh.filter((f) => f.label !== '最後一次即時報價' && f.label !== '月營收(最新月份)' && (f.ageDays === null || f.ageDays > 5));
+  const failedRecent = [...byJob.entries()].filter(([, e]) => e.fail && (!e.ok || e.fail.started_at > e.ok.started_at));
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-2xl font-bold">系統狀態</h1>
+
+      <div className={`rounded-md px-4 py-3 text-sm ${problems.length === 0 && failedRecent.length === 0 ? 'bg-green-50 text-down' : 'bg-red-50 text-up'}`}>
+        {problems.length === 0 && failedRecent.length === 0
+          ? '自動更新看起來正常:各項資料都在最近幾天內。'
+          : `有 ${problems.length + failedRecent.length} 項需要留意:${[...problems.map((p) => p.label), ...failedRecent.map(([j]) => JOB_LABEL[j] ?? j)].join('、')}。請確認 Worker 有在執行。`}
+      </div>
+
+      <section className="card p-5">
+        <h2 className="mb-3 text-lg font-bold">資料新鮮度</h2>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-xs text-ink-faint">
+              <th className="py-2 font-normal">項目</th>
+              <th className="font-normal">最新資料</th>
+              <th className="font-normal">距今</th>
+              <th className="hidden font-normal md:table-cell">說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fresh.map((f) => {
+              const monthly = f.label.startsWith('月營收');
+              const ok = monthly ? 62 : f.label === '最後一次即時報價' ? 3 : 3;
+              const warn = monthly ? 95 : 5;
+              return (
+                <tr key={f.label} className="border-b border-line/60 align-top">
+                  <td className="py-2">{dot(f.ageDays, ok, warn)} {f.label}</td>
+                  <td className="num">{f.value ?? '—'}</td>
+                  <td className={`num ${tone(f.ageDays, ok, warn)}`}>{f.ageDays === null ? '沒有資料' : monthly ? `${Math.round(f.ageDays / 30)} 個月` : f.ageDays === 0 ? '今天' : `${f.ageDays} 天`}</td>
+                  <td className="hidden text-xs text-ink-faint md:table-cell">{f.note}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-ink-faint">🟢 正常(週末資料會自然落後 2–3 天)· 🟡 偏舊 · 🔴 停了或沒有資料</p>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="mb-3 text-lg font-bold">Worker 工作紀錄</h2>
+        {error && <p className="mb-2 text-sm text-up">{error}</p>}
+        {byJob.size === 0 ? (
+          <p className="text-sm text-ink-soft">還沒有任何執行紀錄。Worker 在盤後完成更新時才會寫入;如果一直是空的,代表 Worker 沒有在跑。</p>
+        ) : (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-line text-left text-xs text-ink-faint">
+                <th className="py-2 font-normal">工作</th>
+                <th className="font-normal">最後一次成功</th>
+                <th className="font-normal">最近的失敗</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...byJob.entries()].map(([job, e]) => (
+                <tr key={job} className="border-b border-line/60 align-top">
+                  <td className="py-2">{JOB_LABEL[job] ?? job}</td>
+                  <td className="num">{e.ok ? <>{fmtDateTime(e.ok.started_at)}<span className="ml-2 text-xs text-ink-faint">{e.ok.message}</span></> : '—'}</td>
+                  <td className={e.fail ? 'text-up' : 'text-ink-faint'}>{e.fail ? <><span className="num">{fmtDateTime(e.fail.started_at)}</span> {e.fail.message}</> : '無'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,30 @@
+{
+  "code": "1301",
+  "group_name": "台塑企業(台塑關係企業)",
+  "parent": "台塑是台塑企業(台塑集團)的核心企業之一。維基百科未載明台塑本身的主要股東與持股比例。",
+  "subsidiaries": [
+    { "name": "台塑石化", "relation": "主要股東之一", "note": "台塑石化的主要股東包括台灣塑膠工業、台灣化學纖維、南亞塑膠與長庚醫療財團法人,持股比例維基百科未載明", "src": [1] },
+    { "name": "南亞塑膠", "relation": "同集團公司(台塑為其主要股東之一)", "note": "持股比例維基百科未載明", "src": [0] },
+    { "name": "其他子公司與轉投資", "relation": "維基百科未載明", "note": "維基百科台塑企業頁面沒有說明台塑自身的子公司與持股關係,請審核時對照年報補上" }
+  ],
+  "industry_position": "維基百科稱台塑企業是台灣最大的民營企業之一;2018 年集團營業額約新臺幣 2.4 兆元(集團口徑,不是台塑單一公司)。台塑本身的聚氯乙烯(PVC)全球排名與市占率,本草稿沒有找到可查證的資料。依媒體報導(未逐頁核對),北美 PVC 大廠 Westlake 於 2025 年底關閉部分北美氯乙烯產能,被認為有利台塑的美國營運;另一則 S&P Global 報導指出,亞洲(尤其中國)PVC 產能擴張快於需求,壓低價格。",
+  "core_products": "以聚氯乙烯(PVC)起家:台塑企業前身福懋塑膠 1957 年開工生產 PVC。台塑目前的完整產品線(塑膠加工品、石化原料等)維基百科台塑企業頁面沒有列出,請審核時對照年報補上。",
+  "competitors": [
+    { "name": "Westlake(美國)", "code": null, "dimension": "PVC 與氯乙烯(美國市場)", "note": "媒體報導 2025 年底關閉部分北美 PVC 產能,關閉後全球懸浮法 PVC 年產能約 55.2 億磅(分析估計);來源為搜尋結果摘要,未逐頁核對", "src": [2] },
+    { "name": "信越化學(Shin-Etsu)", "code": null, "dimension": "PVC", "note": "媒體報導提到信越的 PVC 生產與供應鏈;具體產能與排名未找到可查證資料", "src": [3] }
+  ],
+  "moat": [
+    { "key": "intangible", "level": "弱", "reason": "PVC 屬大宗化學品,品牌與專利的差異化程度有限;維基百科未提及台塑有特別的專屬核心技術。", "src": [0] },
+    { "key": "switching", "level": "弱", "reason": "大宗塑膠原料客戶容易比價並更換供應商,轉換成本低。(分析推論)" },
+    { "key": "network", "level": "無", "reason": "原料與化學品沒有使用者愈多價值愈高的網路效應。" },
+    { "key": "cost", "level": "中", "reason": "台塑企業的產品從石化原料延伸到 PVC 等下游,具垂直整合的特性,可能有原料自供的成本優勢;但維基百科未說明集團內部供應關係,且 PVC 價格主要由市場供需決定。(分析推論)", "src": [0] },
+    { "key": "scale", "level": "弱", "reason": "S&P Global 報導指出亞洲 PVC 產能增加速度超過需求、中國產能過剩,代表市場並非少數業者獨佔,新增產能持續壓低價格。(來源為搜尋結果摘要)", "src": [3] }
+  ],
+  "moat_summary": "護城河為偏弱:主要來自台塑企業的垂直整合與長年營運經驗。限制是 PVC 為大宗商品、價格受供需與原油走勢影響大、同業(尤其中國)產能過剩。本草稿找不到台塑 PVC 的市占率,子公司與完整產品線也需要審核時對照年報補上。護城河不代表股價會漲。",
+  "sources": [
+    { "title": "台塑企業 - 維基百科", "url": "https://zh.wikipedia.org/wiki/台塑企業", "accessed": "2026-10-18" },
+    { "title": "台塑石化 - 維基百科", "url": "https://zh.wikipedia.org/wiki/台塑石化", "accessed": "2026-10-18" },
+    { "title": "SpecialChem:Westlake to shut down selected North American chlorovinyl production facilities(搜尋結果摘要,未逐頁核對)", "url": "https://www.specialchem.com/polymer-additives/news/westlake-to-shut-down-selected-north-american-chlorovinyl-production-facilities", "accessed": "2026-10-18" },
+    { "title": "S&P Global:Chemicals H2 2025 PVC makers rethink trade flows amid excess capacity(搜尋結果摘要,未逐頁核對)", "url": "https://www.spglobal.com/energy/en/news-research/latest-news/chemicals/072925-chemicals-h2-2025-pvc-makers-rethink-trade-flows-amid-excess-capacity-regulatory-changes", "accessed": "2026-10-18" }
+  ]
+}

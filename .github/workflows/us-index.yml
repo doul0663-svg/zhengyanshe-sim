@@ -1,0 +1,15 @@
+# 美股四大指數收盤資料。美股收盤後(台北時間週二至週六 07:10、08:10)抓取;當天成功一次後就不重複。
+name: 美股指數
+
+on:
+  schedule:
+    - cron: '10 23 * * 0-4'
+    - cron: '10 0 * * 2-6'
+  workflow_dispatch:
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: us-index
+    secrets: inherit

@@ -1,0 +1,93 @@
+'use client';
+
+import dynamic from 'next/dynamic';
+import type { ChipSummary, EntitySummary } from '@zys/shared';
+import { fmtInt, fmtSigned, trendColor } from '@/lib/format';
+import type { ChipData } from '@/lib/useChipData';
+import { SignalCards } from './SignalCards';
+
+const ChipCharts = dynamic(() => import('./ChipCharts').then((m) => m.ChipCharts), {
+  ssr: false,
+  loading: () => <div className="card h-80 animate-pulse bg-paper" />,
+});
+
+const streakText = (n: number) => (n === 0 ? '—' : n > 0 ? `連買 ${n} 日` : `連賣 ${-n} 日`);
+
+/** 籌碼面分頁:法人買賣超摘要、融資融券摘要、走勢圖、籌碼訊號卡片。 */
+export function ChipsTab({ data }: { data: ChipData }) {
+  const s = data.summary!;
+  return (
+    <div className="space-y-5">
+      <InstitutionTable s={s} />
+      <MarginCards s={s} />
+      <ChipCharts rows={data.rows} />
+      <SignalCards title="籌碼面訊號" signals={data.signals} date={s.date} />
+      <p className="text-xs text-ink-faint">
+        資料來源為證交所公開資料(三大法人買賣超、融資融券餘額),單位為張。買超、賣超只反映資金流向,不等於看多或看空。目前僅涵蓋上市股票。
+      </p>
+    </div>
+  );
+}
+
+function InstitutionTable({ s }: { s: ChipSummary }) {
+  const rows: [string, EntitySummary][] = [
+    ['外資', s.foreign],
+    ['投信', s.trust],
+    ['自營商', s.dealer],
+  ];
+  const cell = (v: number | null) => <td className={`num py-2 text-right ${trendColor(v)}`}>{v === null ? '—' : fmtSigned(v, 0)}</td>;
+  return (
+    <section className="card p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-lg font-bold">三大法人買賣超</h2>
+        <p className="text-xs text-ink-faint">{s.date} · 單位:張 · 紅為買超、綠為賣超</p>
+      </div>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[480px] text-sm">
+          <thead>
+            <tr className="border-b border-line text-xs text-ink-faint">
+              <th className="py-2 text-left font-normal" />
+              <th className="text-right font-normal">今日</th>
+              <th className="text-right font-normal">近 5 日累計</th>
+              <th className="text-right font-normal">近 20 日累計</th>
+              <th className="text-right font-normal">連續</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([name, e]) => (
+              <tr key={name} className="border-b border-line/60">
+                <td className="py-2 font-medium">{name}</td>
+                {cell(e.today)}
+                {cell(e.sum5)}
+                {cell(e.sum20)}
+                <td className={`text-right text-xs ${trendColor(e.streak)}`}>{streakText(e.streak)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function MarginCards({ s }: { s: ChipSummary }) {
+  const item = (k: string, v: string, cls = '') => (
+    <div>
+      <p className="label">{k}</p>
+      <p className={`num mt-0.5 ${cls}`}>{v}</p>
+    </div>
+  );
+  return (
+    <section className="card p-5">
+      <h2 className="text-lg font-bold">融資融券</h2>
+      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+        {item('融資餘額(張)', s.margin.balance === null ? '—' : fmtInt(s.margin.balance))}
+        {item('融資今日增減', s.margin.change1 === null ? '—' : fmtSigned(s.margin.change1, 0), trendColor(s.margin.change1))}
+        {item('融資近 5 日增減', s.margin.change5Pct === null ? '—' : `${fmtSigned(s.margin.change5Pct, 1)}%`, trendColor(s.margin.change5Pct))}
+        {item('融券餘額(張)', s.short.balance === null ? '—' : fmtInt(s.short.balance))}
+        {item('融券今日增減', s.short.change1 === null ? '—' : fmtSigned(s.short.change1, 0), trendColor(s.short.change1))}
+        {item('券資比', s.shortRatio === null ? '—' : `${s.shortRatio.toFixed(1)}%`)}
+      </div>
+    </section>
+  );
+}

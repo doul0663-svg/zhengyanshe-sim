@@ -1,0 +1,9 @@
+{
+  "name": "zhengyanshe-sim",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "test": "npm test -w @zys/shared",
+    "probe:mis": "npm run probe -w @zys/worker"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "code": "2603",
+  "group_name": "長榮集團",
+  "parent": "長榮海運是長榮集團的創始與核心事業,創辦人為張榮發(1968 年 9 月 1 日創立)。維基百科未載明主要股東與持股比例。",
+  "subsidiaries": [
+    {
+      "name": "Evergreen Line 成員公司:意大利海運、長榮海運英國、長榮香港、長榮海運新加坡(2009 年加入)、長榮海運亞洲(2021 年加入)",
+      "relation": "海外營運公司(2007 年起整合)",
+      "note": "持股比例維基百科未載明",
+      "src": [
+        0
+      ]
+    },
+    {
+      "name": "長榮歐洲",
+      "relation": "海外營運公司",
+      "note": "2017 年由長榮德國公司更名,並將荷蘭、比利時、法國等地的代理公司併為分公司",
+      "src": [
+        0
+      ]
+    },
+    {
+      "name": "臺灣碼頭服務",
+      "relation": "集團陸勤事業",
+      "note": "集團導覽列註明持股 55%,但維基百科未說明與長榮海運的隸屬關係",
+      "src": [
+        0
+      ]
+    }
+  ],
+  "industry_position": "維基百科稱長榮海運為臺灣第一大、全球第 7 大海運公司(未說明年份與排名依據)。依 Alphaliner 截至 2026 年 9 月初的資料(經 Logistics Management 轉載,搜尋結果摘要,未逐頁核對):長榮約 2,022,899 TEU、市占約 5.9%,排名第 7;陽明排名第 9、萬海排名第 11(約 624,354 TEU)。另一則 Alphaliner 前十排名報導(2026 年 6 月)指出 MSC 市占 21.6% 居第一。2025 年長榮營業額約新臺幣 3,790.69 億元、淨利約 702.48 億元(維基百科)。",
+  "core_products": "貨櫃航運(含船舶運送、船務代理)與貨櫃集散站經營。維基百科稱長榮 A 級貨櫃船為「目前世界上運載力最大之貨櫃輪」;現役船隊依船型列有 A 級 13 艘、M 級 20 艘、L 級 30 艘(未提供總艘數與總運能)。",
+  "competitors": [
+    {
+      "name": "陽明海運",
+      "code": "2609",
+      "dimension": "貨櫃航運",
+      "note": "與長榮、萬海並稱臺灣「航運三雄」;Alphaliner 2026 年 9 月排名第 9",
+      "src": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "萬海航運",
+      "code": "2615",
+      "dimension": "貨櫃航運(以亞洲區域航線為主,此特徵為 AI 補充,未查證)",
+      "note": "Alphaliner 2026 年 9 月排名第 11,運力約 624,354 TEU",
+      "src": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "MSC、馬士基(Maersk)、達飛(CMA CGM)、中遠海運(COSCO)",
+      "code": null,
+      "dimension": "全球貨櫃航運",
+      "note": "全球前段航商;2026 年 6 月 Alphaliner 排名 MSC 約 732.9 萬 TEU(21.6%)、馬士基約 465–473 萬 TEU、達飛約 410–439 萬 TEU、中遠約 360 萬 TEU(來源之間數字不一,搜尋結果摘要)",
+      "src": [
+        2
+      ],
+      "red_chain": true
+    }
+  ],
+  "moat": [
+    {
+      "key": "intangible",
+      "level": "弱",
+      "reason": "航運服務高度標準化,品牌與專利差異有限;船隊中的超大型貨櫃船(如 A 級)有技術與規模上的領先,但不構成不可複製的無形資產。",
+      "src": [
+        0
+      ]
+    },
+    {
+      "key": "switching",
+      "level": "弱",
+      "reason": "貨主可以依運價與航班在不同航商之間選擇,轉換成本低。(分析推論)"
+    },
+    {
+      "key": "network",
+      "level": "中",
+      "reason": "航線網絡與聯盟(維基百科列有與達飛、中遠、東方海外組成的海洋聯盟)讓航班密度與覆蓋範圍更完整,對貨主有一定吸引力;但網絡可由聯盟取得,並非獨家。",
+      "src": [
+        0
+      ]
+    },
+    {
+      "key": "cost",
+      "level": "中",
+      "reason": "大型船舶的單位運輸成本較低,全球第 7 大的船隊規模也有助於議價;但前段航商(MSC、馬士基等)的規模更大。",
+      "src": [
+        0,
+        1
+      ]
+    },
+    {
+      "key": "scale",
+      "level": "弱",
+      "reason": "全球前十大航商市占差距大,長榮約 5.9%,遠低於 MSC 的 21.6%;且新船交付使運力持續成長、運價容易受供需影響,並非少數業者獨佔獲利的結構。",
+      "src": [
+        1,
+        2
+      ]
+    }
+  ],
+  "moat_summary": "護城河為偏弱:航運是高度景氣循環、運價主要由供需決定的產業,長榮的優勢在船隊規模、航線網絡與聯盟,但排名第 7、與前段航商仍有差距。限制是運價波動極大、新船交付造成供給壓力。護城河不代表股價會漲。",
+  "sources": [
+    {
+      "title": "長榮海運 - 維基百科",
+      "url": "https://zh.wikipedia.org/wiki/長榮海運",
+      "accessed": "2026-10-18"
+    },
+    {
+      "title": "Logistics Management / SC247:Top 30 Ocean Carriers 2026(轉載 Alphaliner,搜尋結果摘要,頁面無法開啟故未逐頁核對)",
+      "url": "https://www.supplychain247.com/article/top-30-ocean-carriers-2026",
+      "accessed": "2026-10-18"
+    },
+    {
+      "title": "Global Maritime Hub:Container shipping hits new fleet and capacity milestones(搜尋結果摘要,未逐頁核對)",
+      "url": "https://globalmaritimehub.com/container-shipping-hits-new-fleet-and-capacity-milestones/",
+      "accessed": "2026-10-18"
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+'use client';
+
+import {
+  CandlestickSeries,
+  ColorType,
+  createChart,
+  createSeriesMarkers,
+  HistogramSeries,
+  LineSeries,
+  type IChartApi,
+  type ISeriesMarkersPluginApi,
+  type SeriesDataItemTypeMap,
+  type Time,
+} from 'lightweight-charts';
+import { useEffect, useRef } from 'react';
+import { kdBlunt, relativeLine, type PatternHit } from '@zys/shared';
+import type { ChartData, IndRow } from '@/lib/useChartData';
+import { ChartFrame } from './ChartFrame';
+import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+
+const UP = '#d63a3a'; // 台股:紅漲
+const DOWN = '#168a5c'; // 綠跌
+const COLORS = { ma5: '#e8a317', ma10: '#2f7fc1', ma20: '#8e44ad', ma60: '#7f8c8d', bb: '#9aa7b8' };
+
+type Pane = 'price' | 'rel' | 'macd' | 'kd' | 'rsi';
+
+/** 出現頻率高、圖上只畫記號不寫名稱的型態 */
+const QUIET_PATTERNS = new Set(['long_red', 'long_black', 'doji']);
+
+/** 依型態命中與「隱藏的型態」產生圖上記號:偏多紅色向上箭頭(K 線下方)、偏空綠色向下箭頭(上方)、中性灰點 */
+function buildMarkers(hits: PatternHit[], hidden: Set<string>) {
+  return [...hits]
+    .sort((a, b) => a.index - b.index)
+    .flatMap((h) => {
+      const shown = h.signals.filter((s) => !hidden.has(s.key));
+      if (shown.length === 0) return [];
+      const main = [...shown].sort((a, b) => b.strength - a.strength)[0]!;
+      const extra = shown.length > 1 ? `+${shown.length - 1}` : '';
+      return [
+        {
+          time: h.date as Time,
+          position: main.direction === '偏多' ? ('belowBar' as const) : ('aboveBar' as const),
+          shape: main.direction === '偏多' ? ('arrowUp' as const) : main.direction === '偏空' ? ('arrowDown' as const) : ('circle' as const),
+          color: main.direction === '偏多' ? UP : main.direction === '偏空' ? DOWN : '#7f8c8d',
+          // 出現太頻繁的型態只畫記號、不寫字,避免圖上文字互相蓋住;用上方的型態標籤篩選,或點一下看下方卡片
+          text: QUIET_PATTERNS.has(main.key) && !extra ? '' : main.name + extra,
+        },
+      ];
+    });
+}
+
+const HEIGHT: Record<Pane, number> = { price: 360, rel: 130, macd: 140, kd: 130, rsi: 130 };
+/** 全螢幕時各圖的高度(依畫面高度) */
+const FULL_HEIGHT: Record<Pane, string> = { price: 'max(420px, 52vh)', rel: 'max(140px, 15vh)', macd: 'max(150px, 16vh)', kd: 'max(140px, 15vh)', rsi: 'max(140px, 15vh)' };
+const TITLE: Record<Pane, string> = {
+  price: '',
+  rel: '相對大盤:個股 ÷ 加權指數(起點 = 100,線往上代表比大盤強)',
+  macd: 'MACD (12, 26, 9)',
+  kd: 'KD (9, 3, 3)',
+  rsi: 'RSI (14)',
+};
+
+/**
+ * 日 K 圖與技術指標副圖。所有圖表共用同一組日期(缺值以空白點補上),
+ * 所以拖曳、縮放時各圖的時間軸會保持同步。
+ */
+export function StockCharts({
+  data,
+  panes,
+  showBollinger = false,
+  patternHits,
+  hiddenKeys = [],
+  onPickDate,
+  indexClose,
+}: {
+  data: ChartData;
+  panes: Pane[];
+  showBollinger?: boolean;
+  /** 要在 K 線上標示的型態(需用 useMemo 維持引用穩定,否則圖表會重建) */
+  patternHits?: PatternHit[];
+  /** 圖上要隱藏的型態代號(切換時只更新記號,不會重建圖表,所以不影響縮放與拖曳位置) */
+  hiddenKeys?: string[];
+  /** 點擊圖表上某一天時回呼(日期 YYYY-MM-DD) */
+  onPickDate?: (date: string) => void;
+  /** 加權指數收盤價(已對齊 data.bars 的日期,缺的日子為 null);有值時在價格圖左側刻度疊加大盤線,並可搭配 'rel' 副圖 */
+  indexClose?: (number | null)[] | null;
+}) {
+  const pickRef = useRef(onPickDate);
+  pickRef.current = onPickDate;
+  const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
+  const hiddenKey = [...hiddenKeys].sort().join(',');
+  const hiddenRef = useRef(hiddenKey);
+  hiddenRef.current = hiddenKey;
+  const dirOf = (key: string) => data.statuses.find((s) => s.key === key)?.direction;
+  const blunt = kdBlunt(data.ind.map((r) => r.k));
+  // 父層每 3 秒會因報價更新重畫,傳進來的 panes 每次都是新陣列;
+  // 以字串當依賴,內容沒變就不重建圖表,否則使用者拖曳、縮放的位置會被重設。
+  const paneKey = panes.join(',');
+  const refs = useRef<Partial<Record<Pane, HTMLDivElement | null>>>({});
+  // 以內容算出 key:父層重畫時陣列是新的,內容沒變就不重建圖表
+  const indexKey = indexClose ? `${indexClose.length}:${indexClose.filter((v) => v !== null).length}:${indexClose[indexClose.length - 1] ?? ''}` : '';
+  const indexRef = useRef(indexClose);
+  indexRef.current = indexClose;
+  // 記住目前看的範圍:切換疊加大盤時圖表會重建,用它還原,避免縮放位置被重設
+  const rangeRef = useRef<{ from: number; to: number; len: number } | null>(null);
+
+  useEffect(() => {
+    const charts: IChartApi[] = [];
+    const cleanups: (() => void)[] = [];
+    const paneList = paneKey.split(',') as Pane[];
+    const dates = data.bars.map((b) => b.date);
+    const indBy = new Map<string, IndRow>(data.ind.map((r) => [r.date, r]));
+
+    // 缺值的日期以只有 time 的空白點補上,維持各圖索引一致
+    const line = (pick: (r: IndRow) => number | null) =>
+      dates.map((d) => {
+        const v = indBy.get(d) ? pick(indBy.get(d)!) : null;
+        return v === null ? { time: d as Time } : { time: d as Time, value: v };
+      }) as SeriesDataItemTypeMap['Line'][];
+
+    const base = (el: HTMLDivElement, h: number) =>
+      createChart(el, {
+        autoSize: true,
+        height: h,
+        layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
+        grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
+        rightPriceScale: { borderColor: '#d3dae4' },
+        // 極限一律用圖表原生設定,碰到就固定在極限,不會彈回:
+        // - 縮小:一根 K 線最窄 2.5px(約能看完整一年)
+        // - 放大:一根 K 線最寬 24px
+        // - 左右:不能拖出第一根或最後一根 K 線之外
+        timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+        handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
+        crosshair: { mode: 0 },
+      });
+
+    for (const pane of paneList) {
+      const el = refs.current[pane];
+      if (!el) continue;
+      const chart = base(el, HEIGHT[pane]);
+      charts.push(chart);
+
+      // 已放大到上限還繼續往前滾:直接擋掉,否則圖表會在極限處一邊停住一邊緩慢漂移
+      const guard = (e: WheelEvent) => {
+        if (e.deltaY < 0 && chart.timeScale().options().barSpacing >= MAX_SPACING - 0.6) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      };
+      el.addEventListener('wheel', guard, { capture: true, passive: false });
+      cleanups.push(() => el.removeEventListener('wheel', guard, true));
+
+      if (pane === 'price') {
+        const candle = chart.addSeries(CandlestickSeries, {
+          upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN,
+        });
+        candle.setData(data.bars.map((b) => ({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close })));
+
+        // 型態記號
+        if (patternHits && patternHits.length > 0) {
+          const hidden = new Set(hiddenRef.current ? hiddenRef.current.split(',') : []);
+          markersRef.current = createSeriesMarkers(candle, buildMarkers(patternHits, hidden));
+        }
+        chart.subscribeClick((param) => {
+          if (param.time && pickRef.current) pickRef.current(String(param.time));
+        });
+
+        (['ma5', 'ma10', 'ma20', 'ma60'] as const).forEach((k) => {
+          const s = chart.addSeries(LineSeries, { color: COLORS[k], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+          s.setData(line((r) => r[k]));
+        });
+        if (showBollinger) {
+          for (const k of ['bb_upper', 'bb_lower'] as const) {
+            const s = chart.addSeries(LineSeries, { color: COLORS.bb, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+            s.setData(line((r) => r[k]));
+          }
+        }
+
+        // 疊加加權指數:放在左側刻度,和個股價格各用各的刻度,比較的是走勢形狀
+        if (indexRef.current) {
+          chart.applyOptions({ leftPriceScale: { visible: true, borderColor: '#d3dae4' } });
+          const idx = chart.addSeries(LineSeries, { color: '#3b4a63', lineWidth: 2, priceScaleId: 'left', priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false });
+          idx.setData(dates.map((d, i) => { const v = indexRef.current![i] ?? null; return v === null ? { time: d as Time } : { time: d as Time, value: v }; }) as SeriesDataItemTypeMap['Line'][]);
+        }
+
+        const vol = chart.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
+        chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+        vol.setData(data.bars.map((b) => ({ time: b.date as Time, value: b.volume, color: b.close >= b.open ? `${UP}88` : `${DOWN}88` })));
+      }
+
+      if (pane === 'rel' && indexRef.current) {
+        const rel = relativeLine(data.bars.map((b) => b.close), indexRef.current);
+        const s = chart.addSeries(LineSeries, { color: '#c2410c', lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
+        s.setData(dates.map((d, i) => (rel[i] === null ? { time: d as Time } : { time: d as Time, value: rel[i] as number })) as SeriesDataItemTypeMap['Line'][]);
+        s.createPriceLine({ price: 100, color: '#b8c2cf', lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '' });
+      }
+
+      if (pane === 'macd') {
+        const hist = chart.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false });
+        hist.setData(
+          dates.map((d) => {
+            const v = indBy.get(d)?.macd_hist ?? null;
+            return v === null ? { time: d as Time } : { time: d as Time, value: v, color: v >= 0 ? `${UP}99` : `${DOWN}99` };
+          }) as SeriesDataItemTypeMap['Histogram'][],
+        );
+        chart.addSeries(LineSeries, { color: '#2f7fc1', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }).setData(line((r) => r.dif));
+        chart.addSeries(LineSeries, { color: '#e8a317', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }).setData(line((r) => r.dea));
+      }
+
+      if (pane === 'kd') {
+        const k = chart.addSeries(LineSeries, { color: '#2f7fc1', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+        k.setData(line((r) => r.k));
+        chart.addSeries(LineSeries, { color: '#e8a317', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }).setData(line((r) => r.d));
+        k.createPriceLine({ price: 80, color: '#b8c2cf', lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '' });
+        k.createPriceLine({ price: 20, color: '#b8c2cf', lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '' });
+      }
+
+      if (pane === 'rsi') {
+        const r = chart.addSeries(LineSeries, { color: '#8e44ad', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+        r.setData(line((x) => x.rsi14));
+        r.createPriceLine({ price: 70, color: '#b8c2cf', lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '' });
+        r.createPriceLine({ price: 30, color: '#b8c2cf', lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '' });
+      }
+    }
+
+    // 預設顯示最近 25 根(最後一根貼齊右緣);可縮放、可往左拖曳看更早
+    const saved = rangeRef.current;
+    const initial = saved && saved.len === dates.length ? ({ from: saved.from, to: saved.to } as ReturnType<typeof defaultRange>) : defaultRange(dates.length);
+    charts.forEach((c) => c.timeScale().setVisibleLogicalRange(initial));
+
+    // 僅開發模式:讓自動化測試能讀取圖表狀態
+    if (process.env.NODE_ENV !== 'production') (window as unknown as { __zysCharts?: IChartApi[] }).__zysCharts = charts;
+
+    // 時間軸同步
+    let syncing = false;
+    charts.forEach((src) => {
+      src.timeScale().subscribeVisibleLogicalRangeChange((range) => {
+        if (syncing || !range) return;
+        rangeRef.current = { from: range.from as number, to: range.to as number, len: dates.length };
+        syncing = true;
+        charts.forEach((dst) => dst !== src && dst.timeScale().setVisibleLogicalRange(range));
+        syncing = false;
+      });
+    });
+
+    return () => {
+      markersRef.current = null;
+      cleanups.forEach((fn) => fn());
+      charts.forEach((c) => c.remove());
+    };
+  }, [data, paneKey, showBollinger, patternHits, indexKey]);
+
+  useEffect(() => {
+    if (!markersRef.current || !patternHits) return;
+    markersRef.current.setMarkers(buildMarkers(patternHits, new Set(hiddenKey ? hiddenKey.split(',') : [])));
+  }, [hiddenKey, patternHits]);
+
+  return (
+    <ChartFrame title="K 線圖與技術指標">
+      {(full) => (
+    <div className="card overflow-hidden">
+      {panes.map((p, i) => (
+        <div key={p} className={i > 0 ? 'border-t border-line' : ''}>
+          {p === 'price' ? (
+            <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數(左側刻度)', '#3b4a63']] as [string, string][]) : [])]} />
+          ) : (
+            <p className="flex items-center gap-2 px-3 pt-2 text-xs text-ink-faint">
+              {TITLE[p]}
+              {p !== 'rel' && <DirBadge dir={dirOf(p === 'macd' ? 'macd' : p === 'kd' ? 'kd' : 'rsi')} />}
+              {p === 'kd' && blunt.state && (
+                <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800" title="K 值連續 3 日以上停在極端區,此時超買/超賣訊號失效">
+                  {blunt.state} {blunt.days} 日
+                </span>
+              )}
+            </p>
+          )}
+          <div ref={(el) => { refs.current[p] = el; }} style={{ height: full ? (panes.length === 1 ? 'calc(100vh - 120px)' : FULL_HEIGHT[p]) : HEIGHT[p] }} />
+        </div>
+      ))}
+    </div>
+      )}
+    </ChartFrame>
+  );
+}
+
+function DirBadge({ dir }: { dir: string | undefined }) {
+  if (!dir) return null;
+  const cls = dir === '偏多' ? 'bg-red-50 text-up' : dir === '偏空' ? 'bg-green-50 text-down' : 'bg-paper text-ink-soft';
+  return <span className={`rounded px-1.5 py-0.5 ${cls}`}>{dir}</span>;
+}
+
+function Legend({ items }: { items: [string, string][] }) {
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-xs text-ink-soft">
+      {items.map(([name, color]) => (
+        <span key={name} className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-0.5 w-3" style={{ background: color }} />
+          {name}
+        </span>
+      ))}
+    </div>
+  );
+}
