@@ -9,10 +9,15 @@ on:
         type: choice
         required: true
         options: [daily, index, heatmap, chips-institutional, chips-margin, valuation, monthly, futures, macro, us-index]
+      force:
+        description: 忽略「今天已經做過」直接執行(測試資料來源能不能連線)
+        type: boolean
+        default: false
 
 jobs:
   run:
     uses: ./.github/workflows/_job.yml
     with:
       jobs: ${{ inputs.job }}
+      force: ${{ inputs.force }}
     secrets: inherit

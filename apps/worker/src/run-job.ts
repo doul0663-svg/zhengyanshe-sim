@@ -11,6 +11,7 @@ import { runUsIndexUpdate } from './us-index';
 /**
  * 單次執行一項「收盤後」工作(給 GitHub Actions 排程用,電腦不用開機)。
  * 用法:tsx src/run-job.ts <工作名稱>
+ *   環境變數 FORCE=1:忽略「今天已經做過」直接執行(測試資料來源能不能連線用)。
  *   環境變數 FINAL=1:這是當天最後一次機會,來源還沒公布就視為失敗(讓 GitHub 寄出失敗通知)。
  *
  * 每項工作的行為:
@@ -158,7 +159,7 @@ async function main(): Promise<number> {
     console.log(`每月 ${job.maxDayOfMonth} 日以後不需要執行,跳過。`);
     return 0;
   }
-  if (!job.always && (await alreadyDone(job, date))) {
+  if (!job.always && process.env.FORCE !== '1' && (await alreadyDone(job, date))) {
     console.log('今天已經成功做過了,跳過。');
     return 0;
   }
