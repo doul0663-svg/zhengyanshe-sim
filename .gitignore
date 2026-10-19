@@ -14,3 +14,4 @@ apps/phone/.gradle
 apps/phone/build
 apps/phone/app/build
 apps/phone/local.properties
+apps/phone/.kotlin
