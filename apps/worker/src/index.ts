@@ -26,6 +26,10 @@ const quotesOnly = process.env.QUOTES_ONLY === '1';
 const autoExit = process.env.AUTO_EXIT === '1';
 const SNAPSHOT_MIN = 13 * 60 + 35; // 13:35
 const HELD_REFRESH_MS = 60_000;
+/** 每分鐘在日誌留一行「還活著」的紀錄(手機的狀態指令會顯示),不會每 5 秒洗版 */
+const LIVE_LOG_MS = 60_000;
+let lastLiveLog = 0;
+const clock = () => new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false });
 const DAILY_MIN = 14 * 60; // 14:00(官方日成交資料約 14:00–14:30 公布,沒公布就每 10 分鐘重試)
 const DAILY_GIVE_UP_MIN = 19 * 60;
 const DAILY_RETRY_MS = 10 * 60_000;
@@ -159,6 +163,10 @@ async function tick() {
     const targets = await activeTargets(includeHeld);
     const quotes = await pollQuotes(targets);
     await matchPendingOrders(quotes, p.date);
+    if (Date.now() - lastLiveLog >= LIVE_LOG_MS) {
+      lastLiveLog = Date.now();
+      console.log(`[報價] ${clock()} 正常,本輪抓 ${quotes.size} 檔(每 ${env.pollIntervalMs / 1000} 秒一輪)`);
+    }
     return;
   }
 

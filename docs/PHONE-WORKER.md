@@ -1,5 +1,10 @@
 # 用 Android 手機(Termux)跑即時報價
 
+**手機上有一個小 App「證研社報價」(原始碼在 `apps/phone`)**:打開就是一個大 ON/OFF 開關,設定頁有金鑰的貼上說明。App 只負責畫面,真正抓報價的是 Termux 裡的引擎;兩者透過 Termux 的 RUN_COMMAND 功能溝通。
+- 編譯:`cd apps/phone && JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew assembleDebug`,產生 `app/build/outputs/apk/debug/app-debug.apk`,用 `adb install -r` 安裝。
+- 安裝後要給權限:`adb shell pm grant com.zys.quotes com.termux.permission.RUN_COMMAND`;Termux 要開 `allow-external-apps = true`(`scripts/phone/zys-update.sh` 會設定)。
+- 金鑰只存在 Termux 的 `~/zys/.env`(檔案權限 600),App 本身不保存金鑰。
+
 適用:雲端主機還沒準備好、電腦沒網路時的替代方案。**手機只負責盤中即時報價與撮合**,收盤後的資料更新由 GitHub Actions 負責。
 
 ## 手機上的開關(三個指令,也可以放在桌面小工具)

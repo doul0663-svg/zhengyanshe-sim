@@ -8,3 +8,9 @@ dist
 
 .vercel
 .env*
+
+# 手機 App 的編譯產物
+apps/phone/.gradle
+apps/phone/build
+apps/phone/app/build
+apps/phone/local.properties

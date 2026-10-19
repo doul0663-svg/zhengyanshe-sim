@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zys_bg">#FFF8F0</color>
+    <color name="ic_bg">#58C9A5</color>
+
+    <style name="Theme.Zys" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/zys_bg</item>
+        <item name="android:statusBarColor">@color/zys_bg</item>
+        <item name="android:navigationBarColor">@color/zys_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

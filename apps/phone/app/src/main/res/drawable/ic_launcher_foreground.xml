@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 白色圓臉 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,54m-26,0a26,26 0,1 1,52 0a26,26 0,1 1,-52 0" />
+    <!-- 眼睛 -->
+    <path
+        android:fillColor="#4A3F3A"
+        android:pathData="M45,50m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <path
+        android:fillColor="#4A3F3A"
+        android:pathData="M63,50m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    <!-- 腮紅 -->
+    <path
+        android:fillColor="#FFB3C1"
+        android:pathData="M40,59m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <path
+        android:fillColor="#FFB3C1"
+        android:pathData="M68,59m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <!-- 微笑 -->
+    <path
+        android:strokeColor="#4A3F3A"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M48,59 Q54,66 60,59" />
+</vector>
