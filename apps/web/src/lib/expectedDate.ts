@@ -13,9 +13,9 @@ const lastWeekdayOnOrBefore = (date: string) => {
 };
 
 /** 台股期貨/選擇權資料「現在應該已經有」的最新交易日:平日 16:00 後是今天,否則是上一個平日(不含國定假日判斷)。 */
-export function expectedTwDate(): string {
+export function expectedTwDate(publishHour = 16): string {
   const p = taipeiParts();
-  const afterPublish = p.minutesOfDay >= 16 * 60;
+  const afterPublish = p.minutesOfDay >= publishHour * 60;
   const base = afterPublish ? p.date : shift(p.date, -1);
   return lastWeekdayOnOrBefore(base);
 }

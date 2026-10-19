@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import type { ChipSummary, EntitySummary } from '@zys/shared';
+import { expectedTwDate } from '@/lib/expectedDate';
 import { fmtInt, fmtSigned, trendColor } from '@/lib/format';
 import type { ChipData } from '@/lib/useChipData';
 import { SignalCards } from './SignalCards';
@@ -10,6 +11,14 @@ const ChipCharts = dynamic(() => import('./ChipCharts').then((m) => m.ChipCharts
   ssr: false,
   loading: () => <div className="card h-80 animate-pulse bg-paper" />,
 });
+
+const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+
+/** 資料日比現在應有的最新交易日舊時,顯示「尚未公布,目前是 M/D 的資料」,不拿舊值冒充今天 */
+function StaleBadge({ date, publishHour }: { date: string; publishHour: number }) {
+  if (date >= expectedTwDate(publishHour)) return null;
+  return <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800">尚未公布:目前是 {md(date)} 的資料</span>;
+}
 
 const streakText = (n: number) => (n === 0 ? '—' : n > 0 ? `連買 ${n} 日` : `連賣 ${-n} 日`);
 
@@ -23,7 +32,7 @@ export function ChipsTab({ data }: { data: ChipData }) {
       <ChipCharts rows={data.rows} />
       <SignalCards title="籌碼面訊號" signals={data.signals} date={s.date} />
       <p className="text-xs text-ink-faint">
-        資料來源為證交所公開資料(三大法人買賣超、融資融券餘額),單位為張。買超、賣超只反映資金流向,不等於看多或看空。目前僅涵蓋上市股票。
+        資料日依公布時間而不同:法人買賣超約 17:00 後、融資融券約 21:00 後才有當天資料,公布前顯示的是前一個交易日。資料來源為證交所公開資料(三大法人買賣超、融資融券餘額),單位為張。買超、賣超只反映資金流向,不等於看多或看空。目前僅涵蓋上市股票。
       </p>
     </div>
   );
@@ -40,14 +49,17 @@ function InstitutionTable({ s }: { s: ChipSummary }) {
     <section className="card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">三大法人買賣超</h2>
-        <p className="text-xs text-ink-faint">{s.date} · 單位:張 · 紅為買超、綠為賣超</p>
+        <p className="text-xs text-ink-faint">
+          {s.date} · 單位:張 · 紅為買超、綠為賣超
+          <StaleBadge date={s.date} publishHour={18} />
+        </p>
       </div>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[480px] text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-ink-faint">
               <th className="py-2 text-left font-normal" />
-              <th className="text-right font-normal">今日</th>
+              <th className="text-right font-normal">最新({md(s.date)})</th>
               <th className="text-right font-normal">近 5 日累計</th>
               <th className="text-right font-normal">近 20 日累計</th>
               <th className="text-right font-normal">連續</th>
@@ -79,7 +91,14 @@ function MarginCards({ s }: { s: ChipSummary }) {
   );
   return (
     <section className="card p-5">
-      <h2 className="text-lg font-bold">融資融券</h2>
+      <h2 className="text-lg font-bold">
+        融資融券
+        <span className="text-xs font-normal text-ink-faint">
+          {' '}
+          {s.date}
+          <StaleBadge date={s.date} publishHour={21} />
+        </span>
+      </h2>
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
         {item('融資餘額(張)', s.margin.balance === null ? '—' : fmtInt(s.margin.balance))}
         {item('融資今日增減', s.margin.change1 === null ? '—' : fmtSigned(s.margin.change1, 0), trendColor(s.margin.change1))}
