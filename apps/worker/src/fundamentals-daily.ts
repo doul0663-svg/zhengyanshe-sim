@@ -1,5 +1,7 @@
 import { computeMany } from './compute';
 import { isCore } from './universe';
+import { wantedActiveCodes } from './chips-data';
+import { fetchTpexValuation } from './tpex-data';
 import { fetchRevenueLatest, fetchValuationDay, updateEpsLatest, upsertRevenue, upsertValuation, wantedCodes } from './fundamentals-data';
 
 /**
@@ -7,9 +9,13 @@ import { fetchRevenueLatest, fetchValuationDay, updateEpsLatest, upsertRevenue, 
  * 回傳 ready=false 代表來源還沒公布(稍後重試)。
  */
 export async function runValuationUpdate(date: string): Promise<{ ready: boolean; updated: number }> {
-  const wanted = await wantedCodes();
-  const map = await fetchValuationDay(date);
-  if (!map) return { ready: false, updated: 0 };
+  const wanted = await wantedActiveCodes();
+  const tse = await fetchValuationDay(date);
+  if (!tse) return { ready: false, updated: 0 };
+  // 上櫃:還沒公布或失敗時等下一個時段再試;FINAL=1(當天最後一次機會)才只用上市的
+  const otc = await fetchTpexValuation(date).catch(() => null);
+  if (!otc && process.env.FINAL !== '1') return { ready: false, updated: 0 };
+  const map = new Map([...tse, ...(otc ?? [])]);
   const updated = await upsertValuation(date, wanted, map);
   const { failed } = await computeMany([...wanted].filter(isCore), 4);
   if (failed.length > 0) throw new Error(`${failed.length} 檔重算失敗:${failed.slice(0, 3).map((f) => `${f.code} ${f.message}`).join(';')}`);

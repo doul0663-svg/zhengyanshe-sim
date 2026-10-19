@@ -2,6 +2,7 @@ import { parseMargin, parseT86, type ChipRow, type InstitutionalDay, type Margin
 import { db } from './db';
 import { selectAll } from './db-util';
 import { fetchJson } from './http';
+import { fetchTpexInstitutional, fetchTpexMargin } from './tpex-data';
 
 const compact = (iso: string) => iso.replaceAll('-', '');
 
@@ -13,6 +14,33 @@ export async function fetchInstitutional(date: string): Promise<Map<string, Inst
 /** 融資融券餘額(證交所 MI_MARGN)。休市或尚未公布回傳 null。 */
 export async function fetchMarginDay(date: string): Promise<Map<string, MarginDay> | null> {
   return parseMargin(await fetchJson(`https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date=${compact(date)}&selectType=ALL&response=json`));
+}
+
+/**
+ * 上市 + 上櫃合併的三大法人買賣超。上市還沒公布 → null(尚未公布)。
+ * 上櫃還沒公布或失敗:一般情況回傳 null 等下一個時段再試(避免上櫃資料整天缺漏);FINAL=1(當天最後一次機會)才只用上市的。
+ */
+export async function fetchInstitutionalAll(date: string): Promise<Map<string, InstitutionalDay> | null> {
+  const tse = await fetchInstitutional(date);
+  if (!tse) return null;
+  const otc = await fetchTpexInstitutional(date).catch(() => null);
+  if (!otc) return process.env.FINAL === '1' ? tse : null;
+  return new Map([...tse, ...otc]);
+}
+
+/** 上市 + 上櫃合併的融資融券餘額,規則同上。 */
+export async function fetchMarginAll(date: string): Promise<Map<string, MarginDay> | null> {
+  const tse = await fetchMarginDay(date);
+  if (!tse) return null;
+  const otc = await fetchTpexMargin(date).catch(() => null);
+  if (!otc) return process.env.FINAL === '1' ? tse : null;
+  return new Map([...tse, ...otc]);
+}
+
+/** 全部啟用中的股票代號(上市 + 上櫃)。 */
+export async function wantedActiveCodes(): Promise<Set<string>> {
+  const rows = await selectAll<{ code: string }>((a, b) => db.from('stocks').select('code').eq('is_active', true).order('code').range(a, b));
+  return new Set(rows.map((s) => s.code));
 }
 
 /** 啟用中且為上市的股票代號。 */

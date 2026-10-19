@@ -3,6 +3,7 @@ import { computeMany, upsertBarsBulk } from './compute';
 import { db } from './db';
 import { selectAll } from './db-util';
 import { fetchJson } from './http';
+import { fetchTpexDay } from './tpex-data';
 import { runRetention } from './retention';
 import { isCore } from './universe';
 import { buildChartPatternStats, buildPatternStats, storeChartPatternStats, storePatternStats } from './pattern-stats';
@@ -24,11 +25,20 @@ export async function runDailyUpdate(today: string): Promise<{ ready: boolean; u
     console.error('[日K] MI_INDEX 失敗,改用 STOCK_DAY_ALL:', e instanceof Error ? e.message : e);
   }
   if (twse.length === 0) twse = parseTwseDayAll(await fetchJson('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL'));
-  const tpex: DayRow[] = parseTpexDayAll(await fetchJson('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'));
+  // 上櫃:優先用可指定日期的介面;失敗或還沒公布再退回 openapi 的當日清單(日期對不上的會在下面被過濾掉)
+  let tpex: DayRow[] = [];
+  try {
+    tpex = await fetchTpexDay(today);
+  } catch (e) {
+    console.error('[日K] 上櫃指定日期介面失敗,改用 openapi:', e instanceof Error ? e.message : e);
+  }
+  if (tpex.length === 0) tpex = parseTpexDayAll(await fetchJson('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'));
 
   const todays = [...twse, ...tpex].filter((r) => r.bar.date === today && wanted.has(r.code));
   // 一檔都沒有今天的資料 → 來源尚未更新(或今天休市)
   if (todays.length === 0) return { ready: false, updated: 0 };
+  // 有啟用的上櫃股票,但上櫃今天的資料還沒公布 → 等下一個時段(FINAL=1 當天最後一次機會才只寫上市的,避免上櫃整天缺漏)
+  if (process.env.FINAL !== '1' && tpex.every((t) => t.bar.date !== today) && (await hasActiveOtc())) return { ready: false, updated: 0 };
 
   // 全部啟用的股票:日 K 一次批次寫入;指標與訊號只對「核心股」逐檔重算,擴充層每晚由 extended 工作批次計算
   await upsertBarsBulk(todays.map((r) => ({ code: r.code, ...r.bar })));
@@ -51,4 +61,9 @@ export async function runDailyUpdate(today: string): Promise<{ ready: boolean; u
     console.error('[清理] 失敗:', e instanceof Error ? e.message : e);
   }
   return { ready: true, updated: todays.length };
+}
+
+async function hasActiveOtc(): Promise<boolean> {
+  const { count } = await db.from('stocks').select('code', { count: 'exact', head: true }).eq('is_active', true).eq('market', 'otc');
+  return (count ?? 0) > 0;
 }
