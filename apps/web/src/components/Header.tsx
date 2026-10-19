@@ -15,6 +15,7 @@ interface StockLite {
 const NAV = [
   { href: '/', label: '總覽' },
   { href: '/macro', label: '總體經濟' },
+  { href: '/news', label: '新聞' },
   { href: '/orders', label: '委託紀錄' },
   { href: '/help', label: '說明' },
 ];

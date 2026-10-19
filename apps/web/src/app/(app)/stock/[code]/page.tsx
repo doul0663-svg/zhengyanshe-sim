@@ -39,7 +39,7 @@ interface StockInfo {
   is_active: boolean;
 }
 
-const TABS = ['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況', '新聞', 'AI 分析'];
+const TABS = ['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況', 'AI 分析'];
 const ENABLED = new Set(['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況']);
 
 export default function StockPage({ params }: { params: Promise<{ code: string }> }) {
