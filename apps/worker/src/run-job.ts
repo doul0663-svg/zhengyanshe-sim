@@ -1,4 +1,4 @@
-import { isWeekend, taipeiParts } from '@zys/shared';
+import { afterCloseDate, recordCoversDate, tagJobMessage, taipeiParts } from '@zys/shared';
 import { runChipsUpdate } from './chips-daily';
 import { runDailyUpdate } from './daily';
 import { db, logJob } from './db';
@@ -129,14 +129,15 @@ const JOBS: Record<string, Job> = {
 
 async function isTradingDay(date: string): Promise<boolean> {
   const { data } = await db.from('trading_calendar').select('is_open').eq('date', date).maybeSingle();
-  return data ? Boolean(data.is_open) : !isWeekend(taipeiParts());
+  if (data) return Boolean(data.is_open);
+  const wd = new Date(`${date}T00:00:00Z`).getUTCDay(); // 以「要處理的那一天」判斷是不是週末,不是以現在
+  return wd !== 0 && wd !== 6;
 }
 
 async function alreadyDone(job: Job, date: string): Promise<boolean> {
-  let q = db.from('job_runs').select('message').eq('job', job.log).eq('status', 'success').gte('finished_at', `${date}T00:00:00+08:00`).limit(20);
-  const { data, error } = await q;
+  const { data, error } = await db.from('job_runs').select('message, finished_at').eq('job', job.log).eq('status', 'success').gte('finished_at', `${date}T00:00:00+08:00`).limit(50);
   if (error) throw new Error(`讀取工作紀錄失敗: ${error.message}`);
-  return (data ?? []).some((r) => !job.doneNeedle || String(r.message ?? '').includes(job.doneNeedle));
+  return (data ?? []).some((x) => recordCoversDate({ message: x.message as string | null, finishedAt: String(x.finished_at) }, date, job.doneNeedle));
 }
 
 async function main(): Promise<number> {
@@ -148,8 +149,10 @@ async function main(): Promise<number> {
   }
   const final = process.env.FINAL === '1';
   const p = taipeiParts();
-  const date = p.date;
-  console.log(`[${name}] 台北時間 ${date} ${String(Math.floor(p.minutesOfDay / 60)).padStart(2, '0')}:${String(p.minutesOfDay % 60).padStart(2, '0')}${final ? '(今天最後一次機會)' : ''}`);
+  // GitHub 的排程常常延遲數小時:收盤後的工作如果拖到隔天凌晨(台北 06:00 前)才執行,處理的應該是「前一天」的資料,
+  // 不能把隔天當成今天(否則會抓錯日期、前一天的資料永遠漏掉)。期貨、總經、美股指數不看日期,不受影響。
+  const date = job.tradingDayOnly ? afterCloseDate(p) : p.date;
+  console.log(`[${name}] 處理日期 ${date},台北時間 ${p.date} ${String(Math.floor(p.minutesOfDay / 60)).padStart(2, '0')}:${String(p.minutesOfDay % 60).padStart(2, '0')}${final ? '(今天最後一次機會)' : ''}`);
 
   if (job.tradingDayOnly && !(await isTradingDay(date))) {
     console.log('今天不是交易日,跳過。');
@@ -167,14 +170,14 @@ async function main(): Promise<number> {
   try {
     const r = await job.run(date);
     if (r.ready) {
-      await logJob(job.log, 'success', r.message);
+      await logJob(job.log, 'success', tagJobMessage(date, r.message));
       console.log(`✅ 完成:${r.message}`);
       return 0;
     }
-    if (r.message && !r.message.startsWith('0 ')) await logJob(job.log, 'success', r.message); // 部分完成(例如熱力圖先存價量),留下紀錄
+    if (r.message && !r.message.startsWith('0 ')) await logJob(job.log, 'success', tagJobMessage(date, r.message)); // 部分完成(例如熱力圖先存價量),留下紀錄
     if (final) {
       const msg = `今天最後一次嘗試仍然沒有取得資料(${r.message})`;
-      await logJob(job.log, 'failed', msg);
+      await logJob(job.log, 'failed', tagJobMessage(date, msg));
       console.error(`❌ ${msg}`);
       return 1;
     }

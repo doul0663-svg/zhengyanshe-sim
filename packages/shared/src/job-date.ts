@@ -1,0 +1,35 @@
+/**
+ * 收盤後工作(日 K、法人、估值、融資券…)「處理哪一天的資料」與「某一天是否已經做過」的判斷。
+ * GitHub 的排程常常延遲數小時,所以工作可能拖到隔天凌晨才執行:此時處理的應該是前一天的資料。
+ */
+
+/** 'YYYY-MM-DD' 的前一天 */
+export const previousDate = (d: string): string => new Date(new Date(`${d}T00:00:00Z`).getTime() - 86_400_000).toISOString().slice(0, 10);
+
+/** 凌晨(台北時間 06:00 之前)執行的收盤後工作,處理的是前一天;其餘時間處理當天。 */
+export const AFTER_CLOSE_CUTOFF_MIN = 6 * 60;
+export const afterCloseDate = (p: { date: string; minutesOfDay: number }): string => (p.minutesOfDay < AFTER_CLOSE_CUTOFF_MIN ? previousDate(p.date) : p.date);
+
+/** 工作紀錄訊息開頭的「[處理日期]」標記 */
+export const JOB_TAG = /^\[(\d{4}-\d{2}-\d{2})\]\s*/;
+export const tagJobMessage = (date: string, message: string): string => `[${date}] ${message}`;
+
+/**
+ * 這筆成功紀錄是否代表「date 這一天的資料已經處理過」:
+ * - 有 [日期] 標記的:標記必須等於 date;
+ * - 沒有標記的(本機 worker 寫的舊格式):以紀錄時間落在 date 這天的台北時間範圍內為準;
+ * - needle 有值時,訊息還必須包含它(例如熱力圖要「法人已含」才算完成)。
+ */
+export function recordCoversDate(record: { message: string | null; finishedAt: string }, date: string, needle?: string): boolean {
+  const msg = record.message ?? '';
+  const m = JOB_TAG.exec(msg);
+  let sameDay: boolean;
+  if (m) {
+    sameDay = m[1] === date;
+  } else {
+    const start = new Date(`${date}T00:00:00+08:00`).getTime();
+    const t = new Date(record.finishedAt).getTime();
+    sameDay = t >= start && t < start + 86_400_000;
+  }
+  return sameDay && (!needle || msg.includes(needle));
+}
