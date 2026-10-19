@@ -30,3 +30,4 @@ export * from './job-date';
 export * from './mi-index';
 export * from './tpex';
 export * from './ai-brief';
+export * from './ai-prompts';

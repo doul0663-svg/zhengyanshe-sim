@@ -17,11 +17,27 @@ type Sections = Partial<Record<'market' | 'industry' | 'stock', LayerResult>>;
 const industryCodeOf = (name: string | null) => (name ? (Object.entries(INDUSTRY_NAMES).find(([, v]) => v === name)?.[0] ?? null) : null);
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
-async function callApi(payload: Record<string, unknown>): Promise<LayerResult> {
+const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
+type Wait = (status: string, runner: boolean | undefined) => void;
+
+/** 排進佇列,再每 3 秒問一次進度,直到分析程式(手機或電腦上的 Claude Code)把結果寫回來 */
+async function callApi(payload: { key: string } & Record<string, unknown>, onWait: Wait): Promise<LayerResult> {
   const res = await fetch('/api/ai-analysis', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-  const j = (await res.json().catch(() => ({}))) as { content?: string; cached?: boolean; message?: string };
-  if (!res.ok || !j.content) throw new Error(j.message ?? `分析失敗(${res.status})`);
-  return { content: j.content, cached: Boolean(j.cached) };
+  const j = (await res.json().catch(() => ({}))) as { status?: string; content?: string; cached?: boolean; message?: string; runner?: boolean };
+  if (!res.ok) throw new Error(j.message ?? `分析失敗(${res.status})`);
+  if (j.status === 'done' && j.content) return { content: j.content, cached: Boolean(j.cached) };
+  onWait(j.status ?? 'pending', j.runner);
+
+  const started = Date.now();
+  for (;;) {
+    await sleep(3000);
+    if (Date.now() - started > 8 * 60_000) throw new Error('等待超過 8 分鐘,分析程式可能沒有在執行。請確認手機上的 App 開關是開的,稍後再按一次。');
+    const r = await fetch(`/api/ai-analysis?key=${encodeURIComponent(payload.key)}`);
+    const g = (await r.json().catch(() => ({}))) as { status?: string; content?: string; message?: string; runner?: boolean };
+    if (g.status === 'done' && g.content) return { content: g.content, cached: false };
+    if (g.status === 'error') throw new Error(g.message ?? 'AI 處理失敗');
+    onWait(g.status ?? 'pending', g.runner);
+  }
 }
 
 /** 大盤資料(和總體經濟頁同一批表)→ 摘要文字,以及大盤最新資料日(當快取鍵) */
@@ -129,6 +145,8 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
   const [step, setStep] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [extra, setExtra] = useState('');
+  const [wait, setWait] = useState<{ status: string; runner?: boolean } | null>(null);
+  const onWait: Wait = (status, runner) => setWait({ status, runner });
 
   const run = async (force: boolean) => {
     if (!chart || chart.bars.length === 0) {
@@ -141,7 +159,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       // 1. 大盤
       setStep(0);
       const m = await loadMarketBrief();
-      const market = await callApi({ layer: 'market', key: `market:${m.date}`, brief: m.brief, force });
+      const market = await callApi({ layer: 'market', key: `market:${m.date}`, brief: m.brief, force }, onWait);
       setSections((s) => ({ ...s, market }));
 
       // 2. 產業
@@ -149,7 +167,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       const ib = await loadIndustryBrief(industry);
       let industryRes: LayerResult | undefined;
       if (ib) {
-        industryRes = await callApi({ layer: 'industry', key: `industry:${m.date}:${industryCodeOf(industry)}`, brief: ib, context: market.content, force });
+        industryRes = await callApi({ layer: 'industry', key: `industry:${m.date}:${industryCodeOf(industry)}`, brief: ib, context: market.content, force }, onWait);
         setSections((s) => ({ ...s, industry: industryRes }));
       }
 
@@ -194,12 +212,13 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
         keywords: [name, code, ...(industry ? [industry] : []), ...peer.peers.slice(0, 6).map((p) => p.name)],
         codes: [code, ...peer.peers.map((p) => p.code)],
         force,
-      });
+      }, onWait);
       setSections((s) => ({ ...s, stock }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
       setStep(null);
+      setWait(null);
     }
   };
 
@@ -237,9 +256,11 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       {error && <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">{error}</p>}
 
       {running && (
-        <p className="text-sm text-ink-faint">
-          進度:{STEPS.map((s, i) => (i < step! ? `✓${s}` : i === step ? `▶${s}` : s)).join(' → ')}(個股層資料多,約需 20 到 40 秒)
-        </p>
+        <div className="space-y-1 text-sm text-ink-faint">
+          <p>進度:{STEPS.map((s, i) => (i < step! ? `✓${s}` : i === step ? `▶${s}` : s)).join(' → ')}(每層約 30 秒到 2 分鐘,視手機處理速度)</p>
+          {wait && <p>{wait.status === 'running' ? '手機正在處理這一層…' : '已排隊,等待手機處理…'}</p>}
+          {wait && wait.runner === false && <p className="text-amber-700">分析程式目前沒有在執行:請打開手機「證研社報價」App 的開關(或在電腦執行 npm run ai-runner)。</p>}
+        </div>
       )}
 
       {(['market', 'industry', 'stock'] as const).map((k) =>

@@ -1,18 +1,19 @@
 import { NextResponse } from 'next/server';
-import { ADVICE_PATTERN, SYSTEM_PROMPT, layerInstruction, type Layer } from '@/lib/aiPrompts';
+import { SYSTEM_PROMPT, layerInstruction, type Layer } from '@zys/shared';
 import { fetchAnnouncements, formatClues, matchHeadlines } from '@/lib/aiSources';
 import { createClient } from '@/lib/supabase/server';
 
-export const maxDuration = 60;
+export const maxDuration = 30;
 export const dynamic = 'force-dynamic';
 
-const MODEL = process.env.AI_MODEL || 'claude-sonnet-5-5';
-const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT || 60);
 const MAX_BRIEF = 14_000;
+/** 分析程式的心跳:超過這麼久沒更新,畫面就提示「分析程式沒有在執行」 */
+const RUNNER_ALIVE_MS = 90_000;
+const RUNNER_KEY = '__runner__';
 
 interface Body {
   layer: Layer;
-  /** 快取鍵,例 market:2026-10-19 / industry:2026-10-19:半導體業 / stock:2026-10-19:2330 */
+  /** 快取鍵,例 market:2026-10-19 / industry:2026-10-19:24 / stock:2026-10-19:2330 */
   key: string;
   brief: string;
   /** 前面幾層的分析結果(個股層會一起讀,不重新生成) */
@@ -25,28 +26,11 @@ interface Body {
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status });
 
-async function callClaude(apiKey: string, system: string, user: string, maxTokens: number) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: maxTokens,
-      system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
-      messages: [{ role: 'user', content: user }],
-    }),
-    signal: AbortSignal.timeout(55_000),
-  });
-  if (!res.ok) throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const j = (await res.json()) as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } };
-  const text = (j.content ?? []).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('\n').trim();
-  return { text, input: j.usage?.input_tokens ?? 0, output: j.usage?.output_tokens ?? 0 };
-}
-
+/**
+ * AI 分析走「工作佇列」:這裡只負責把完整指令排進 ai_jobs,由手機(或電腦)上的分析程式用 Claude Code(訂閱登入)處理後寫回。
+ * POST 排隊(已有今天的結果就直接回傳);GET ?key=... 查進度。
+ */
 export async function POST(request: Request) {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return json({ error: 'not_configured', message: '尚未設定 ANTHROPIC_API_KEY,AI 分析還不能使用。' }, 503);
-
   let body: Body;
   try {
     body = (await request.json()) as Body;
@@ -61,22 +45,17 @@ export async function POST(request: Request) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return json({ error: 'unauthorized', message: '請先登入' }, 401);
 
-  // 1. 快取:同一層、同一天、同一對象只算一次
-  // 快取表還沒建立時(尚未執行 ai_analyses 的 SQL)仍可使用,只是沒有快取與每日上限,所以每次都會花 token
-  let cacheOk = true;
+  // 1. 今天已經有結果:直接回傳,不用排隊
   if (!body.force) {
-    const { data: hit, error: hitErr } = await supabase.from('ai_analyses').select('content, model, created_at').eq('cache_key', body.key).maybeSingle();
-    if (hitErr) cacheOk = false;
-    else if (hit) return json({ content: hit.content, cached: true, model: hit.model, createdAt: hit.created_at });
+    const { data: hit } = await supabase.from('ai_analyses').select('content, model, created_at').eq('cache_key', body.key).maybeSingle();
+    if (hit) return json({ status: 'done', content: hit.content, cached: true, model: hit.model });
   }
 
-  // 2. 每日呼叫上限(只擋額外花費)
-  const startOfDay = new Date(`${new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' })}T00:00:00+08:00`).toISOString();
-  const { count, error: cntErr } = await supabase.from('ai_analyses').select('cache_key', { count: 'exact', head: true }).gte('created_at', startOfDay);
-  if (cntErr) cacheOk = false;
-  if (cacheOk && (count ?? 0) >= DAILY_LIMIT) return json({ error: 'limit', message: `今天的 AI 分析次數已達上限(${DAILY_LIMIT} 次),明天再試,或調高 AI_DAILY_LIMIT。` }, 429);
+  // 2. 已經在排隊或處理中:不重複排
+  const { data: job } = await supabase.from('ai_jobs').select('status').eq('cache_key', body.key).maybeSingle();
+  if (job && (job.status === 'pending' || job.status === 'running') && !body.force) return json({ status: job.status, runner: await runnerAlive(supabase) });
 
-  // 3. 組指令
+  // 3. 組完整指令後排隊
   const inst = layerInstruction(body.layer);
   const parts: string[] = [];
   if (body.context) parts.push(`【前面層級的分析(請承接,不要重寫)】\n${body.context.slice(0, 6000)}`);
@@ -86,22 +65,36 @@ export async function POST(request: Request) {
     parts.push(formatClues(news, mops));
   }
   parts.push(inst.text);
-  const user = parts.join('\n\n');
 
-  // 4. 呼叫(含買賣建議用語檢查,命中就要求改寫一次)
-  try {
-    let r = await callClaude(apiKey, SYSTEM_PROMPT, user, inst.maxTokens);
-    let flagged = false;
-    if (ADVICE_PATTERN.test(r.text)) {
-      const retry = await callClaude(apiKey, SYSTEM_PROMPT, `${user}\n\n【上一版的問題】出現了買賣、目標價或停損之類的建議用語。請改寫整份,把這類內容全部換成「值得思考的問題」與「觀察條件」。`, inst.maxTokens);
-      r = { text: retry.text, input: r.input + retry.input, output: r.output + retry.output };
-      flagged = ADVICE_PATTERN.test(r.text);
-    }
-    if (!r.text) return json({ error: 'empty', message: 'AI 沒有回傳內容,請稍後再試。' }, 502);
+  const { error } = await supabase.from('ai_jobs').upsert({
+    cache_key: body.key,
+    layer: body.layer,
+    system_prompt: SYSTEM_PROMPT,
+    prompt: parts.join('\n\n'),
+    status: 'pending',
+    content: null,
+    error: null,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) return json({ error: 'db', message: `排隊失敗(是否已建立 ai_jobs 資料表?):${error.message}` }, 500);
+  return json({ status: 'pending', runner: await runnerAlive(supabase) });
+}
 
-    if (cacheOk) await supabase.from('ai_analyses').upsert({ cache_key: body.key, layer: body.layer, content: r.text, model: MODEL, input_tokens: r.input, output_tokens: r.output });
-    return json({ content: r.text, cached: false, model: MODEL, usage: { input: r.input, output: r.output }, flagged });
-  } catch (e) {
-    return json({ error: 'upstream', message: e instanceof Error ? e.message : String(e) }, 502);
-  }
+export async function GET(request: Request) {
+  const key = new URL(request.url).searchParams.get('key');
+  if (!key) return json({ error: 'bad_request', message: '缺少 key' }, 400);
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return json({ error: 'unauthorized', message: '請先登入' }, 401);
+
+  const { data: hit } = await supabase.from('ai_analyses').select('content, model').eq('cache_key', key).maybeSingle();
+  const { data: job } = await supabase.from('ai_jobs').select('status, error, updated_at').eq('cache_key', key).maybeSingle();
+  if (job?.status === 'error') return json({ status: 'error', message: job.error ?? 'AI 處理失敗' });
+  if (hit && (!job || job.status === 'done')) return json({ status: 'done', content: hit.content, cached: false, model: hit.model });
+  return json({ status: job?.status ?? 'missing', runner: await runnerAlive(supabase) });
+}
+
+async function runnerAlive(supabase: Awaited<ReturnType<typeof createClient>>): Promise<boolean> {
+  const { data } = await supabase.from('ai_jobs').select('updated_at').eq('cache_key', RUNNER_KEY).maybeSingle();
+  return !!data && Date.now() - new Date(data.updated_at as string).getTime() < RUNNER_ALIVE_MS;
 }
