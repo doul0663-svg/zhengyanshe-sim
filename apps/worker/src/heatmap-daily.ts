@@ -1,4 +1,4 @@
-import { buildHeatStocks, encodeHeat, parseCompanyIndustry, parseHeatDayAll } from '@zys/shared';
+import { buildHeatStocks, encodeHeat, parseCompanyIndustry, parseHeatDayAll, parseMiIndexHeat } from '@zys/shared';
 import { db } from './db';
 import { fetchInstitutional } from './chips-data';
 import { fetchJson } from './http';
@@ -15,7 +15,17 @@ let companiesCache: { day: string; map: ReturnType<typeof parseCompanyIndustry> 
  * 法人買賣超約 16:00 後才公布:沒有時先存價量,之後重跑同一天會補上(inst=true 表示法人資料已包含)。
  */
 export async function runHeatmapUpdate(expectDate?: string): Promise<{ ready: boolean; inst: boolean; count: number; date: string | null }> {
-  const day = parseHeatDayAll(await fetchJson(DAY_ALL));
+  // 優先用 MI_INDEX(比 openapi 的 STOCK_DAY_ALL 早公布),沒有指定日期、失敗或日期不符才用 STOCK_DAY_ALL
+  let day: { date: string | null; rows: ReturnType<typeof parseHeatDayAll>['rows'] } = { date: null, rows: [] };
+  if (expectDate) {
+    try {
+      const mi = parseMiIndexHeat(await fetchJson(`https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${expectDate.replaceAll('-', '')}&type=ALLBUT0999&response=json`));
+      if (mi.date === expectDate && mi.rows.length >= 500) day = mi;
+    } catch (e) {
+      console.error('[熱力圖] MI_INDEX 失敗,改用 STOCK_DAY_ALL:', e instanceof Error ? e.message : e);
+    }
+  }
+  if (!day.date) day = parseHeatDayAll(await fetchJson(DAY_ALL));
   if (!day.date || (expectDate && day.date !== expectDate)) return { ready: false, inst: false, count: 0, date: day.date };
 
   if (!companiesCache || companiesCache.day !== day.date) {

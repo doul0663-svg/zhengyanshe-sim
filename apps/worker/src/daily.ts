@@ -1,4 +1,4 @@
-import { parseTpexDayAll, parseTwseDayAll, type DayRow } from '@zys/shared';
+import { parseMiIndexDay, parseTpexDayAll, parseTwseDayAll, type DayRow } from '@zys/shared';
 import { computeMany, upsertBarsBulk } from './compute';
 import { db } from './db';
 import { selectAll } from './db-util';
@@ -15,7 +15,15 @@ export async function runDailyUpdate(today: string): Promise<{ ready: boolean; u
   const stocks = await selectAll<{ code: string }>((a, b) => db.from('stocks').select('code').eq('is_active', true).order('code').range(a, b));
   const wanted = new Set(stocks.map((s) => s.code));
 
-  const twse: DayRow[] = parseTwseDayAll(await fetchJson('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL'));
+  // 證交所 openapi 的 STOCK_DAY_ALL 常常到半夜還是前一天的資料(2026-10-19 實測),所以優先用 MI_INDEX(收盤後不久就有);失敗或日期不對再退回 STOCK_DAY_ALL
+  let twse: DayRow[] = [];
+  try {
+    const mi = parseMiIndexDay(await fetchJson(`https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=${today.replaceAll('-', '')}&type=ALLBUT0999&response=json`));
+    if (mi.date === today) twse = mi.rows;
+  } catch (e) {
+    console.error('[日K] MI_INDEX 失敗,改用 STOCK_DAY_ALL:', e instanceof Error ? e.message : e);
+  }
+  if (twse.length === 0) twse = parseTwseDayAll(await fetchJson('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL'));
   const tpex: DayRow[] = parseTpexDayAll(await fetchJson('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'));
 
   const todays = [...twse, ...tpex].filter((r) => r.bar.date === today && wanted.has(r.code));
