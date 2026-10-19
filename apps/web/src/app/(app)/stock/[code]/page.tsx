@@ -6,6 +6,7 @@ import { OrderBook } from '@/components/OrderBook';
 import { OrderPanel } from '@/components/OrderPanel';
 import { OrdersTable } from '@/components/OrdersTable';
 import { ChartPatternTab } from '@/components/ChartPatternTab';
+import { AiTab } from '@/components/AiTab';
 import { ChipsTab } from '@/components/ChipsTab';
 import { CompanyProfileTab } from '@/components/CompanyProfileTab';
 import { FundamentalsTab } from '@/components/FundamentalsTab';
@@ -38,7 +39,7 @@ interface StockInfo {
 }
 
 const TABS = ['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況', 'AI 分析'];
-const ENABLED = new Set(['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況']);
+const ENABLED = new Set(['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況', 'AI 分析']);
 
 export default function StockPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
@@ -174,6 +175,8 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
             <ChipsTabBody chips={chips} />
           ) : tab === '基本面' ? (
             <FundamentalsTabBody fund={fund} industry={info.industry} />
+          ) : tab === 'AI 分析' ? (
+            <AiTab code={code} name={info.name} industry={info.industry} chart={analysis.data ?? null} chips={chips.data ?? null} fund={fund.data ?? null} />
           ) : tab === '公司概況' ? (
             <CompanyProfileTab state={profile} knownCodes={knownCodes} industry={info.industry} />
           ) : (
