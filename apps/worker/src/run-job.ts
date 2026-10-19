@@ -31,6 +31,8 @@ interface Job {
   tradingDayOnly: boolean;
   /** 「今天已做過」的判斷:成功紀錄的 message 必須包含這段文字(例如熱力圖要「法人已含」才算完成) */
   doneNeedle?: string;
+  /** 來源還沒完整時,先把已有的部分存起來並留下紀錄(只有熱力圖:先存價量,法人買賣超之後補上);其他工作「還沒公布」絕不能寫成成功 */
+  partial?: boolean;
   /** 每次都要執行,不看「今天已做過」(例如期貨、總經實際值) */
   always?: boolean;
   /** 只在每月幾日(含)以前執行 */
@@ -58,6 +60,7 @@ const JOBS: Record<string, Job> = {
   heatmap: {
     log: 'market_heatmap',
     tradingDayOnly: true,
+    partial: true,
     doneNeedle: '法人已含',
     run: async (d) => {
       const r = await runHeatmapUpdate(d);
@@ -174,7 +177,7 @@ async function main(): Promise<number> {
       console.log(`✅ 完成:${r.message}`);
       return 0;
     }
-    if (r.message && !r.message.startsWith('0 ')) await logJob(job.log, 'success', tagJobMessage(date, r.message)); // 部分完成(例如熱力圖先存價量),留下紀錄
+    if (job.partial && r.message && !r.message.startsWith('0 ')) await logJob(job.log, 'success', tagJobMessage(date, r.message)); // 部分完成(例如熱力圖先存價量),留下紀錄
     if (final) {
       const msg = `今天最後一次嘗試仍然沒有取得資料(${r.message})`;
       await logJob(job.log, 'failed', tagJobMessage(date, msg));
