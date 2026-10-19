@@ -24,6 +24,6 @@ jobs:
   run:
     uses: ./.github/workflows/_job.yml
     with:
-      jobs: daily index heatmap
+      jobs: daily extended index heatmap
       final: ${{ github.event.schedule == '40 9 * * 1-5' && 'daily index' || '' }}
     secrets: inherit
