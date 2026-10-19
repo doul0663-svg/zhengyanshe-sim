@@ -24,8 +24,20 @@ describe('parseMisItem', () => {
     expect(r.bidVolumes).toEqual([508, 776, 958, 498, 1996]);
     expect(r.quoteTime).toBe('13:30:00');
   });
-  it('z 為 "-" 時 price = null', () => {
+  it('z 為 "-" 且沒有 trade 時 price = null', () => {
     expect(parseMisItem({ ...tsmc, z: '-' })!.price).toBeNull();
+  });
+  it('z 為 "-" 但有 trade.z 時,價格取最近一筆成交價(2026-10-19 實測的格式)', () => {
+    const r = parseMisItem({ ...tsmc, z: '-', trade: { t: '11:37:40', v: 5, z: '2400.0000', ft: 20 } })!;
+    expect(r.price).toBe(2400);
+  });
+  it('z 有值時優先用 z', () => {
+    expect(parseMisItem({ ...tsmc, z: '2410.0000', trade: { z: '2400.0000' } })!.price).toBe(2410);
+  });
+  it('trade 格式異常(沒有 z、z 是 "-"、不是物件)不會出錯,價格為 null', () => {
+    expect(parseMisItem({ ...tsmc, z: '-', trade: {} })!.price).toBeNull();
+    expect(parseMisItem({ ...tsmc, z: '-', trade: { z: '-' } })!.price).toBeNull();
+    expect(parseMisItem({ ...tsmc, z: '-', trade: 'oops' })!.price).toBeNull();
   });
   it('上櫃', () => {
     expect(parseMisItem({ ...tsmc, ex: 'otc' })!.market).toBe('otc');

@@ -1,10 +1,14 @@
-/** 證交所 MIS 即時報價解析。格式經 2026-10-18 實測確認。 */
+/**
+ * 證交所 MIS 即時報價解析。格式經 2026-10-18 實測確認。
+ * 2026-10-19 發現:個股頂層的 z(最新成交價)常常是 "-",最近一筆成交改放在巢狀的 trade 物件
+ * (trade.z 價格、trade.t 時間、trade.v 成交量),只看 z 會讓個股報價永遠是空的。所以價格取 z,沒有時改取 trade.z。
+ */
 
 export interface ParsedQuote {
   code: string;
   name: string;
   market: 'tse' | 'otc';
-  /** 最近成交價;z 為 "-" 或空時為 null */
+  /** 最近成交價:取 z;z 為 "-" 或空時改取 trade.z;兩者都沒有才是 null */
   price: number | null;
   prevClose: number | null;
   open: number | null;
@@ -47,7 +51,7 @@ export function parseMisItem(item: Record<string, unknown>): ParsedQuote | null 
     code,
     name: typeof item.n === 'string' ? item.n : code,
     market: ex,
-    price: num(item.z),
+    price: num(item.z) ?? num((item.trade as { z?: unknown } | undefined)?.z),
     prevClose: num(item.y),
     open: num(item.o),
     high: num(item.h),

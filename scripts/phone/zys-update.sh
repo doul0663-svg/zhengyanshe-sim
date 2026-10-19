@@ -55,6 +55,8 @@ EOS
 cat > ~/zys/on.sh <<'EOS'
 #!/data/data/com.termux/files/usr/bin/bash
 cd ~/zys
+# 有新版程式(zys-worker.new)就在啟動前換上,滑 OFF 再滑 ON 就會更新
+if [ -f zys-worker.new ]; then mv -f zys-worker.new zys-worker.mjs; fi
 if [ -f run.pid ] && kill -0 "$(cat run.pid)" 2>/dev/null; then
   echo "✔ 已經在執行中。"; exit 0
 fi
