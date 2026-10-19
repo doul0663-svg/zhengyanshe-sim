@@ -8,4 +8,6 @@ node_modules
 scratch
 .vercel
 .git
-apps/web
+# 網頁不放進 worker 映像檔,但 npm workspaces 需要 apps/web/package.json 才能用 package-lock 安裝
+apps/web/*
+!apps/web/package.json
