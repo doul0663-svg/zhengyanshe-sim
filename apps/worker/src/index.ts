@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { isAfterClose, isMarketHours, isWeekend, taipeiParts, type TaipeiParts } from '@zys/shared';
+import { inAutoRunWindow, isAfterClose, isMarketHours, isWeekend, taipeiParts, type TaipeiParts } from '@zys/shared';
 import { db, logJob } from './db';
 import { env } from './env';
 import { runChipsUpdate } from './chips-daily';
@@ -19,6 +19,11 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * 交給 GitHub Actions 排程,放在雲端主機時建議開啟,避免兩邊重複對證交所發請求。
  */
 const quotesOnly = process.env.QUOTES_ONLY === '1';
+/**
+ * AUTO_EXIT=1(手機用):不在「平日 08:00–13:45」就自己結束(結束代碼 0,啟動腳本看到 0 就不會重新啟動),
+ * 讓手機在盤後、假日或忘記關掉時不會一直在背景耗電。
+ */
+const autoExit = process.env.AUTO_EXIT === '1';
 const SNAPSHOT_MIN = 13 * 60 + 35; // 13:35
 const HELD_REFRESH_MS = 60_000;
 const DAILY_MIN = 14 * 60; // 14:00(官方日成交資料約 14:00–14:30 公布,沒公布就每 10 分鐘重試)
@@ -253,6 +258,10 @@ async function tick() {
 async function main() {
   console.log(`Worker 啟動,報價間隔 ${env.pollIntervalMs}ms(台北時間 ${taipeiParts().date})${quotesOnly ? ';只跑即時報價與撮合(QUOTES_ONLY=1),收盤後資料由 GitHub Actions 更新' : ''}`);
   for (;;) {
+    if (autoExit && !inAutoRunWindow(taipeiParts())) {
+      console.log('[自動結束] 目前不是平日 08:00–13:45,Worker 結束。要在下一個交易日使用時再開啟即可。');
+      process.exit(0);
+    }
     const started = Date.now();
     lastTickAt = started;
     try {

@@ -54,3 +54,8 @@ export const isMarketHours = (p: TaipeiParts) =>
 
 /** 收盤後(13:31 起):未成交委託應標記失效。 */
 export const isAfterClose = (p: TaipeiParts) => p.minutesOfDay > MARKET_CLOSE_MIN;
+
+/** 手機等「只在需要時才開」的主機使用的自動執行時段:平日 08:00 – 13:45(含開盤前準備與收盤後的委託失效、資產快照)。 */
+export const AUTO_RUN_START_MIN = 8 * 60;
+export const AUTO_RUN_END_MIN = 13 * 60 + 45;
+export const inAutoRunWindow = (p: TaipeiParts) => !isWeekend(p) && p.minutesOfDay >= AUTO_RUN_START_MIN && p.minutesOfDay < AUTO_RUN_END_MIN;
