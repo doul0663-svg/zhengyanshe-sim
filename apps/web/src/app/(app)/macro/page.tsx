@@ -5,14 +5,16 @@ import { TaiwanMarket } from '@/components/TaiwanMarket';
 import { UsMarket } from '@/components/UsMarket';
 
 type Tab = 'tw' | 'us';
-const TABS: { key: Tab; label: string; hint: string }[] = [
-  { key: 'tw', label: '台股', hint: '期貨、選擇權與全市場資金流向;每份數據配一張圖' },
-  { key: 'us', label: '美國', hint: '美股四大指數與重大經濟數據;每份數據配一張圖' },
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'tw', label: '台股' },
+  { key: 'us', label: '美國' },
 ];
 const STORE = 'zys-macro-tab';
 
 export default function MacroPage() {
   const [tab, setTab] = useState<Tab>('tw');
+  const [round, setRound] = useState(0);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
 
   // 記住上次看的分頁(讀不到就用預設,不影響功能)
   useEffect(() => {
@@ -26,6 +28,11 @@ export default function MacroPage() {
     try {
       localStorage.setItem(STORE, t);
     } catch {}
+  };
+  // 重新讀取資料庫:各區塊重新載入,看有沒有新資料(不會叫來源重抓,抓取由系統在來源公布後自動進行)
+  const refresh = () => {
+    setRound((n) => n + 1);
+    setCheckedAt(new Date().toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }));
   };
 
   return (
@@ -45,10 +52,15 @@ export default function MacroPage() {
             </button>
           ))}
         </div>
-        <span className="text-sm text-ink-faint">{TABS.find((t) => t.key === tab)!.hint}</span>
+        <button onClick={refresh} className="ml-auto rounded-md border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-paper">
+          更新資料
+        </button>
       </div>
+      <p className="-mt-3 text-xs text-ink-faint">
+        {checkedAt ? `${checkedAt} 已重新讀取。` : ''}卡片上的「資料日」是最新一筆的日期;標示「尚未更新」代表來源還沒公布,系統會在公布後自動抓取。
+      </p>
 
-      {tab === 'tw' ? <TaiwanMarket /> : <UsMarket />}
+      {tab === 'tw' ? <TaiwanMarket key={`tw${round}`} /> : <UsMarket key={`us${round}`} />}
     </div>
   );
 }

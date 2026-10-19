@@ -205,9 +205,12 @@ export function MarketHeatmap() {
             </div>
           )}
 
-          <p className="text-xs text-ink-faint">
+          <details className="text-xs text-ink-faint">
+            <summary className="cursor-pointer select-none">說明與來源</summary>
+            <p className="mt-1">
             資料來源:證交所(個股日成交資訊、上市公司產業別、三大法人買賣超),只含上市股票。買賣超金額 = 買賣超張數 × 1,000 × 當日收盤價,是估計值,不是法人實際成交金額。熱力圖呈現的是已經發生的成交與買賣超,不預測後續走勢,也不構成買賣建議。把滑鼠移到方塊上(手機請長按)可以看個股細節。
-          </p>
+            </p>
+          </details>
         </>
       )}
     </section>

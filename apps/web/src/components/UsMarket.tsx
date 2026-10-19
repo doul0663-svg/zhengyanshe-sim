@@ -7,6 +7,7 @@ import { fmtUpdated, latestOf, useFreshness } from '@/lib/useFreshness';
 import { useMacroSeries, type MacroSeriesKey } from '@/lib/useMacroSeries';
 import { useMarketOverview, type MacroEvent } from '@/lib/useMarketOverview';
 import { useUsIndices } from '@/lib/useUsIndices';
+import { expectedUsDate } from '@/lib/expectedDate';
 import { DataCard } from './DataCard';
 import { SeriesChart, type SeriesSpec } from './SeriesChart';
 
@@ -58,7 +59,7 @@ function UsIndexSection() {
         <>
           <div className="grid gap-3 lg:grid-cols-2">
             {view.cards.map((c) => (
-              <DataCard key={c.key} title={c.name} dataDate={c.bars.at(-1)?.date ?? null} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)">
+              <DataCard key={c.key} title={c.name} expectedDate={expectedUsDate()} dataDate={c.bars.at(-1)?.date ?? null} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)">
                 <div className="mb-2 flex items-baseline gap-3">
                   <span className={`num text-2xl font-medium ${trendColor(c.change?.change)}`}>{c.change ? num(c.change.close) : '—'}</span>
                   <span className={`num text-sm ${trendColor(c.change?.change)}`}>{c.change ? `${signed(c.change.change)}(${signed(c.change.pct)}%)` : ''}</span>
@@ -71,10 +72,13 @@ function UsIndexSection() {
               </DataCard>
             ))}
           </div>
-          <DataCard title="四大美股指數相對表現(起點 = 100)" dataDate={view.latestDate} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)" note="把四個指數的起點都換算成 100,方便比較同一段期間誰漲得多、誰跌得多;只呈現歷史走勢。">
+          <DataCard title="四大美股指數相對表現(起點 = 100)" expectedDate={expectedUsDate()} dataDate={view.latestDate} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)" note="把四個指數的起點都換算成 100,方便比較同一段期間誰漲得多、誰跌得多;只呈現歷史走勢。">
             <SeriesChart bare title="四大美股指數相對表現" series={view.rel} height={230} />
           </DataCard>
-          <p className="text-xs text-ink-faint">{US_INDEX_NOTE}</p>
+          <details className="text-xs text-ink-faint">
+            <summary className="cursor-pointer select-none">美股指數說明</summary>
+            <p className="mt-1">{US_INDEX_NOTE}</p>
+          </details>
         </>
       )}
     </section>
@@ -103,7 +107,7 @@ function EconSection() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <h2 className="text-lg font-bold">美國重大經濟數據</h2>
-        <span className="text-xs text-ink-faint">公布時間為台北時間;★ 代表高重要性</span>
+        <span className="text-xs text-ink-faint">公布時間為台北時間</span>
       </div>
       {err && <p className="text-sm text-amber-700">資料載入失敗:{err}</p>}
       <div className="grid gap-3 lg:grid-cols-2">
@@ -111,9 +115,12 @@ function EconSection() {
           <EconCard key={e.kind} def={e} events={ov.data?.events} series={ms.data?.series[e.series]} updatedAt={latestOf(fresh.data, 'macro_actuals') ?? ms.data?.updatedAt ?? null} loading={!ov.data || !ms.data} />
         ))}
       </div>
-      <p className="text-xs text-ink-faint">
+      <details className="text-xs text-ink-faint">
+        <summary className="cursor-pointer select-none">經濟數據說明</summary>
+        <p className="mt-1">
         「與前值比」只是實際值減前值的數字差,不代表利多或利空。非農單位為千人。市場共識預期值沒有可自動取得的免費公開來源,所以不提供。資料來源:美國勞工統計局(BLS)、聯準會。
-      </p>
+        </p>
+      </details>
     </section>
   );
 }

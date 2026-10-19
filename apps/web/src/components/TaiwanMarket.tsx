@@ -6,6 +6,7 @@ import { fmtInt, fmtSigned, trendColor } from '@/lib/format';
 import { latestOf, useFreshness } from '@/lib/useFreshness';
 import { useMarketHistory, type MarketHistory } from '@/lib/useMarketHistory';
 import { useMarketOverview, type FuturesRow, type InstRow, type MarketOverviewData } from '@/lib/useMarketOverview';
+import { expectedTwDate } from '@/lib/expectedDate';
 import { DataCard } from './DataCard';
 import { MarketHeatmap } from './MarketHeatmap';
 import { SeriesChart, type SeriesSpec } from './SeriesChart';
@@ -62,7 +63,7 @@ function FuturesCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="台指期(近月)日夜盤" dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="夜盤的日期歸屬為開盤當天(例如 10/16 夜盤在 10/17 凌晨收盤)。">
+    <DataCard title="台指期(近月)日夜盤" expectedDate={expectedTwDate()} dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="夜盤的日期歸屬為開盤當天(例如 10/16 夜盤在 10/17 凌晨收盤)。">
       {!ov ? <Loading /> : <FuturesBody futures={ov.futures} latest={latest} days={days} series={series} />}
     </DataCard>
   );
@@ -117,7 +118,7 @@ function PcrCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="選擇權 Put/Call Ratio" dataDate={last?.trade_date ?? null} updatedAt={updatedAt} source={TAIFEX} note={PCR_NOTE}>
+    <DataCard title="選擇權 Put/Call Ratio" expectedDate={expectedTwDate()} dataDate={last?.trade_date ?? null} updatedAt={updatedAt} source={TAIFEX} note={PCR_NOTE}>
       {!ov ? (
         <Loading />
       ) : (
@@ -165,7 +166,7 @@ function InstCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="三大法人 台指期未平倉淨部位(口)" dataDate={instDate} updatedAt={updatedAt} source={TAIFEX} note="淨部位 = 多方未平倉 − 空方未平倉,正數是淨多、負數是淨空;只是部位描述,不是進出場訊號。">
+    <DataCard title="三大法人 台指期未平倉淨部位(口)" expectedDate={expectedTwDate()} dataDate={instDate} updatedAt={updatedAt} source={TAIFEX} note="淨部位 = 多方未平倉 − 空方未平倉,正數是淨多、負數是淨空;只是部位描述,不是進出場訊號。">
       {!ov ? (
         <Loading />
       ) : (
