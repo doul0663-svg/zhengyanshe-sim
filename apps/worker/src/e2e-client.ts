@@ -44,7 +44,7 @@ try {
 
   // hooks 用到的查詢
   const acc = await me.from('accounts').select('cash, season_id').eq('id', aid).single();
-  ok(Number(acc.data?.cash) === 1_000_000, '讀到自己的帳戶現金 100 萬');
+  ok(Number(acc.data?.cash) === 100_000_000, '讀到自己的帳戶現金 1 億');
   const seas = await me.from('seasons').select('id, name, initial_cash, strict_matching, end_date').eq('id', acc.data?.season_id).single();
   ok(!seas.error, '讀取賽季');
   const stocks = await me.from('stocks').select('code, name').eq('is_active', true).order('code');

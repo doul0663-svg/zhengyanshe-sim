@@ -14,7 +14,7 @@ async function main() {
     const end = new Date(Date.now() + 90 * 86400_000).toISOString().slice(0, 10);
     const { error } = await db
       .from('seasons')
-      .insert({ name: '測試賽季', start_date: today, end_date: end, initial_cash: 1_000_000, is_active: true });
+      .insert({ name: '測試賽季', start_date: today, end_date: end, initial_cash: 100_000_000, is_active: true });
     if (error) throw error;
     console.log(`已建立賽季「測試賽季」${today} ~ ${end}`);
   } else {
