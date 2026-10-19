@@ -18,9 +18,7 @@ import { isStale, useAccount, useOrders, usePositions, useQuotes } from '@/lib/h
 import { supabase } from '@/lib/supabase/client';
 import { useChartData } from '@/lib/useChartData';
 import { fetchAllRows } from '@/lib/fetchAll';
-import { useIndexBars } from '@/lib/useIndexBars';
-import { fmtUpdated, latestOf, useFreshness } from '@/lib/useFreshness';
-import { COMPARE_NOTE, alignIndexClose, buildLiveBar, isAfterClose, isWeekend, periodCompare, taipeiParts } from '@zys/shared';
+import { buildLiveBar, isAfterClose, isWeekend, taipeiParts } from '@zys/shared';
 import { useChipData } from '@/lib/useChipData';
 import { useCompanyProfile } from '@/lib/useCompanyProfile';
 import { useFundamentalData } from '@/lib/useFundamentalData';
@@ -253,80 +251,7 @@ function Cell({ k, v, cls = '' }: { k: string; v: string; cls?: string }) {
   );
 }
 
-const COMPARE_KEY = 'zys-compare-index';
-
-/** 個股與大盤(加權指數)比較:開關、近 5/20/60 日報酬對照。開關狀態記在瀏覽器(讀不到就用預設關閉)。 */
-function useCompare(chart: ReturnType<typeof useChartData>) {
-  const idx = useIndexBars();
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    try {
-      setOn(localStorage.getItem(COMPARE_KEY) === '1');
-    } catch {}
-  }, []);
-  const toggle = (v: boolean) => {
-    setOn(v);
-    try {
-      localStorage.setItem(COMPARE_KEY, v ? '1' : '0');
-    } catch {}
-  };
-  const bars = chart.data?.bars;
-  const indexClose = useMemo(() => (on && bars && idx.data && idx.data.length > 0 ? alignIndexClose(bars.map((b) => b.date), idx.data) : null), [on, bars, idx.data]);
-  const closes = useMemo(() => (bars ? bars.map((b) => b.close as number | null) : []), [bars]);
-  const periods = useMemo(() => (indexClose ? [5, 20, 60].map((n) => periodCompare(closes, indexClose, n)) : []), [indexClose, closes]);
-  const lastIndexDate = idx.data && idx.data.length > 0 ? idx.data[idx.data.length - 1]!.date : null;
-  return { on, toggle, indexClose, periods, lastIndexDate, loaded: idx.data !== null, missing: idx.data !== null && idx.data.length === 0, error: idx.error };
-}
-
-const sp = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
-
-function ComparePanel({ cmp }: { cmp: ReturnType<typeof useCompare> }) {
-  const fresh = useFreshness();
-  const indexUpdated = fmtUpdated(latestOf(fresh.data, 'index_daily'));
-  return (
-    <div className="card space-y-3 p-4">
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
-        <input type="checkbox" checked={cmp.on} onChange={(e) => cmp.toggle(e.target.checked)} className="h-4 w-4" />
-        <span className="font-medium">疊加加權指數(大盤)比較</span>
-        <span className="text-xs text-ink-faint">價格圖左側刻度顯示大盤線,並多一張「相對大盤」副圖</span>
-      </label>
-      {cmp.on && cmp.missing && <p className="text-sm text-amber-700">大盤資料還沒載入(尚未回補加權指數歷史),請稍後再試。</p>}
-      {cmp.on && cmp.error && <p className="text-sm text-amber-700">大盤資料讀取失敗:{cmp.error}</p>}
-      {cmp.on && cmp.indexClose && (
-        <>
-          <div className="grid grid-cols-3 gap-3 text-sm">
-            {[5, 20, 60].map((n, i) => {
-              const p = cmp.periods[i];
-              return (
-                <div key={n}>
-                  <p className="label">近 {n} 個交易日</p>
-                  {p ? (
-                    <>
-                      <p className="num">
-                        個股 <span className={trendColor(p.stockPct)}>{sp(p.stockPct)}</span>
-                      </p>
-                      <p className="num">
-                        大盤 <span className={trendColor(p.indexPct)}>{sp(p.indexPct)}</span>
-                      </p>
-                      <p className="num text-xs text-ink-soft">個股相對大盤 {p.diff >= 0 ? '+' : '−'}{Math.abs(p.diff).toFixed(2)} 個百分點</p>
-                    </>
-                  ) : (
-                    <p className="text-xs text-ink-faint">資料不足</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <p className="text-xs text-ink-faint">大盤(加權指數)資料日 {cmp.lastIndexDate ?? '—'}{indexUpdated ? ` · 更新於 ${indexUpdated}` : ''} · 資料來源:臺灣證券交易所</p>
-          <p className="text-xs text-ink-faint">{COMPARE_NOTE}</p>
-        </>
-      )}
-    </div>
-  );
-}
-
 function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; liveBar: ReturnType<typeof buildLiveBar> }) {
-  const cmp = useCompare(chart);
   if (chart.loading) return <div className="card h-80 animate-pulse bg-paper" />;
   if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
   if (!chart.data || chart.data.bars.length === 0)
@@ -338,8 +263,7 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
   return (
     <div className="space-y-5">
       <StatusPanel statuses={chart.data.statuses} date={chart.data.bars[chart.data.bars.length - 1]?.date ?? null} />
-      <ComparePanel cmp={cmp} />
-      <StockCharts data={chart.data} panes={cmp.indexClose ? ['price', 'rel', 'macd', 'kd', 'rsi'] : ['price', 'macd', 'kd', 'rsi']} showBollinger indexClose={cmp.indexClose} liveBar={liveBar} />
+      <StockCharts data={chart.data} panes={['price', 'macd', 'kd', 'rsi']} showBollinger liveBar={liveBar} />
       {last && (
         <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">
           <Cell k="MA5 / MA10" v={`${f(last.ma5)} / ${f(last.ma10)}`} />
