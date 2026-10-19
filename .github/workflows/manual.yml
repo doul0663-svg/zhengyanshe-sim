@@ -8,7 +8,7 @@ on:
         description: 要執行的工作
         type: choice
         required: true
-        options: [daily, index, heatmap, chips-institutional, chips-margin, valuation, monthly, futures, macro, us-index]
+        options: [daily, index, heatmap, chips-institutional, chips-margin, valuation, monthly, extended, futures, macro, us-index]
       force:
         description: 忽略「今天已經做過」直接執行(測試資料來源能不能連線)
         type: boolean

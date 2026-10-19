@@ -17,9 +17,10 @@ import { fmtInt, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
 import { isStale, useAccount, useOrders, usePositions, useQuotes } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useChartData } from '@/lib/useChartData';
+import { fetchAllRows } from '@/lib/fetchAll';
 import { useIndexBars } from '@/lib/useIndexBars';
 import { fmtUpdated, latestOf, useFreshness } from '@/lib/useFreshness';
-import { COMPARE_NOTE, alignIndexClose, buildLiveBar, periodCompare, taipeiParts } from '@zys/shared';
+import { COMPARE_NOTE, alignIndexClose, buildLiveBar, isAfterClose, isWeekend, periodCompare, taipeiParts } from '@zys/shared';
 import { useChipData } from '@/lib/useChipData';
 import { useCompanyProfile } from '@/lib/useCompanyProfile';
 import { useFundamentalData } from '@/lib/useFundamentalData';
@@ -57,10 +58,20 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   const quote = quotes.data?.get(code);
   // 盤中用即時報價組出「今天這根」K 棒,讓最新一根 K 線跟著報價跳動;收盤後被正式日 K 取代
   const lastBarDate = chart.data?.bars[chart.data.bars.length - 1]?.date ?? null;
+  // 收盤後(13:31 起)今天的 K 棒已經是最終的,型態判斷不用等官方日 K(官方資料常常很晚才出來);盤中則仍以正式 K 棒為準,避免型態一直閃爍
+  const nowParts = taipeiParts();
+  const closedToday = !isWeekend(nowParts) && isAfterClose(nowParts);
   const liveBar = useMemo(
-    () => buildLiveBar(quote ? { price: quote.price, open: quote.open, high: quote.high, low: quote.low, volume: quote.volume, updated_at: quote.updated_at } : null, lastBarDate, taipeiParts().date),
+    () => buildLiveBar(quote ? { price: quote.price, open: quote.open, high: quote.high, low: quote.low, volume: quote.volume, updated_at: quote.updated_at, quote_time: quote.quote_time } : null, lastBarDate, taipeiParts().date, closedToday),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quote?.price, quote?.open, quote?.high, quote?.low, quote?.volume, quote?.updated_at, lastBarDate],
+    [quote?.price, quote?.open, quote?.high, quote?.low, quote?.volume, quote?.updated_at, quote?.quote_time, lastBarDate, closedToday],
+  );
+
+  const finalBar = closedToday ? liveBar : null;
+  const analysis = useMemo(
+    () => (finalBar && chart.data ? { ...chart, data: { ...chart.data, bars: [...chart.data.bars, finalBar] } } : chart),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [chart, finalBar?.date, finalBar?.open, finalBar?.high, finalBar?.low, finalBar?.close, finalBar?.volume],
   );
 
   useEffect(() => {
@@ -74,10 +85,9 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
 
   // 公司概況的競爭者若在清單內,可以直接點過去
   useEffect(() => {
-    supabase
-      .from('stocks')
-      .select('code')
-      .then(({ data }) => setKnownCodes(new Set((data ?? []).map((r) => r.code as string))));
+    fetchAllRows<{ code: string }>((from, to) => supabase.from('stocks').select('code').order('code').range(from, to))
+      .then((rows) => setKnownCodes(new Set(rows.map((r) => r.code))))
+      .catch(() => setKnownCodes(new Set()));
   }, []);
 
   // 觀看心跳:讓 worker 知道有人正在看這檔,盤中才會抓它的報價
@@ -157,11 +167,11 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           {tab === '技術面' ? (
             <TechTab chart={chart} liveBar={liveBar} />
           ) : tab === '型態' ? (
-            <PatternTabBody chart={chart} />
+            <PatternTabBody chart={analysis} liveBar={liveBar} />
           ) : tab === '價格形態' ? (
-            <ChartPatternTabBody chart={chart} />
+            <ChartPatternTabBody chart={analysis} />
           ) : tab === '轉折與通道' ? (
-            <TrendTabBody chart={chart} />
+            <TrendTabBody chart={analysis} />
           ) : tab === '籌碼面' ? (
             <ChipsTabBody chips={chips} />
           ) : tab === '基本面' ? (
@@ -347,12 +357,12 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
   );
 }
 
-function PatternTabBody({ chart }: { chart: ReturnType<typeof useChartData> }) {
+function PatternTabBody({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; liveBar: ReturnType<typeof buildLiveBar> }) {
   if (chart.loading) return <div className="card h-80 animate-pulse bg-paper" />;
   if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
   if (!chart.data || chart.data.bars.length < 30)
     return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足,無法判斷型態(至少需要約 30 個交易日)。</div>;
-  return <PatternTab data={chart.data} />;
+  return <PatternTab data={chart.data} liveBar={liveBar} />;
 }
 
 function ChipsTabBody({ chips }: { chips: ReturnType<typeof useChipData> }) {

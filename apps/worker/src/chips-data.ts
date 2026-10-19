@@ -1,5 +1,6 @@
 import { parseMargin, parseT86, type ChipRow, type InstitutionalDay, type MarginDay } from '@zys/shared';
 import { db } from './db';
+import { selectAll } from './db-util';
 import { fetchJson } from './http';
 
 const compact = (iso: string) => iso.replaceAll('-', '');
@@ -16,9 +17,8 @@ export async function fetchMarginDay(date: string): Promise<Map<string, MarginDa
 
 /** 啟用中且為上市的股票代號。 */
 export async function wantedTseCodes(): Promise<Set<string>> {
-  const { data, error } = await db.from('stocks').select('code').eq('is_active', true).eq('market', 'tse');
-  if (error) throw new Error(`讀取股票清單失敗: ${error.message}`);
-  return new Set((data ?? []).map((s) => s.code as string));
+  const rows = await selectAll<{ code: string }>((a, b) => db.from('stocks').select('code').eq('is_active', true).eq('market', 'tse').order('code').range(a, b));
+  return new Set(rows.map((s) => s.code));
 }
 
 /**

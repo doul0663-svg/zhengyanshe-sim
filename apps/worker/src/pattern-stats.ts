@@ -1,10 +1,12 @@
 import { chartStatKey, computeChartPatternStats, computePatternStats, type ChartPatternStatsResult, type PatternStatsResult } from '@zys/shared';
 import { loadBars } from './compute';
 import { db } from './db';
+import { coreCodes } from './universe';
 
 /** 以資料庫內所有啟用股票的日 K 計算型態歷史統計,寫入 pattern_stats(整批取代)。 */
 export async function buildPatternStats(horizon = 5): Promise<PatternStatsResult> {
-  const { data: stocks, error } = await db.from('stocks').select('code').eq('is_active', true);
+  // 型態統計只用核心股(直接用核心名單查詢,不會受單次查詢 1,000 列上限影響)
+  const { data: stocks, error } = await db.from('stocks').select('code').eq('is_active', true).in('code', [...coreCodes()]).order('code');
   if (error) throw new Error(`讀取股票清單失敗: ${error.message}`);
   const all = [];
   for (const s of stocks ?? []) all.push(await loadBars(s.code as string));
@@ -13,7 +15,8 @@ export async function buildPatternStats(horizon = 5): Promise<PatternStatsResult
 
 /** 價格形態(W 底、頭肩等)的歷史統計。 */
 export async function buildChartPatternStats(horizon = 10): Promise<ChartPatternStatsResult> {
-  const { data: stocks, error } = await db.from('stocks').select('code').eq('is_active', true);
+  // 型態統計只用核心股(直接用核心名單查詢,不會受單次查詢 1,000 列上限影響)
+  const { data: stocks, error } = await db.from('stocks').select('code').eq('is_active', true).in('code', [...coreCodes()]).order('code');
   if (error) throw new Error(`讀取股票清單失敗: ${error.message}`);
   const all = [];
   for (const s of stocks ?? []) all.push(await loadBars(s.code as string));

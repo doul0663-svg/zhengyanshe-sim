@@ -10,7 +10,7 @@ import { runIndexUpdate } from './index-daily';
 import { runUsIndexUpdate } from './us-index';
 import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
 import { expirePendingOrders, matchPendingOrders } from './matcher';
-import { activeTargets, pollQuotes } from './quotes';
+import { activeTargets, finalTargets, pollQuotes } from './quotes';
 import { writeEquitySnapshots } from './snapshots';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -70,6 +70,8 @@ const chipsOn = { institutional: '', margin: '' };
 const lastChipsTry = { institutional: 0, margin: 0 };
 let lastDailyTry = 0;
 let snapshotOn = '';
+let finalQuotesOn = '';
+let lastFinalTry = 0;
 let lastHeldRefresh = 0;
 let failing = false;
 let lastTickAt = Date.now();
@@ -141,6 +143,17 @@ async function marketOverviewTick() {
   }
 }
 
+/** 收盤後(13:31 起)補抓一次最終報價,讓每檔(尤其沒人看的)都有收盤狀態的資料;失敗最多每 2 分鐘重試,到 13:44 為止 */
+async function finalQuotesIfDue(p: TaipeiParts) {
+  if (p.minutesOfDay < 13 * 60 + 31 || p.minutesOfDay >= 13 * 60 + 45 || finalQuotesOn === p.date || Date.now() - lastFinalTry < 120_000) return;
+  lastFinalTry = Date.now();
+  const targets = await finalTargets();
+  const quotes = await pollQuotes(targets);
+  finalQuotesOn = p.date;
+  console.log(`[收盤] 已補抓最終報價 ${quotes.size} 檔`);
+  await logJob('final_quotes', 'success', `${quotes.size} 檔`);
+}
+
 async function snapshotIfDue(p: TaipeiParts) {
   if (p.minutesOfDay >= SNAPSHOT_MIN && snapshotOn !== p.date) {
     // 先抓一次持股的最終報價再估值
@@ -178,6 +191,7 @@ async function tick() {
   }
 
   if (quotesOnly) {
+    await finalQuotesIfDue(p);
     await snapshotIfDue(p);
     return;
   }
@@ -260,6 +274,7 @@ async function tick() {
     await logJob('monthly_fundamentals', 'success', `營收 ${r.revenue}、EPS ${r.eps}`);
   }
 
+  await finalQuotesIfDue(p);
   await snapshotIfDue(p);
 }
 

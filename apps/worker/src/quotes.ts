@@ -1,6 +1,7 @@
 import type { ParsedQuote } from '@zys/shared';
 import { db } from './db';
 import { fetchQuotes } from './mis-client';
+import { coreCodes } from './universe';
 
 const INDEX = { code: 't00', market: 'tse' as const };
 const HEARTBEAT_WINDOW_MS = 60_000;
@@ -74,4 +75,33 @@ export async function pollQuotes(targets: Target[]): Promise<Map<string, ParsedQ
   const { error } = await db.from('quotes_live').upsert(rows);
   if (error) throw new Error(`寫入 quotes_live 失敗: ${error.message}`);
   return result;
+}
+
+/**
+ * 收盤後的「最終報價」要抓哪些股票:核心股 + 今天被看過的股票 + 有委託的 + 有持股的。
+ * 平常只有「近 60 秒有人在看」的股票才會被抓,所以沒人看的股票最後一筆報價會停在盤中;收盤後補抓一次,讓每檔的收盤狀態都有資料。
+ * 核心名單讀不到(例如手機上的單檔打包版沒有 data 資料夾)時,只抓今天被看過、有委託、有持股的。
+ */
+export async function finalTargets(): Promise<Target[]> {
+  const codes = new Set<string>();
+  try {
+    for (const c of coreCodes()) codes.add(c);
+  } catch {
+    /* 沒有核心名單:只抓下面幾類 */
+  }
+  const since = new Date(Date.now() - 12 * 3_600_000).toISOString();
+  const [watched, pending, held] = await Promise.all([
+    db.from('watch_heartbeats').select('code').gte('last_seen', since),
+    db.from('orders').select('code').eq('status', 'pending'),
+    db.from('positions').select('code'),
+  ]);
+  for (const r of [...(watched.data ?? []), ...(pending.data ?? []), ...(held.data ?? [])]) codes.add(r.code as string);
+  codes.delete(INDEX.code);
+  const list = [...codes];
+  const targets: Target[] = [INDEX];
+  for (let i = 0; i < list.length; i += 150) {
+    const { data: stocks } = await db.from('stocks').select('code, market').in('code', list.slice(i, i + 150));
+    stocks?.forEach((s) => targets.push({ code: s.code, market: s.market }));
+  }
+  return targets;
 }

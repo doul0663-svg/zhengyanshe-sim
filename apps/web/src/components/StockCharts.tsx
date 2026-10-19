@@ -111,7 +111,7 @@ export function StockCharts({
   const candleRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const volRef = useRef<ISeriesApi<'Histogram'> | null>(null);
   // 今天的日期一出現就要多留一個位置(各副圖補空白點),所以日期本身是重建圖表的條件;每次報價跳動則只更新那一根
-  const liveDate = liveBar?.date ?? '';
+  const liveDate = liveBar && liveBar.date > (data.bars[data.bars.length - 1]?.date ?? '') ? liveBar.date : '';
   const liveKey = liveBar ? `${liveBar.date}|${liveBar.open}|${liveBar.high}|${liveBar.low}|${liveBar.close}|${liveBar.volume}` : '';
   const liveRef = useRef(liveBar);
   liveRef.current = liveBar;

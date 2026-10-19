@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
-import { detectPatterns, type Signal } from '@zys/shared';
+import { detectPatterns, type Signal, type Bar } from '@zys/shared';
 import { supabase } from '@/lib/supabase/client';
 import type { ChartData } from '@/lib/useChartData';
 
@@ -31,7 +31,7 @@ interface StatRow {
 const pct = (x: number) => `${x > 0 ? '+' : ''}${x.toFixed(2)}%`;
 
 /** 型態分頁:近 60 日 K 線圖上標示型態,下方依日期列出每個型態的說明與限制。 */
-export function PatternTab({ data }: { data: ChartData }) {
+export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar | null }) {
   // useMemo 讓引用保持穩定,圖表才不會因頁面重畫而被重建(會讓縮放、拖曳位置被重設)
   const hits = useMemo(() => detectPatterns(data.bars, LOOKBACK), [data.bars]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -130,7 +130,7 @@ export function PatternTab({ data }: { data: ChartData }) {
         </div>
       )}
 
-      <StockCharts data={data} panes={['price']} patternHits={hits} hiddenKeys={hiddenKeys} onPickDate={setSelected} />
+      <StockCharts data={data} panes={['price']} patternHits={hits} hiddenKeys={hiddenKeys} onPickDate={setSelected} liveBar={liveBar} />
 
       {visibleHits.length === 0 ? (
         <div className="card p-5 text-sm text-ink-soft">

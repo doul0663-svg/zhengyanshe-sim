@@ -1,4 +1,5 @@
-import { computeAndStore } from './compute';
+import { computeMany } from './compute';
+import { isCore } from './universe';
 import { fetchRevenueLatest, fetchValuationDay, updateEpsLatest, upsertRevenue, upsertValuation, wantedCodes } from './fundamentals-data';
 
 /**
@@ -10,7 +11,8 @@ export async function runValuationUpdate(date: string): Promise<{ ready: boolean
   const map = await fetchValuationDay(date);
   if (!map) return { ready: false, updated: 0 };
   const updated = await upsertValuation(date, wanted, map);
-  for (const code of wanted) await computeAndStore(code);
+  const { failed } = await computeMany([...wanted].filter(isCore), 4);
+  if (failed.length > 0) throw new Error(`${failed.length} 檔重算失敗:${failed.slice(0, 3).map((f) => `${f.code} ${f.message}`).join(';')}`);
   return { ready: true, updated };
 }
 
@@ -26,6 +28,7 @@ export async function runMonthlyUpdate(): Promise<{ revenue: number; eps: number
   let revenue = 0;
   for (const [ym, map] of byMonth) revenue += await upsertRevenue(ym, wanted, map);
   const eps = await updateEpsLatest(wanted);
-  for (const code of wanted) await computeAndStore(code);
+  const { failed } = await computeMany([...wanted].filter(isCore), 4);
+  if (failed.length > 0) throw new Error(`${failed.length} 檔重算失敗:${failed.slice(0, 3).map((f) => `${f.code} ${f.message}`).join(';')}`);
   return { revenue, eps };
 }

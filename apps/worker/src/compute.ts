@@ -2,6 +2,7 @@ import { chartPatternSignals, chipSignals, computeIndicators, computeTargetPrice
 import { loadChips } from './chips-data';
 import { loadFundamentalInputs } from './fundamentals-data';
 import { db } from './db';
+import { mapPool } from './pool';
 
 const round = (n: number | null, d = 4) => (n === null ? null : Math.round(n * 10 ** d) / 10 ** d);
 const KEEP_BARS = 400;
@@ -28,7 +29,7 @@ export async function loadBars(code: string): Promise<Bar[]> {
 }
 
 /** 重算某檔的全部指標,寫入 indicators_daily,並寫入最新一日的技術、K 線型態、價格形態、籌碼與基本面訊號,以及模型目標價。 */
-export async function computeAndStore(code: string): Promise<{ bars: number; signals: number }> {
+export async function computeAndStore(code: string, opts: { recentRows?: number } = {}): Promise<{ bars: number; signals: number }> {
   const bars = await loadBars(code);
   if (bars.length === 0) return { bars: 0, signals: 0 };
   const ind = computeIndicators(bars);
@@ -46,8 +47,10 @@ export async function computeAndStore(code: string): Promise<{ bars: number; sig
       vol_ma5: round(r.volMa5), vol_ma20: round(r.volMa20),
     };
   });
-  for (let i = 0; i < rows.length; i += 500) {
-    const { error } = await db.from('indicators_daily').upsert(rows.slice(i, i + 500));
+  // recentRows:每天更新時,舊的指標列不會變,只需要寫最近幾列(省下大量寫入);第一次計算與回補要寫全部
+  const toWrite = opts.recentRows ? rows.slice(-opts.recentRows) : rows;
+  for (let i = 0; i < toWrite.length; i += 500) {
+    const { error } = await db.from('indicators_daily').upsert(toWrite.slice(i, i + 500));
     if (error) throw new Error(`寫入 ${code} 指標失敗: ${error.message}`);
   }
 
@@ -80,5 +83,19 @@ export async function upsertBars(code: string, bars: Bar[]) {
     const chunk = bars.slice(i, i + 500).map((b) => ({ code, ...b }));
     const { error } = await db.from('daily_bars').upsert(chunk);
     if (error) throw new Error(`寫入 ${code} 日 K 失敗: ${error.message}`);
+  }
+}
+
+/** 同時重算多檔(預設併發 8)。單檔失敗不會中斷其他檔,失敗清單回傳給呼叫端。 */
+export async function computeMany(codes: string[], concurrency = 8, opts: { recentRows?: number } = {}): Promise<{ done: number; failed: { code: string; message: string }[] }> {
+  const { results, errors } = await mapPool(codes, concurrency, (code) => computeAndStore(code, opts));
+  return { done: results.filter((r) => r !== undefined).length, failed: errors.map((e) => ({ code: e.item, message: e.message })) };
+}
+
+/** 一次寫入多檔的日 K(每批 500 列)。 */
+export async function upsertBarsBulk(rows: { code: string; date: string; open: number; high: number; low: number; close: number; volume: number }[]) {
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await db.from('daily_bars').upsert(rows.slice(i, i + 500));
+    if (error) throw new Error(`批次寫入日 K 失敗: ${error.message}`);
   }
 }

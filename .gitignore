@@ -15,3 +15,4 @@ apps/phone/build
 apps/phone/app/build
 apps/phone/local.properties
 apps/phone/.kotlin
+apps/worker/.progress

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { fetchAllRows } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase/client';
 import { TextSizeControl } from './TextSizeControl';
 
@@ -27,12 +28,9 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    supabase
-      .from('stocks')
-      .select('code, name')
-      .eq('is_active', true)
-      .order('code')
-      .then(({ data }) => setStocks((data as StockLite[]) ?? []));
+    fetchAllRows<StockLite>((from, to) => supabase.from('stocks').select('code, name').eq('is_active', true).order('code').range(from, to))
+      .then((rows) => setStocks(rows))
+      .catch(() => setStocks([]));
   }, []);
 
   useEffect(() => {

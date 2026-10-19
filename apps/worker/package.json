@@ -17,6 +17,7 @@
     "job": "tsx src/run-job.ts",
     "job:local": "tsx --env-file=../../.env src/run-job.ts",
     "add-stocks": "tsx --env-file=../../.env src/add-stocks.ts",
+    "add-all-listed": "tsx --env-file=../../.env src/add-all-listed.ts",
     "load-profiles": "tsx --env-file=../../.env src/load-company-profiles.ts",
     "storage-report": "tsx --env-file=../../.env src/storage-report.ts",
     "recompute": "tsx --env-file=../../.env src/recompute.ts",

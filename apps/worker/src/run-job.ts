@@ -2,6 +2,7 @@ import { afterCloseDate, recordCoversDate, tagJobMessage, taipeiParts } from '@z
 import { runChipsUpdate } from './chips-daily';
 import { runDailyUpdate } from './daily';
 import { db, logJob } from './db';
+import { runExtendedCompute } from './extended';
 import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
 import { runHeatmapUpdate } from './heatmap-daily';
 import { runIndexUpdate } from './index-daily';
@@ -98,6 +99,14 @@ const JOBS: Record<string, Job> = {
     run: async () => {
       const r = await runMonthlyUpdate();
       return { ready: true, message: `營收 ${r.revenue}、EPS ${r.eps}` };
+    },
+  },
+  extended: {
+    log: 'extended_compute',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runExtendedCompute(d);
+      return { ready: r.ready, message: `${r.computed} 檔` };
     },
   },
   futures: {

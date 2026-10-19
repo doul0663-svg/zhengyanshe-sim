@@ -12,6 +12,7 @@ import {
   type ValuationDay,
 } from '@zys/shared';
 import { db } from './db';
+import { selectAll } from './db-util';
 import { env } from './env';
 import { fetchJson } from './http';
 
@@ -102,9 +103,8 @@ export async function updateEpsLatest(wanted: Set<string>): Promise<number> {
 
 /** 啟用中且為上市的股票代號。 */
 export async function wantedCodes(): Promise<Set<string>> {
-  const { data, error } = await db.from('stocks').select('code').eq('is_active', true).eq('market', 'tse');
-  if (error) throw new Error(`讀取股票清單失敗: ${error.message}`);
-  return new Set((data ?? []).map((s) => s.code as string));
+  const rows = await selectAll<{ code: string }>((a, b) => db.from('stocks').select('code').eq('is_active', true).eq('market', 'tse').order('code').range(a, b));
+  return new Set(rows.map((s) => s.code));
 }
 
 /** 讀出某檔的估值歷史與月營收,並算出基本面訊號與目標價所需的序列(由舊到新)。 */

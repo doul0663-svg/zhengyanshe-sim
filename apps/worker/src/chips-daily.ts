@@ -1,4 +1,5 @@
-import { computeAndStore } from './compute';
+import { computeMany } from './compute';
+import { isCore } from './universe';
 import { fetchInstitutional, fetchMarginDay, upsertChips, wantedTseCodes } from './chips-data';
 
 /**
@@ -12,6 +13,7 @@ export async function runChipsUpdate(kind: 'institutional' | 'margin', date: str
   if (!inst && !margin) return { ready: false, updated: 0 };
 
   const updated = await upsertChips(date, wanted, inst, margin);
-  for (const code of wanted) await computeAndStore(code);
+  const { failed } = await computeMany([...wanted].filter(isCore), 4);
+  if (failed.length > 0) throw new Error(`${failed.length} 檔重算失敗:${failed.slice(0, 3).map((f) => `${f.code} ${f.message}`).join(';')}`);
   return { ready: true, updated };
 }

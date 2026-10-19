@@ -4,7 +4,7 @@ import { buildLiveBar, type LiveQuote } from './live-bar';
 const TODAY = '2026-10-19';
 // 台北 2026-10-19 11:00 = UTC 03:00
 const NOW = '2026-10-19T03:00:00Z';
-const q = (over: Partial<LiveQuote> = {}): LiveQuote => ({ price: 2405, open: 2395, high: 2405, low: 2390, volume: 14529, updated_at: NOW, ...over });
+const q = (over: Partial<LiveQuote> = {}): LiveQuote => ({ price: 2405, open: 2395, high: 2405, low: 2390, volume: 14529, updated_at: NOW, quote_time: '11:00:00', ...over });
 
 describe('buildLiveBar', () => {
   it('用報價組出今天的 K 棒', () => {
@@ -44,5 +44,16 @@ describe('buildLiveBar', () => {
   it('有成交量但還沒有開盤價時,以現價當開盤', () => {
     const b = buildLiveBar(q({ open: null, high: null, low: null, volume: 50 }), '2026-10-16', TODAY)!;
     expect([b.open, b.high, b.low, b.close]).toEqual([2405, 2405, 2405, 2405]);
+  });
+  it('收盤後:報價時間早於 13:25(盤中最後一筆舊報價)不當成今天收盤的 K 棒', () => {
+    expect(buildLiveBar(q({ quote_time: '12:44:00' }), '2026-10-16', TODAY, true)).toBeNull();
+    expect(buildLiveBar(q({ quote_time: null }), '2026-10-16', TODAY, true)).toBeNull();
+  });
+  it('收盤後:13:25 之後的報價(收盤狀態)可以用', () => {
+    expect(buildLiveBar(q({ quote_time: '13:30:00' }), '2026-10-16', TODAY, true)).not.toBeNull();
+    expect(buildLiveBar(q({ quote_time: '13:25:00' }), '2026-10-16', TODAY, true)).not.toBeNull();
+  });
+  it('盤中(afterClose = false)不看報價時間', () => {
+    expect(buildLiveBar(q({ quote_time: '09:03:00' }), '2026-10-16', TODAY, false)).not.toBeNull();
   });
 });
