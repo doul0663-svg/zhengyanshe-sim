@@ -8,12 +8,14 @@ import {
   HistogramSeries,
   LineSeries,
   type IChartApi,
+  type ISeriesApi,
   type ISeriesMarkersPluginApi,
   type SeriesDataItemTypeMap,
   type Time,
 } from 'lightweight-charts';
 import { useEffect, useRef } from 'react';
 import { kdBlunt, relativeLine, type PatternHit } from '@zys/shared';
+import type { Bar } from '@zys/shared';
 import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
@@ -72,6 +74,7 @@ export function StockCharts({
   hiddenKeys = [],
   onPickDate,
   indexClose,
+  liveBar,
 }: {
   data: ChartData;
   panes: Pane[];
@@ -84,6 +87,8 @@ export function StockCharts({
   onPickDate?: (date: string) => void;
   /** 加權指數收盤價(已對齊 data.bars 的日期,缺的日子為 null);有值時在價格圖左側刻度疊加大盤線,並可搭配 'rel' 副圖 */
   indexClose?: (number | null)[] | null;
+  /** 盤中即時組出的「今天這根」K 棒;有值時最新一根會跟著報價跳動(不重建圖表,縮放與位置不變) */
+  liveBar?: Bar | null;
 }) {
   const pickRef = useRef(onPickDate);
   pickRef.current = onPickDate;
@@ -103,12 +108,19 @@ export function StockCharts({
   indexRef.current = indexClose;
   // 記住目前看的範圍:切換疊加大盤時圖表會重建,用它還原,避免縮放位置被重設
   const rangeRef = useRef<{ from: number; to: number; len: number } | null>(null);
+  const candleRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
+  const volRef = useRef<ISeriesApi<'Histogram'> | null>(null);
+  // 今天的日期一出現就要多留一個位置(各副圖補空白點),所以日期本身是重建圖表的條件;每次報價跳動則只更新那一根
+  const liveDate = liveBar?.date ?? '';
+  const liveKey = liveBar ? `${liveBar.date}|${liveBar.open}|${liveBar.high}|${liveBar.low}|${liveBar.close}|${liveBar.volume}` : '';
+  const liveRef = useRef(liveBar);
+  liveRef.current = liveBar;
 
   useEffect(() => {
     const charts: IChartApi[] = [];
     const cleanups: (() => void)[] = [];
     const paneList = paneKey.split(',') as Pane[];
-    const dates = data.bars.map((b) => b.date);
+    const dates = [...data.bars.map((b) => b.date), ...(liveDate ? [liveDate] : [])];
     const indBy = new Map<string, IndRow>(data.ind.map((r) => [r.date, r]));
 
     // 缺值的日期以只有 time 的空白點補上,維持各圖索引一致
@@ -155,6 +167,8 @@ export function StockCharts({
           upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN,
         });
         candle.setData(data.bars.map((b) => ({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close })));
+        candleRef.current = candle;
+        if (process.env.NODE_ENV !== 'production') (window as unknown as { __zysCandle?: unknown }).__zysCandle = candle;
 
         // 型態記號
         if (patternHits && patternHits.length > 0) {
@@ -186,6 +200,7 @@ export function StockCharts({
         const vol = chart.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
         chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
         vol.setData(data.bars.map((b) => ({ time: b.date as Time, value: b.volume, color: b.close >= b.open ? `${UP}88` : `${DOWN}88` })));
+        volRef.current = vol;
       }
 
       if (pane === 'rel' && indexRef.current) {
@@ -244,11 +259,21 @@ export function StockCharts({
     });
 
     return () => {
+      candleRef.current = null;
+      volRef.current = null;
       markersRef.current = null;
       cleanups.forEach((fn) => fn());
       charts.forEach((c) => c.remove());
     };
-  }, [data, paneKey, showBollinger, patternHits, indexKey]);
+  }, [data, paneKey, showBollinger, patternHits, indexKey, liveDate]);
+
+  // 即時 K 棒:每次報價跳動只更新最後一根(candle.update 會新增或覆蓋同一天),不會重建圖表
+  useEffect(() => {
+    const b = liveRef.current;
+    if (!b || !candleRef.current) return;
+    candleRef.current.update({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close });
+    volRef.current?.update({ time: b.date as Time, value: b.volume, color: b.close >= b.open ? `${UP}88` : `${DOWN}88` });
+  }, [liveKey, data, paneKey, showBollinger, patternHits, indexKey, liveDate]);
 
   useEffect(() => {
     if (!markersRef.current || !patternHits) return;

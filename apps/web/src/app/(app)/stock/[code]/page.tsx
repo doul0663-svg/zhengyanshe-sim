@@ -19,7 +19,7 @@ import { supabase } from '@/lib/supabase/client';
 import { useChartData } from '@/lib/useChartData';
 import { useIndexBars } from '@/lib/useIndexBars';
 import { fmtUpdated, latestOf, useFreshness } from '@/lib/useFreshness';
-import { COMPARE_NOTE, alignIndexClose, periodCompare } from '@zys/shared';
+import { COMPARE_NOTE, alignIndexClose, buildLiveBar, periodCompare, taipeiParts } from '@zys/shared';
 import { useChipData } from '@/lib/useChipData';
 import { useCompanyProfile } from '@/lib/useCompanyProfile';
 import { useFundamentalData } from '@/lib/useFundamentalData';
@@ -55,6 +55,13 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   const orders = useOrders(acct.accountId, { code, limit: 20 });
   const quotes = useQuotes([code]);
   const quote = quotes.data?.get(code);
+  // 盤中用即時報價組出「今天這根」K 棒,讓最新一根 K 線跟著報價跳動;收盤後被正式日 K 取代
+  const lastBarDate = chart.data?.bars[chart.data.bars.length - 1]?.date ?? null;
+  const liveBar = useMemo(
+    () => buildLiveBar(quote ? { price: quote.price, open: quote.open, high: quote.high, low: quote.low, volume: quote.volume, updated_at: quote.updated_at } : null, lastBarDate, taipeiParts().date),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [quote?.price, quote?.open, quote?.high, quote?.low, quote?.volume, quote?.updated_at, lastBarDate],
+  );
 
   useEffect(() => {
     supabase
@@ -148,7 +155,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <div className="space-y-5">
           {tab === '技術面' ? (
-            <TechTab chart={chart} />
+            <TechTab chart={chart} liveBar={liveBar} />
           ) : tab === '型態' ? (
             <PatternTabBody chart={chart} />
           ) : tab === '價格形態' ? (
@@ -163,7 +170,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
             <CompanyProfileTab state={profile} knownCodes={knownCodes} industry={info.industry} />
           ) : (
           <>
-          {chart.data && chart.data.bars.length > 0 && <StockCharts data={chart.data} panes={['price']} />}
+          {chart.data && chart.data.bars.length > 0 && <StockCharts data={chart.data} panes={['price']} liveBar={liveBar} />}
           {chart.data && <StatusStrip statuses={chart.data.statuses} onMore={() => setTab('技術面')} />}
           {chart.data && chart.data.bars.length === 0 && !chart.loading && (
             <div className="card p-5 text-sm text-ink-soft">這檔還沒有歷史日 K,K 線圖需要先回補資料。</div>
@@ -308,7 +315,7 @@ function ComparePanel({ cmp }: { cmp: ReturnType<typeof useCompare> }) {
   );
 }
 
-function TechTab({ chart }: { chart: ReturnType<typeof useChartData> }) {
+function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; liveBar: ReturnType<typeof buildLiveBar> }) {
   const cmp = useCompare(chart);
   if (chart.loading) return <div className="card h-80 animate-pulse bg-paper" />;
   if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
@@ -322,7 +329,7 @@ function TechTab({ chart }: { chart: ReturnType<typeof useChartData> }) {
     <div className="space-y-5">
       <StatusPanel statuses={chart.data.statuses} date={chart.data.bars[chart.data.bars.length - 1]?.date ?? null} />
       <ComparePanel cmp={cmp} />
-      <StockCharts data={chart.data} panes={cmp.indexClose ? ['price', 'rel', 'macd', 'kd', 'rsi'] : ['price', 'macd', 'kd', 'rsi']} showBollinger indexClose={cmp.indexClose} />
+      <StockCharts data={chart.data} panes={cmp.indexClose ? ['price', 'rel', 'macd', 'kd', 'rsi'] : ['price', 'macd', 'kd', 'rsi']} showBollinger indexClose={cmp.indexClose} liveBar={liveBar} />
       {last && (
         <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">
           <Cell k="MA5 / MA10" v={`${f(last.ma5)} / ${f(last.ma10)}`} />
