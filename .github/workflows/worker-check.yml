@@ -1,0 +1,30 @@
+# 驗證 Worker 能不能在雲端主機上跑(手動執行):
+# 1) 用 apps/worker/Dockerfile 建置映像檔  2) 在雲端網路測試能不能連到證交所即時報價介面(MIS)
+# 3) 以「只跑即時報價」模式啟動容器 40 秒,檢查 /health 是否正常。
+name: 驗證雲端主機部署
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 建置映像檔
+        run: docker build -f apps/worker/Dockerfile -t zys-worker .
+      - name: 測試連線證交所即時報價介面(MIS)
+        run: docker run --rm zys-worker npx tsx apps/worker/src/probe.ts
+      - name: 啟動 Worker 並檢查 /health
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          docker run -d --name w -p 8080:8080 -e QUOTES_ONLY=1 -e SUPABASE_URL -e SUPABASE_SERVICE_ROLE_KEY zys-worker
+          sleep 40
+          code=$(curl -s -o /tmp/health.json -w "%{http_code}" http://localhost:8080/health || true)
+          echo "health HTTP $code"; cat /tmp/health.json; echo
+          echo "---- 容器日誌 ----"; docker logs w 2>&1 | tail -15
+          docker stop w >/dev/null
+          [ "$code" = "200" ]

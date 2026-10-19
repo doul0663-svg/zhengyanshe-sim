@@ -14,6 +14,11 @@ import { activeTargets, pollQuotes } from './quotes';
 import { writeEquitySnapshots } from './snapshots';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/**
+ * QUOTES_ONLY=1:只做盤中報價、撮合、收盤失效委託與資產快照。收盤後的資料更新(日 K、法人、熱力圖、期貨、總經…)
+ * 交給 GitHub Actions 排程,放在雲端主機時建議開啟,避免兩邊重複對證交所發請求。
+ */
+const quotesOnly = process.env.QUOTES_ONLY === '1';
 const SNAPSHOT_MIN = 13 * 60 + 35; // 13:35
 const HELD_REFRESH_MS = 60_000;
 const DAILY_MIN = 14 * 60; // 14:00(官方日成交資料約 14:00–14:30 公布,沒公布就每 10 分鐘重試)
@@ -127,8 +132,19 @@ async function marketOverviewTick() {
   }
 }
 
+async function snapshotIfDue(p: TaipeiParts) {
+  if (p.minutesOfDay >= SNAPSHOT_MIN && snapshotOn !== p.date) {
+    // 先抓一次持股的最終報價再估值
+    await pollQuotes(await activeTargets(true));
+    const n = await writeEquitySnapshots(p.date);
+    snapshotOn = p.date;
+    console.log(`[收盤] 已寫入 ${n} 個帳戶的資產快照`);
+    await logJob('equity_snapshots', 'success', `${n} 個帳戶`);
+  }
+}
+
 async function tick() {
-  await marketOverviewTick();
+  if (!quotesOnly) await marketOverviewTick();
   const p = taipeiParts();
   if (!(await isTradingDay(p))) return;
 
@@ -146,6 +162,11 @@ async function tick() {
     expiredOn = p.date;
     console.log(`[收盤] ${n} 筆未成交委託已失效`);
     await logJob('expire_orders', 'success', `${n} 筆`);
+  }
+
+  if (quotesOnly) {
+    await snapshotIfDue(p);
+    return;
   }
 
   // 14:30 起更新當日日 K 與指標;來源尚未公布就每 10 分鐘重試,最晚到 19:00
@@ -226,18 +247,11 @@ async function tick() {
     await logJob('monthly_fundamentals', 'success', `營收 ${r.revenue}、EPS ${r.eps}`);
   }
 
-  if (p.minutesOfDay >= SNAPSHOT_MIN && snapshotOn !== p.date) {
-    // 先抓一次持股的最終報價再估值
-    await pollQuotes(await activeTargets(true));
-    const n = await writeEquitySnapshots(p.date);
-    snapshotOn = p.date;
-    console.log(`[收盤] 已寫入 ${n} 個帳戶的資產快照`);
-    await logJob('equity_snapshots', 'success', `${n} 個帳戶`);
-  }
+  await snapshotIfDue(p);
 }
 
 async function main() {
-  console.log(`Worker 啟動,報價間隔 ${env.pollIntervalMs}ms(台北時間 ${taipeiParts().date})`);
+  console.log(`Worker 啟動,報價間隔 ${env.pollIntervalMs}ms(台北時間 ${taipeiParts().date})${quotesOnly ? ';只跑即時報價與撮合(QUOTES_ONLY=1),收盤後資料由 GitHub Actions 更新' : ''}`);
   for (;;) {
     const started = Date.now();
     lastTickAt = started;
