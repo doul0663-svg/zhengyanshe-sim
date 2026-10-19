@@ -21,10 +21,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          docker run -d --name w -p 8080:8080 -e QUOTES_ONLY=1 -e SUPABASE_URL -e SUPABASE_SERVICE_ROLE_KEY zys-worker
+          docker run -d --name zys-w -p 8080:8080 -e QUOTES_ONLY=1 -e SUPABASE_URL -e SUPABASE_SERVICE_ROLE_KEY zys-worker
           sleep 40
           code=$(curl -s -o /tmp/health.json -w "%{http_code}" http://localhost:8080/health || true)
           echo "health HTTP $code"; cat /tmp/health.json; echo
-          echo "---- 容器日誌 ----"; docker logs w 2>&1 | tail -15
-          docker stop w >/dev/null
+          echo "---- 容器日誌 ----"; docker logs zys-w 2>&1 | tail -15
+          docker stop zys-w >/dev/null
           [ "$code" = "200" ]
