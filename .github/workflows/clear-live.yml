@@ -1,0 +1,15 @@
+# 清除前一個交易日的盤中即時資料(報價、觀看紀錄)。交易日早上 6 點後執行(台北 06:10,UTC 前一天 22:10;週日 UTC 對應週一)。
+# 只刪「今天 06:00 以前」的資料;非交易日自動跳過,所以假日與週末後仍保留最後一個交易日的報價,直到下一個交易日早上才清空。
+name: 清除即時資料
+
+on:
+  schedule:
+    - cron: '10 22 * * 0-4'
+  workflow_dispatch:
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: clear-live
+    secrets: inherit

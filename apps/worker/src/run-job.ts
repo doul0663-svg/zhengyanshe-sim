@@ -109,6 +109,20 @@ const JOBS: Record<string, Job> = {
       return { ready: r.ready, message: `${r.computed} 檔` };
     },
   },
+  'clear-live': {
+    log: 'clear_live',
+    tradingDayOnly: true,
+    always: true,
+    run: async (d) => {
+      // 盤中即時資料(報價、誰在看哪檔)只保留到「下一個交易日早上 6 點」;之後全部清空,畫面只剩正式的歷史資料
+      const cutoff = `${d}T06:00:00+08:00`;
+      const q = await db.from('quotes_live').delete({ count: 'exact' }).lt('updated_at', cutoff);
+      if (q.error) throw new Error(`清除即時報價失敗: ${q.error.message}`);
+      const w = await db.from('watch_heartbeats').delete({ count: 'exact' }).lt('last_seen', cutoff);
+      if (w.error) throw new Error(`清除觀看紀錄失敗: ${w.error.message}`);
+      return { ready: true, message: `報價 ${q.count ?? 0}、觀看 ${w.count ?? 0}` };
+    },
+  },
   futures: {
     log: 'futures_daily',
     tradingDayOnly: false,
