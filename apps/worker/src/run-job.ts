@@ -2,6 +2,7 @@ import { afterCloseDate, recordCoversDate, tagJobMessage, taipeiParts } from '@z
 import { runChipsUpdate } from './chips-daily';
 import { runDailyUpdate } from './daily';
 import { db, logJob } from './db';
+import { runCompanyBasicSync } from './company-basic';
 import { runExtendedCompute } from './extended';
 import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
 import { runHeatmapUpdate } from './heatmap-daily';
@@ -121,6 +122,15 @@ const JOBS: Record<string, Job> = {
       const w = await db.from('watch_heartbeats').delete({ count: 'exact' }).lt('last_seen', cutoff);
       if (w.error) throw new Error(`清除觀看紀錄失敗: ${w.error.message}`);
       return { ready: true, message: `報價 ${q.count ?? 0}、觀看 ${w.count ?? 0}` };
+    },
+  },
+  'company-basic': {
+    log: 'company_basic',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runCompanyBasicSync();
+      return { ready: true, message: `上市 ${r.twse}、上櫃 ${r.tpex} 家` };
     },
   },
   futures: {

@@ -1,69 +1,52 @@
 'use client';
 
-import { fmtDateTime } from '@/lib/format';
 import type { useCompanyProfile } from '@/lib/useCompanyProfile';
 import { CompanyProfileView } from './CompanyProfileView';
 
 type State = ReturnType<typeof useCompanyProfile>;
 
-/** 公司概況分頁:顯示審核狀態,幹部可以核准或退回草稿;社員只看得到已核准的內容。 */
-/** 科技類產業的競爭格局與市占變動較快,過時提醒的期限比其他產業短(90 天對 180 天) */
-const TECH_INDUSTRIES = new Set(['半導體業', '電子零組件業', '電腦及週邊設備業', '光電業', '通信網路業', '其他電子業', '電子通路業', '資訊服務業', '數位雲端']);
-const STALE_DAYS_TECH = 90;
-const STALE_DAYS_DEFAULT = 180;
-
-export function CompanyProfileTab({ state, knownCodes, industry }: { state: State; knownCodes: Set<string>; industry?: string | null }) {
-  const { profile, isAdmin, loading, error, review } = state;
+/**
+ * 公司簡介分頁。資料分層:基本資料(官方 OpenAPI,每週同步)→ 子公司(財報附註表格)→ 敘述內容(年報整理的 AI 草稿)。
+ * 沒有敘述內容時顯示「詳細資料尚未建立」與「申請建立」按鈕;敘述內容是 draft 時,上方標示「AI 草稿,尚未核對」。
+ */
+export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCodes: Set<string>; industry?: string | null }) {
+  const { basic, profile, subs, loading, requested, error, request } = state;
   if (loading) return <div className="card h-64 animate-pulse bg-paper" />;
 
-  if (!profile) {
+  if (!basic && !profile) {
     return (
       <div className="card p-6 text-sm leading-relaxed text-ink-soft">
-        <h2 className="mb-2 text-lg font-bold text-ink">公司概況尚未提供</h2>
-        這檔股票的公司概況(所屬集團、競爭者、產業地位、護城河)還在整理或等待幹部審核。內容需要附上來源並經過審核才會顯示,避免放上錯誤或過時的資訊。
+        <h2 className="mb-2 text-lg font-bold text-ink">這家公司的基本資料還沒有同步</h2>
+        公司基本資料每週由證交所、櫃買中心的公開資料自動同步,這檔可能是新上市櫃或不屬於一般公司(例如 ETF),所以沒有資料。
       </div>
     );
   }
 
-  // 來源的查詢日期超過 180 天:自動提醒內容可能過時(公司的集團、競爭格局會隨時間改變)
-  const newest = profile.sources.reduce((m, s) => (s.accessed > m ? s.accessed : m), '');
-  const ageDays = newest ? Math.round((Date.now() - Date.parse(newest)) / 86_400_000) : 0;
-  const limit = industry && TECH_INDUSTRIES.has(industry) ? STALE_DAYS_TECH : STALE_DAYS_DEFAULT;
-  const stale = ageDays > limit;
-
   return (
     <div className="space-y-5">
-      {stale && (
-        <div role="alert" className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <b>內容可能過時:</b>這份概況的來源最近一次查詢是 {ageDays} 天前({newest})。公司的集團關係、競爭者與市占率會隨時間改變,請幹部重新核對來源後再參考。{limit === STALE_DAYS_TECH ? '(科技類產業變動較快,提醒期限為 3 個月。)' : ''}
+      {profile?.status === 'draft' && (
+        <div role="note" className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
+          <b>AI 草稿,尚未核對。</b>以下「集團、產業地位、競爭者、護城河」由 AI 依年報整理,可能有誤或過時,請以公司公告與財報為準;護城河強弱是分析意見,不是事實。
         </div>
       )}
-      {profile.status === 'draft' ? (
-        <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
-          <p className="font-bold">草稿:尚未審核,只有幹部看得到</p>
-          <p className="mt-1">
-            這份內容由 AI 查公開資料整理,每一項都附了來源。請對照來源確認事實(持股比例、市占率、競爭者)沒有錯、護城河的評語合理,再按「核准發布」讓社員看到。
-          </p>
-          {isAdmin && (
-            <button onClick={() => review(true)} className="btn-primary mt-3">
-              核准發布
+      {profile?.status === 'reviewed' && (
+        <p className="rounded-md bg-paper px-4 py-2.5 text-xs text-ink-soft">內容已由社內核對。仍整理自公開資料,可能過時,請以公司公告與財報為準;護城河評語是分析意見,不是事實。</p>
+      )}
+
+      <CompanyProfileView basic={basic} profile={profile} subs={subs} knownCodes={knownCodes} />
+
+      {!profile && (
+        <div className="card p-6 text-sm leading-relaxed text-ink-soft">
+          <h2 className="mb-2 text-lg font-bold text-ink">詳細資料尚未建立</h2>
+          這家公司還沒有「所屬集團與母子公司、產業地位與核心產品、主要競爭者、護城河」的整理。按下「申請建立」,我們會依申請人數排序,每週處理。
+          <div className="mt-3">
+            <button onClick={request} disabled={requested} className="btn-primary disabled:opacity-60">
+              {requested ? '已送出申請' : '申請建立'}
             </button>
-          )}
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-paper px-4 py-2.5 text-xs text-ink-soft">
-          <span>
-            已由幹部審核{profile.reviewed_at ? `(${fmtDateTime(profile.reviewed_at)})` : ''}。內容整理自公開資料,可能過時,請以公司公告與財報為準;護城河評語是分析意見,不是事實。
-          </span>
-          {isAdmin && (
-            <button onClick={() => review(false)} className="text-brand hover:underline">
-              退回草稿
-            </button>
-          )}
+            {error && <span role="alert" className="ml-3 text-up">{error}</span>}
+          </div>
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-up">{error}</p>}
-      <CompanyProfileView profile={profile} knownCodes={knownCodes} />
     </div>
   );
 }

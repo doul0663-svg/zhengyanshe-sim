@@ -1,50 +1,56 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { CompanyProfile } from '@zys/shared';
+import type { CompanyBasic, CompanyProfileRow, CompanySubsidiary } from '@zys/shared';
 import { supabase } from './supabase/client';
 
-export interface ProfileRecord extends CompanyProfile {
-  status: 'draft' | 'approved';
-  reviewed_at: string | null;
-}
+const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 /**
- * 載入公司概況。社員只讀得到已核准的內容;幹部讀得到草稿。
- * 資料表不存在或尚無資料時回傳 profile = null,畫面顯示「尚未提供」,不會出錯。
+ * 載入公司簡介(官方資料來源版):基本資料(company_basic)、子公司(company_subsidiaries,取最新年度)、
+ * 敘述內容(company_profile)。資料表不存在或沒資料時對應欄位是 null / 空陣列,畫面會顯示「尚未建立」,不會出錯。
+ * request():使用者按「申請建立」,呼叫資料庫函式 request_profile(重複申請只加次數)。
  */
 export function useCompanyProfile(code: string) {
-  const [profile, setProfile] = useState<ProfileRecord | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [basic, setBasic] = useState<CompanyBasic | null>(null);
+  const [profile, setProfile] = useState<CompanyProfileRow | null>(null);
+  const [subs, setSubs] = useState<CompanySubsidiary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [requested, setRequested] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    const { data: auth } = await supabase.auth.getUser();
-    const [p, me] = await Promise.all([
-      supabase.from('company_profiles').select('*').eq('code', code).maybeSingle(),
-      auth.user ? supabase.from('profiles').select('role').eq('id', auth.user.id).maybeSingle() : Promise.resolve({ data: null }),
-    ]);
-    setIsAdmin(me.data?.role === 'admin');
-    setProfile(p.error ? null : ((p.data as ProfileRecord | null) ?? null));
-    setLoading(false);
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setRequested(false);
+    (async () => {
+      const [b, p, s] = await Promise.all([
+        supabase.from('company_basic').select('*').eq('stock_id', code).maybeSingle(),
+        supabase.from('company_profile').select('*').eq('stock_id', code).maybeSingle(),
+        supabase.from('company_subsidiaries').select('*').eq('parent_id', code).order('source_year', { ascending: false }).order('stake', { ascending: false, nullsFirst: false }),
+      ]);
+      if (!alive) return;
+      setBasic(b.error ? null : ((b.data as CompanyBasic | null) ? ({ ...(b.data as CompanyBasic), capital: num((b.data as CompanyBasic).capital) } as CompanyBasic) : null));
+      setProfile(p.error ? null : ((p.data as CompanyProfileRow | null) ?? null));
+      const rows = ((s.error ? [] : s.data) ?? []) as (CompanySubsidiary & { parent_id?: string })[];
+      const latest = rows[0]?.source_year;
+      setSubs(rows.filter((r) => r.source_year === latest).map((r) => ({ ...r, stake: num(r.stake) })));
+      setLoading(false);
+    })();
+    return () => {
+      alive = false;
+    };
   }, [code]);
 
-  useEffect(() => {
-    setLoading(true);
-    load();
-  }, [load]);
-
-  /** 幹部核准或退回草稿 */
-  async function review(approve: boolean) {
+  const request = useCallback(async () => {
     setError(null);
-    const { error } = await supabase.rpc('review_company_profile', { p_code: code, p_approve: approve });
-    if (error) {
-      setError(error.message);
+    const { error: err } = await supabase.rpc('request_profile', { p_stock_id: code });
+    if (err) {
+      setError(err.message);
       return;
     }
-    await load();
-  }
+    setRequested(true);
+  }, [code]);
 
-  return { profile, isAdmin, loading, error, review };
+  return { basic, profile, subs, loading, requested, error, request };
 }

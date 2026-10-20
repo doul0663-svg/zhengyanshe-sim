@@ -16,7 +16,7 @@ export * from './chips-texts';
 export * from './chips';
 export * from './fundamentals-texts';
 export * from './fundamentals';
-export * from './company-profile';
+export * from './company-info';
 export * from './trendlines';
 export * from './chart-patterns';
 export * from './chart-pattern-texts';

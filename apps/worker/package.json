@@ -22,7 +22,6 @@
     "probe-publish": "tsx --env-file=../../.env src/probe-publish.ts",
     "ai-runner": "tsx --env-file=../../.env src/ai-runner.ts",
     "add-all-otc": "tsx --env-file=../../.env src/add-all-otc.ts",
-    "load-profiles": "tsx --env-file=../../.env src/load-company-profiles.ts",
     "storage-report": "tsx --env-file=../../.env src/storage-report.ts",
     "recompute": "tsx --env-file=../../.env src/recompute.ts",
     "add-top": "tsx --env-file=../../.env src/add-top-stocks.ts",

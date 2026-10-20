@@ -29,8 +29,7 @@ const JOB_LABEL: Record<string, string> = {
   chips_margin: '融資融券',
   valuation_daily: '本益比等估值',
   monthly_fundamentals: '月營收與 EPS(每月)',
-  equity_snapshots: '資產快照',
-  expire_orders: '收盤委託失效',
+  company_basic: '公司基本資料(每週)',
 };
 
 const taipeiToday = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
@@ -121,6 +120,8 @@ export default function StatusPage() {
           : `有 ${problems.length + failedRecent.length} 項需要留意:${[...problems.map((p) => p.label), ...failedRecent.map(([j]) => JOB_LABEL[j] ?? j)].join('、')}。請確認 Worker 有在執行。`}
       </div>
 
+      <ProfileRequests />
+
       <section className="card p-5">
         <h2 className="mb-3 text-lg font-bold">資料新鮮度</h2>
         <table className="w-full text-sm">
@@ -178,5 +179,44 @@ export default function StatusPage() {
         )}
       </section>
     </div>
+  );
+}
+
+/** 使用者在個股頁按「申請建立」的公司簡介,依申請次數排序(每週處理的名單) */
+function ProfileRequests() {
+  const [rows, setRows] = useState<{ stock_id: string; request_count: number; last_requested_at: string; short_name: string }[] | null>(null);
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.from('profile_requests').select('stock_id, request_count, last_requested_at').eq('status', 'pending').order('request_count', { ascending: false }).order('first_requested_at').limit(30);
+      const ids = (data ?? []).map((r) => r.stock_id as string);
+      const { data: names } = ids.length ? await supabase.from('company_basic').select('stock_id, short_name').in('stock_id', ids) : { data: [] };
+      const nm = new Map((names ?? []).map((n) => [n.stock_id as string, n.short_name as string]));
+      setRows((data ?? []).map((r) => ({ stock_id: r.stock_id as string, request_count: Number(r.request_count), last_requested_at: r.last_requested_at as string, short_name: nm.get(r.stock_id as string) ?? '' })));
+    })();
+  }, []);
+  if (!rows || rows.length === 0) return null;
+  return (
+    <section className="card p-5">
+      <h2 className="mb-1 text-lg font-bold">待處理的公司簡介申請</h2>
+      <p className="mb-3 text-xs text-ink-faint">依申請次數排序。處理完在 SQL 編輯器執行 import_company_profile 匯入,該筆會自動標為完成。</p>
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-line text-left text-xs text-ink-faint">
+            <th className="py-2 font-normal">公司</th>
+            <th className="text-right font-normal">申請次數</th>
+            <th className="pl-4 font-normal">最近申請</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.stock_id} className="border-b border-line/60">
+              <td className="py-2"><span className="num mr-1.5 text-ink-soft">{r.stock_id}</span>{r.short_name}</td>
+              <td className="num text-right">{r.request_count}</td>
+              <td className="num pl-4 text-ink-soft">{fmtDateTime(r.last_requested_at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }

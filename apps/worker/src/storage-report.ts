@@ -7,7 +7,7 @@ import { db } from './db';
  */
 const TABLES = [
   'daily_bars', 'indicators_daily', 'signals_daily', 'chips_daily', 'valuation_daily', 'monthly_revenue', 'eps_quarterly',
-  'target_price', 'quotes_live', 'pattern_stats', 'company_profiles', 'stocks',
+  'target_price', 'quotes_live', 'pattern_stats', 'company_basic', 'company_subsidiaries', 'company_profile', 'stocks',
   'orders', 'positions', 'accounts', 'equity_snapshots', 'trade_reviews', 'profiles', 'watch_heartbeats', 'job_runs',
 ];
 const FREE_LIMIT_MB = 500;
