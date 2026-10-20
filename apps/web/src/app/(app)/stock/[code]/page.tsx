@@ -14,11 +14,12 @@ import { TrendTab } from '@/components/TrendTab';
 import { StatusPanel, StatusStrip } from '@/components/StatusPanel';
 import { fmtInt, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
 import { isStale, useQuotes } from '@/lib/hooks';
+import { limitChip } from '@/lib/format';
 import { useWatchlist } from '@/lib/useWatchlist';
 import { supabase } from '@/lib/supabase/client';
 import { useChartData } from '@/lib/useChartData';
 import { fetchAllRows } from '@/lib/fetchAll';
-import { buildLiveBar, isAfterClose, isWeekend, taipeiParts } from '@zys/shared';
+import { buildLiveBar, isAfterClose, isWeekend, limitState, taipeiParts } from '@zys/shared';
 import { useChipData } from '@/lib/useChipData';
 import { useCompanyProfile } from '@/lib/useCompanyProfile';
 import { useFundamentalData } from '@/lib/useFundamentalData';
@@ -145,7 +146,11 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           </h1>
         </div>
         <div className="text-right">
-          <p className={`num text-4xl font-medium ${trendColor(change)}`}>{fmtPrice(price)}</p>
+          <p className="num text-4xl font-medium">
+            <span className={limitState(price, prevClose) ? `${limitChip(limitState(price, prevClose))} px-2.5` : trendColor(change)} title={limitState(price, prevClose) === 'up' ? '漲停' : limitState(price, prevClose) === 'down' ? '跌停' : undefined}>
+              {fmtPrice(price)}
+            </span>
+          </p>
           <p className={`num text-sm ${trendColor(change)}`}>
             {fmtSigned(change)} ({fmtPct(pct)})
           </p>

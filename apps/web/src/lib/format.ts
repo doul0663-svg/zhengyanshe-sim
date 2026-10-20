@@ -23,6 +23,9 @@ export const fmtShares = (qty: number) => {
   return `${fmtInt(qty)} 股(${Number.isInteger(lots) ? lots : lots.toFixed(3)} 張)`;
 };
 
+/** 漲停(紅底白字)、跌停(綠底白字)的樣式;沒有漲跌停回傳空字串 */
+export const limitChip = (s: 'up' | 'down' | null) => (s === 'up' ? 'rounded bg-up px-1.5 text-white' : s === 'down' ? 'rounded bg-down px-1.5 text-white' : '');
+
 /** 漲跌文字色:紅漲綠跌灰平 */
 export const trendColor = (n: number | null | undefined) =>
   !n ? 'text-ink-soft' : n > 0 ? 'text-up' : 'text-down';

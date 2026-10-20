@@ -65,3 +65,19 @@ describe('漲跌停價(對照 MIS 實測值)', () => {
     }
   });
 });
+
+import { limitState } from './tick';
+describe('limitState', () => {
+  it('漲停價、跌停價各自判斷(含升降單位進位:昨收 117.5 → 漲停 129、跌停 106,和櫃買公布的次日漲跌停價一致)', () => {
+    expect(limitState(129, 117.5)).toBe('up');
+    expect(limitState(106, 117.5)).toBe('down');
+    expect(limitState(120, 117.5)).toBeNull();
+  });
+  it('低價股與缺資料', () => {
+    expect(limitState(11, 10)).toBe('up');
+    expect(limitState(9, 10)).toBe('down');
+    expect(limitState(null, 10)).toBeNull();
+    expect(limitState(10, null)).toBeNull();
+    expect(limitState(10, 0)).toBeNull();
+  });
+});

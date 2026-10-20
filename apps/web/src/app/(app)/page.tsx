@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { changePct, isAfterClose, isWeekend, taipeiParts, type HeatStock } from '@zys/shared';
-import { fmtInt, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
+import { changePct, isAfterClose, isWeekend, limitState, taipeiParts, type HeatStock } from '@zys/shared';
+import { fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } from '@/lib/format';
 import { isStale, useQuotes } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useHeatmap } from '@/lib/useHeatmap';
@@ -105,7 +105,11 @@ export default function DashboardPage() {
                           {b?.name ?? ''}
                         </Link>
                       </td>
-                      <td className={`num text-right ${trendColor(change)}`}>{fmtPrice(price)}</td>
+                      <td className={`num text-right ${trendColor(change)}`}>
+                        <span className={limitChip(limitState(price, prev))} title={limitState(price, prev) === 'up' ? '漲停' : limitState(price, prev) === 'down' ? '跌停' : undefined}>
+                          {fmtPrice(price)}
+                        </span>
+                      </td>
                       <td className={`num text-right ${trendColor(change)}`}>{fmtSigned(change)}</td>
                       <td className={`num text-right ${trendColor(change)}`}>{change !== null && prev ? fmtPct((change / prev) * 100) : '—'}</td>
                       <td className="num text-right">{fmtInt(useLive ? live!.volume : b?.volume)}</td>
@@ -168,17 +172,17 @@ function useWatchBase(codes: string[]) {
   return map;
 }
 
-type Row = { code: string; name: string; close: number; pct: number; value: number };
+type Row = { code: string; name: string; close: number; pct: number; value: number; limit: 'up' | 'down' | null };
 
 function Rankings({ stocks, date, loading }: { stocks: HeatStock[] | undefined; date: string | undefined; loading: boolean }) {
   const lists = useMemo(() => {
     if (!stocks) return null;
     // 成交金額太小的股票漲跌幅沒有參考性,排行只看成交金額至少 1 億元的
-    const rows: Row[] = stocks.filter((s) => s.value >= 1e8).map((s) => ({ code: s.code, name: s.name, close: s.close, pct: changePct(s), value: s.value }));
+    const rows: Row[] = stocks.filter((s) => s.value >= 1e8).map((s) => ({ code: s.code, name: s.name, close: s.close, pct: changePct(s), value: s.value, limit: limitState(s.close, s.prev) }));
     return {
       up: [...rows].sort((a, b) => b.pct - a.pct).slice(0, 10),
       down: [...rows].sort((a, b) => a.pct - b.pct).slice(0, 10),
-      value: [...stocks].sort((a, b) => b.value - a.value).slice(0, 10).map((s) => ({ code: s.code, name: s.name, close: s.close, pct: changePct(s), value: s.value })),
+      value: [...stocks].sort((a, b) => b.value - a.value).slice(0, 10).map((s) => ({ code: s.code, name: s.name, close: s.close, pct: changePct(s), value: s.value, limit: limitState(s.close, s.prev) })),
     };
   }, [stocks]);
 
@@ -214,7 +218,9 @@ function RankCard({ title, rows, showValue }: { title: string; rows: Row[]; show
                 {r.name}
               </span>
               <span className="num shrink-0 text-right">
-                <span className={trendColor(r.pct)}>{fmtPct(r.pct)}</span>
+                <span className={r.limit ? limitChip(r.limit) : trendColor(r.pct)} title={r.limit === 'up' ? '漲停' : r.limit === 'down' ? '跌停' : undefined}>
+                  {fmtPct(r.pct)}
+                </span>
                 <span className="ml-2 text-xs text-ink-faint">{showValue ? `${(r.value / 1e8).toFixed(0)} 億` : fmtPrice(r.close)}</span>
               </span>
             </Link>

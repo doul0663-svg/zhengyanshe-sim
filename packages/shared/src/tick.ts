@@ -44,3 +44,12 @@ export function limitDownPrice(prevClose: number): number {
   const raw = Math.round(toCents(prevClose) * (1 - TRADING_CONFIG.limitPct)) / 100;
   return roundUpToTick(raw);
 }
+
+/** 現價是否正好在漲停價或跌停價(以昨收算);沒有價格或昨收時回傳 null。 */
+export function limitState(price: number | null | undefined, prevClose: number | null | undefined): 'up' | 'down' | null {
+  if (price == null || !prevClose || prevClose <= 0) return null;
+  const same = (a: number, b: number) => Math.abs(a - b) < 0.005;
+  if (same(price, limitUpPrice(prevClose))) return 'up';
+  if (same(price, limitDownPrice(prevClose))) return 'down';
+  return null;
+}
