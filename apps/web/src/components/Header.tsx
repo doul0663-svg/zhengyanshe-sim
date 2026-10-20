@@ -16,7 +16,6 @@ const NAV = [
   { href: '/', label: '總覽' },
   { href: '/macro', label: '總體經濟' },
   { href: '/news', label: '新聞' },
-  { href: '/orders', label: '委託紀錄' },
   { href: '/help', label: '說明' },
 ];
 
@@ -63,7 +62,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
     <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
         <Link href="/" className="font-serif text-lg font-bold text-brand">
-          證研社模擬交易
+          證研社看盤
         </Link>
 
         <nav className="flex gap-1 text-sm">

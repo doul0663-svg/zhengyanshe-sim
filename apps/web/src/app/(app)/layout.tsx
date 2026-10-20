@@ -23,7 +23,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Header displayName={name} isAdmin={isAdmin} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
       <footer className="border-t border-line bg-white px-4 py-3 text-center text-xs text-ink-faint">
-        本平台為社團教學用模擬交易,所有分析與目標價均為程式依公開資料計算,不構成任何投資建議。
+        本平台為社團教學用看盤工具,所有分析與目標價均為程式依公開資料計算(AI 分析為解讀),不構成任何投資建議。
       </footer>
     </div>
   );

@@ -8,24 +8,13 @@ const HEARTBEAT_WINDOW_MS = 60_000;
 
 type Target = { code: string; market: 'tse' | 'otc' };
 
-/**
- * 有效股票 = 有未成交委託的股票 ∪ 近 60 秒有人在看的股票 ∪ 加權指數。
- * includeHeld:是否一併納入有持股的股票(持股估值,約每 60 秒一次)。
- */
-export async function activeTargets(includeHeld: boolean): Promise<Target[]> {
+/** 要抓報價的股票 = 近 60 秒有人在看的股票(個股頁、自選股)∪ 加權指數。 */
+export async function activeTargets(): Promise<Target[]> {
   const codes = new Set<string>();
-
-  const { data: pending } = await db.from('orders').select('code').eq('status', 'pending');
-  pending?.forEach((r) => codes.add(r.code));
 
   const since = new Date(Date.now() - HEARTBEAT_WINDOW_MS).toISOString();
   const { data: watching } = await db.from('watch_heartbeats').select('code').gte('last_seen', since);
   watching?.forEach((r) => codes.add(r.code));
-
-  if (includeHeld) {
-    const { data: held } = await db.from('positions').select('code');
-    held?.forEach((r) => codes.add(r.code));
-  }
 
   codes.delete(INDEX.code);
   const list = [...codes];
@@ -78,9 +67,9 @@ export async function pollQuotes(targets: Target[]): Promise<Map<string, ParsedQ
 }
 
 /**
- * 收盤後的「最終報價」要抓哪些股票:核心股 + 今天被看過的股票 + 有委託的 + 有持股的。
+ * 收盤後的「最終報價」要抓哪些股票:核心股 + 今天被看過的股票 + 所有人的自選股。
  * 平常只有「近 60 秒有人在看」的股票才會被抓,所以沒人看的股票最後一筆報價會停在盤中;收盤後補抓一次,讓每檔的收盤狀態都有資料。
- * 核心名單讀不到(例如手機上的單檔打包版沒有 data 資料夾)時,只抓今天被看過、有委託、有持股的。
+ * 核心名單讀不到(例如手機上的單檔打包版沒有 data 資料夾)時,只抓今天被看過與自選股。
  */
 export async function finalTargets(): Promise<Target[]> {
   const codes = new Set<string>();
@@ -90,12 +79,11 @@ export async function finalTargets(): Promise<Target[]> {
     /* 沒有核心名單:只抓下面幾類 */
   }
   const since = new Date(Date.now() - 12 * 3_600_000).toISOString();
-  const [watched, pending, held] = await Promise.all([
+  const [watched, listed] = await Promise.all([
     db.from('watch_heartbeats').select('code').gte('last_seen', since),
-    db.from('orders').select('code').eq('status', 'pending'),
-    db.from('positions').select('code'),
+    db.from('watchlist').select('code'),
   ]);
-  for (const r of [...(watched.data ?? []), ...(pending.data ?? []), ...(held.data ?? [])]) codes.add(r.code as string);
+  for (const r of [...(watched.data ?? []), ...(listed.data ?? [])]) codes.add(r.code as string);
   codes.delete(INDEX.code);
   const list = [...codes];
   const targets: Target[] = [INDEX];

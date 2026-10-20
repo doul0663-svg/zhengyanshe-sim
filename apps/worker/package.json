@@ -25,9 +25,7 @@
     "recompute": "tsx --env-file=../../.env src/recompute.ts",
     "add-top": "tsx --env-file=../../.env src/add-top-stocks.ts",
     "probe": "tsx src/probe.ts",
-    "typecheck": "tsc --noEmit",
-    "e2e": "tsx --env-file=../../.env src/e2e-check.ts",
-    "e2e:client": "tsx --env-file=../../.env src/e2e-client.ts"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

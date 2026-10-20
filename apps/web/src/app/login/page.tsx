@@ -51,7 +51,7 @@ export default function LoginPage() {
         <h1 className="mt-2 text-4xl font-bold leading-tight md:text-5xl">
           證研社
           <br />
-          模擬交易
+          看盤
         </h1>
         <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-soft">
           用虛擬資金依即時報價下單。每一筆交易都要寫下理由,平倉後回頭檢討——練習的是有紀律的決策,不是猜明牌。

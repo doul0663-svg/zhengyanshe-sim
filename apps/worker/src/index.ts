@@ -9,9 +9,7 @@ import { runHeatmapUpdate } from './heatmap-daily';
 import { runIndexUpdate } from './index-daily';
 import { runUsIndexUpdate } from './us-index';
 import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
-import { expirePendingOrders, matchPendingOrders } from './matcher';
 import { activeTargets, finalTargets, pollQuotes } from './quotes';
-import { writeEquitySnapshots } from './snapshots';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /**
@@ -24,8 +22,6 @@ const quotesOnly = process.env.QUOTES_ONLY === '1';
  * 讓手機在盤後、假日或忘記關掉時不會一直在背景耗電。
  */
 const autoExit = process.env.AUTO_EXIT === '1';
-const SNAPSHOT_MIN = 13 * 60 + 35; // 13:35
-const HELD_REFRESH_MS = 60_000;
 /** 每分鐘在日誌留一行「還活著」的紀錄(手機的狀態指令會顯示),不會每 5 秒洗版 */
 const LIVE_LOG_MS = 60_000;
 let lastLiveLog = 0;
@@ -57,7 +53,6 @@ async function isTradingDay(p: TaipeiParts): Promise<boolean> {
   return open;
 }
 
-let expiredOn = '';
 let dailyOn = '';
 let valuationOn = '';
 let heatOn = '';
@@ -69,10 +64,8 @@ let monthlyOn = '';
 const chipsOn = { institutional: '', margin: '' };
 const lastChipsTry = { institutional: 0, margin: 0 };
 let lastDailyTry = 0;
-let snapshotOn = '';
 let finalQuotesOn = '';
 let lastFinalTry = 0;
-let lastHeldRefresh = 0;
 let failing = false;
 let lastTickAt = Date.now();
 let lastOkAt = Date.now();
@@ -154,28 +147,14 @@ async function finalQuotesIfDue(p: TaipeiParts) {
   await logJob('final_quotes', 'success', `${quotes.size} 檔`);
 }
 
-async function snapshotIfDue(p: TaipeiParts) {
-  if (p.minutesOfDay >= SNAPSHOT_MIN && snapshotOn !== p.date) {
-    // 先抓一次持股的最終報價再估值
-    await pollQuotes(await activeTargets(true));
-    const n = await writeEquitySnapshots(p.date);
-    snapshotOn = p.date;
-    console.log(`[收盤] 已寫入 ${n} 個帳戶的資產快照`);
-    await logJob('equity_snapshots', 'success', `${n} 個帳戶`);
-  }
-}
-
 async function tick() {
   if (!quotesOnly) await marketOverviewTick();
   const p = taipeiParts();
   if (!(await isTradingDay(p))) return;
 
   if (isMarketHours(p)) {
-    const includeHeld = Date.now() - lastHeldRefresh >= HELD_REFRESH_MS;
-    if (includeHeld) lastHeldRefresh = Date.now();
-    const targets = await activeTargets(includeHeld);
+    const targets = await activeTargets();
     const quotes = await pollQuotes(targets);
-    await matchPendingOrders(quotes, p.date);
     if (Date.now() - lastLiveLog >= LIVE_LOG_MS) {
       lastLiveLog = Date.now();
       console.log(`[報價] ${clock()} 正常,本輪抓 ${quotes.size} 檔(每 ${env.pollIntervalMs / 1000} 秒一輪)`);
@@ -183,16 +162,8 @@ async function tick() {
     return;
   }
 
-  if (isAfterClose(p) && expiredOn !== p.date) {
-    const n = await expirePendingOrders(p.date);
-    expiredOn = p.date;
-    console.log(`[收盤] ${n} 筆未成交委託已失效`);
-    await logJob('expire_orders', 'success', `${n} 筆`);
-  }
-
   if (quotesOnly) {
     await finalQuotesIfDue(p);
-    await snapshotIfDue(p);
     return;
   }
 
@@ -275,7 +246,6 @@ async function tick() {
   }
 
   await finalQuotesIfDue(p);
-  await snapshotIfDue(p);
 }
 
 async function main() {

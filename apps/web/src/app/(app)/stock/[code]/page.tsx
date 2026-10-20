@@ -3,8 +3,6 @@
 import dynamic from 'next/dynamic';
 import { use, useEffect, useMemo, useState } from 'react';
 import { OrderBook } from '@/components/OrderBook';
-import { OrderPanel } from '@/components/OrderPanel';
-import { OrdersTable } from '@/components/OrdersTable';
 import { ChartPatternTab } from '@/components/ChartPatternTab';
 import { AiTab } from '@/components/AiTab';
 import { ChipsTab } from '@/components/ChipsTab';
@@ -15,7 +13,8 @@ import { SignalCards } from '@/components/SignalCards';
 import { TrendTab } from '@/components/TrendTab';
 import { StatusPanel, StatusStrip } from '@/components/StatusPanel';
 import { fmtInt, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
-import { isStale, useAccount, useOrders, usePositions, useQuotes } from '@/lib/hooks';
+import { isStale, useQuotes } from '@/lib/hooks';
+import { useWatchlist } from '@/lib/useWatchlist';
 import { supabase } from '@/lib/supabase/client';
 import { useChartData } from '@/lib/useChartData';
 import { fetchAllRows } from '@/lib/fetchAll';
@@ -50,9 +49,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   const fund = useFundamentalData(code);
   const profile = useCompanyProfile(code);
   const [knownCodes, setKnownCodes] = useState<Set<string>>(new Set());
-  const acct = useAccount();
-  const positions = usePositions(acct.accountId);
-  const orders = useOrders(acct.accountId, { code, limit: 20 });
+  const watch = useWatchlist();
   const quotes = useQuotes([code]);
   const quote = quotes.data?.get(code);
   // 盤中用即時報價組出「今天這根」K 棒,讓最新一根 K 線跟著報價跳動;收盤後被正式日 K 取代
@@ -119,7 +116,6 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   const price = quote?.price ?? null;
   const change = price !== null && quote?.prev_close ? price - quote.prev_close : null;
   const pct = change !== null && quote?.prev_close ? (change / quote.prev_close) * 100 : null;
-  const held = positions.data?.find((p) => p.code === code)?.quantity ?? 0;
 
   return (
     <div className="space-y-5">
@@ -132,6 +128,15 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           </p>
           <h1 className="text-3xl font-bold">
             {info.name} <span className="num text-xl font-normal text-ink-faint">{info.code}</span>
+            <button
+              onClick={() => watch.toggle(code)}
+              disabled={watch.codes === null}
+              title={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
+              aria-label={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
+              className={`ml-3 align-middle text-2xl ${watch.codes?.includes(code) ? 'text-amber-500' : 'text-ink-faint hover:text-amber-500'}`}
+            >
+              {watch.codes?.includes(code) ? '★' : '☆'}
+            </button>
           </h1>
         </div>
         <div className="text-right">
@@ -161,7 +166,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
         )}
       </nav>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div>
         <div className="space-y-5">
           {tab === '技術面' ? (
             <TechTab chart={chart} liveBar={liveBar} />
@@ -212,34 +217,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           )}
           </>
           )}
-
-          <section className="card p-5">
-            <h2 className="mb-3 text-lg font-bold">這檔的委託</h2>
-            {orders.data && orders.data.length > 0 ? (
-              <OrdersTable orders={orders.data} showReason onChanged={orders.reload} />
-            ) : (
-              <p className="text-sm text-ink-soft">還沒有這檔的委託。</p>
-            )}
-          </section>
         </div>
-
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <OrderPanel
-            code={code}
-            isEtf={info.is_etf}
-            quote={quote}
-            accountId={acct.accountId}
-            cash={acct.cash ?? 0}
-            heldQty={held}
-            onPlaced={() => {
-              orders.reload();
-              acct.reloadCash();
-            }}
-          />
-          {acct.season?.strict_matching && (
-            <p className="mt-2 text-xs text-ink-faint">本賽季使用嚴格撮合:價格需穿過限價才成交,僅碰到不算。</p>
-          )}
-        </aside>
       </div>
     </div>
   );

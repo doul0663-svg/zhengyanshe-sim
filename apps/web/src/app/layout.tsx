@@ -8,8 +8,8 @@ const serif = Noto_Serif_TC({ subsets: ['latin'], weight: ['600', '700'], variab
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: '證研社模擬交易',
-  description: '東吳大學證券研習社 · 模擬交易教學平台',
+  title: '證研社看盤',
+  description: '東吳大學證券研習社 · 看盤與市場分析',
 };
 
 /** 手機瀏覽器禁止雙指縮放網頁(看不清楚字請用右上角的「文字大小」) */

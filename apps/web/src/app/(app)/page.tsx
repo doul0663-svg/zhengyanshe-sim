@@ -1,153 +1,222 @@
 'use client';
 
 import Link from 'next/link';
-import { OrdersTable } from '@/components/OrdersTable';
-import { fmtInt, fmtMoney, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
-import { isStale, useAccount, useOrders, usePolling, usePositions, useQuotes } from '@/lib/hooks';
+import { useEffect, useMemo, useState } from 'react';
+import { changePct, type HeatStock } from '@zys/shared';
+import { fmtInt, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
+import { isStale, useQuotes } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
+import { useHeatmap } from '@/lib/useHeatmap';
+import { useWatchlist } from '@/lib/useWatchlist';
 
+interface Base {
+  name: string;
+  close: number | null;
+  prev: number | null;
+  date: string | null;
+  volume: number | null;
+}
+
+/** 總覽:加權指數、自選股、今日市場排行(上市股,依熱力圖資料)。 */
 export default function DashboardPage() {
-  const acct = useAccount();
-  const positions = usePositions(acct.accountId);
-  const pending = useOrders(acct.accountId, { pendingOnly: true });
-  const codes = ['t00', ...(positions.data?.map((p) => p.code) ?? [])];
-  const quotes = useQuotes(codes);
+  const watch = useWatchlist();
+  const codes = watch.codes ?? [];
+  const quotes = useQuotes(['t00', ...codes]);
+  const heat = useHeatmap();
+  const base = useWatchBase(codes);
 
-  // 上一個交易日的總資產,用來算「今日損益」
-  const baseline = usePolling(
-    async () => {
-      const { data } = await supabase
-        .from('equity_snapshots')
-        .select('total_equity, date')
-        .eq('account_id', acct.accountId!)
-        .order('date', { ascending: false })
-        .limit(1);
-      return data?.[0] ? Number(data[0].total_equity) : null;
-    },
-    60_000,
-    !!acct.accountId,
-  );
-
-  if (acct.loading) return <p className="text-ink-faint">載入中…</p>;
-  if (acct.error)
-    return (
-      <div className="card p-6">
-        <h2 className="text-lg font-bold">目前無法開始交易</h2>
-        <p className="mt-2 text-sm text-ink-soft">{acct.error}。請聯絡幹部建立或開始賽季。</p>
-      </div>
-    );
+  // 告訴報價引擎「有人在看這些股票」,它才會抓這些股票的即時報價(個股頁也是同樣做法)
+  useEffect(() => {
+    if (codes.length === 0) return;
+    let alive = true;
+    const beat = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!alive || !data.user) return;
+      await supabase.from('watch_heartbeats').upsert(codes.map((code) => ({ user_id: data.user!.id, code, last_seen: new Date().toISOString() })));
+    };
+    beat();
+    const id = setInterval(beat, 20_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [codes.join(',')]);
 
   const q = quotes.data;
   const idx = q?.get('t00');
   const idxChange = idx?.price != null && idx.prev_close ? idx.price - idx.prev_close : null;
 
-  const rows = (positions.data ?? []).map((p) => {
-    const quote = q?.get(p.code);
-    const price = quote?.price ?? quote?.prev_close ?? null;
-    const value = price !== null ? price * p.quantity : null;
-    const cost = p.avg_cost * p.quantity;
-    const pnl = value !== null ? value - cost : null;
-    return { ...p, price, value, pnl, pnlPct: pnl !== null && cost ? (pnl / cost) * 100 : null };
-  });
-
-  const cash = acct.cash ?? 0;
-  const marketValue = rows.reduce((s, r) => s + (r.value ?? 0), 0);
-  const equity = cash + marketValue;
-  const initial = Number(acct.season?.initial_cash ?? 0);
-  const totalReturn = initial ? ((equity - initial) / initial) * 100 : null;
-  const base = baseline.data ?? initial;
-  const todayPnl = equity - base;
-
   return (
     <div className="space-y-6">
-      <section className="grid gap-4 md:grid-cols-[1fr_auto]">
-        <div className="card p-5">
-          <div className="flex items-baseline justify-between">
-            <p className="label">總資產 · {acct.season?.name}</p>
-            {isStale(idx) && <span className="text-xs text-amber-700">報價更新延遲</span>}
-          </div>
-          <p className="num mt-1 text-4xl font-medium">{fmtMoney(equity)}</p>
-          <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-            <Stat label="現金" value={fmtMoney(cash)} />
-            <Stat label="持股市值" value={fmtMoney(marketValue)} />
-            <Stat label="今日損益" value={fmtMoney(todayPnl)} cls={trendColor(todayPnl)} signed />
-            <Stat label="累積報酬率" value={fmtPct(totalReturn)} cls={trendColor(totalReturn)} />
-          </dl>
-        </div>
-
-        <div className="card min-w-56 p-5">
+      <section className="card p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="label">加權指數</p>
-          <p className={`num mt-1 text-2xl font-medium ${trendColor(idxChange)}`}>{fmtPrice(idx?.price)}</p>
+          {isStale(idx) && <span className="text-xs text-amber-700">報價更新延遲</span>}
+        </div>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
+          <p className={`num text-3xl font-medium ${trendColor(idxChange)}`}>{fmtPrice(idx?.price)}</p>
           <p className={`num text-sm ${trendColor(idxChange)}`}>
             {fmtSigned(idxChange)}
             {idxChange !== null && idx?.prev_close ? `(${fmtPct((idxChange / idx.prev_close) * 100)})` : ''}
           </p>
-          <p className="mt-2 text-xs text-ink-faint">
-            {idx?.quote_time ? `更新 ${idx.quote_time}` : '尚無報價'}
-          </p>
+          <p className="text-xs text-ink-faint">{idx?.quote_time ? `更新 ${idx.quote_time}` : '尚無即時報價(盤中且手機報價程式開啟時才會更新)'}</p>
         </div>
       </section>
 
       <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold">持股</h2>
-        {rows.length === 0 ? (
-          <p className="text-sm text-ink-soft">
-            目前沒有持股。用上方搜尋列找一檔股票,看完報價後在下單面板寫下理由再送出委託。
-          </p>
+        <h2 className="mb-3 text-lg font-bold">自選股</h2>
+        {watch.error ? (
+          <p className="text-sm text-amber-700">自選股讀取失敗:{watch.error}(資料表可能尚未建立)</p>
+        ) : watch.codes === null ? (
+          <p className="text-sm text-ink-faint">載入中…</p>
+        ) : codes.length === 0 ? (
+          <p className="text-sm text-ink-soft">還沒有自選股。用上方搜尋列找一檔股票,在個股頁標題旁點「☆」加入。</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-sm">
+            <table className="w-full min-w-[560px] text-sm">
               <thead>
                 <tr className="border-b border-line text-left text-xs text-ink-faint">
                   <th className="py-2 font-normal">股票</th>
-                  <th className="text-right font-normal">股數</th>
-                  <th className="text-right font-normal">均價</th>
                   <th className="text-right font-normal">現價</th>
-                  <th className="text-right font-normal">市值</th>
-                  <th className="text-right font-normal">損益</th>
-                  <th className="text-right font-normal">損益率</th>
+                  <th className="text-right font-normal">漲跌</th>
+                  <th className="text-right font-normal">漲跌幅</th>
+                  <th className="text-right font-normal">成交量(張)</th>
+                  <th className="w-10" />
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
-                  <tr key={r.code} className="border-b border-line/60">
-                    <td className="py-2">
-                      <Link href={`/stock/${r.code}`} className="hover:text-brand">
-                        <span className="num mr-1.5 text-ink-soft">{r.code}</span>
-                        {r.stocks?.name}
-                      </Link>
-                    </td>
-                    <td className="num text-right">{fmtInt(r.quantity)}</td>
-                    <td className="num text-right">{fmtPrice(r.avg_cost)}</td>
-                    <td className="num text-right">{fmtPrice(r.price)}</td>
-                    <td className="num text-right">{fmtInt(r.value)}</td>
-                    <td className={`num text-right ${trendColor(r.pnl)}`}>{fmtSigned(r.pnl, 0)}</td>
-                    <td className={`num text-right ${trendColor(r.pnlPct)}`}>{fmtPct(r.pnlPct)}</td>
-                  </tr>
-                ))}
+                {codes.map((code) => {
+                  const b = base.get(code);
+                  const live = q?.get(code);
+                  // 有今天的即時報價用即時;否則用最近一個交易日的收盤
+                  const price = live?.price ?? b?.close ?? null;
+                  const prev = live?.price != null ? (live.prev_close ?? b?.prev ?? null) : (b?.prev ?? null);
+                  const change = price !== null && prev ? price - prev : null;
+                  return (
+                    <tr key={code} className="border-b border-line/60">
+                      <td className="py-2">
+                        <Link href={`/stock/${code}`} className="hover:text-brand">
+                          <span className="num mr-1.5 text-ink-soft">{code}</span>
+                          {b?.name ?? ''}
+                        </Link>
+                      </td>
+                      <td className={`num text-right ${trendColor(change)}`}>{fmtPrice(price)}</td>
+                      <td className={`num text-right ${trendColor(change)}`}>{fmtSigned(change)}</td>
+                      <td className={`num text-right ${trendColor(change)}`}>{change !== null && prev ? fmtPct((change / prev) * 100) : '—'}</td>
+                      <td className="num text-right">{fmtInt(live?.volume ?? b?.volume)}</td>
+                      <td className="text-right">
+                        <button onClick={() => watch.toggle(code)} title="從自選股移除" aria-label="從自選股移除" className="text-amber-500 hover:text-ink-faint">
+                          ★
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
+        <p className="mt-3 text-xs text-ink-faint">盤中有手機報價程式在跑時顯示即時價;其他時間顯示最近一個交易日的收盤資料。</p>
       </section>
 
-      <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold">未成交委託</h2>
-        {pending.data && pending.data.length > 0 ? (
-          <OrdersTable orders={pending.data} onChanged={pending.reload} />
-        ) : (
-          <p className="text-sm text-ink-soft">沒有等待成交的委託。</p>
-        )}
-      </section>
+      <Rankings stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
     </div>
   );
 }
 
-function Stat({ label, value, cls = '', signed }: { label: string; value: string; cls?: string; signed?: boolean }) {
+/** 自選股的名稱與最近兩個交易日收盤(沒有即時報價時顯示用) */
+function useWatchBase(codes: string[]) {
+  const [map, setMap] = useState<Map<string, Base>>(new Map());
+  const key = codes.join(',');
+  useEffect(() => {
+    if (codes.length === 0) {
+      setMap(new Map());
+      return;
+    }
+    let alive = true;
+    (async () => {
+      const cutoff = new Date(Date.now() - 12 * 86_400_000).toISOString().slice(0, 10);
+      const [names, bars] = await Promise.all([
+        supabase.from('stocks').select('code, name').in('code', codes),
+        supabase.from('daily_bars').select('code, date, close, volume').in('code', codes).gte('date', cutoff).order('date', { ascending: false }).limit(codes.length * 8),
+      ]);
+      if (!alive) return;
+      const out = new Map<string, Base>();
+      for (const s of names.data ?? []) out.set(s.code as string, { name: s.name as string, close: null, prev: null, date: null, volume: null });
+      const seen = new Map<string, number>();
+      for (const r of bars.data ?? []) {
+        const code = r.code as string;
+        const b = out.get(code);
+        if (!b) continue;
+        const n = (seen.get(code) ?? 0) + 1;
+        seen.set(code, n);
+        if (n === 1) Object.assign(b, { close: Number(r.close), date: r.date as string, volume: Number(r.volume) });
+        else if (n === 2) b.prev = Number(r.close);
+      }
+      setMap(out);
+    })();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return map;
+}
+
+type Row = { code: string; name: string; close: number; pct: number; value: number };
+
+function Rankings({ stocks, date, loading }: { stocks: HeatStock[] | undefined; date: string | undefined; loading: boolean }) {
+  const lists = useMemo(() => {
+    if (!stocks) return null;
+    // 成交金額太小的股票漲跌幅沒有參考性,排行只看成交金額至少 1 億元的
+    const rows: Row[] = stocks.filter((s) => s.value >= 1e8).map((s) => ({ code: s.code, name: s.name, close: s.close, pct: changePct(s), value: s.value }));
+    return {
+      up: [...rows].sort((a, b) => b.pct - a.pct).slice(0, 10),
+      down: [...rows].sort((a, b) => a.pct - b.pct).slice(0, 10),
+      value: [...stocks].sort((a, b) => b.value - a.value).slice(0, 10).map((s) => ({ code: s.code, name: s.name, close: s.close, pct: changePct(s), value: s.value })),
+    };
+  }, [stocks]);
+
   return (
-    <div>
-      <dt className="label">{label}</dt>
-      <dd className={`num mt-0.5 ${cls}`}>{signed && !value.includes('-') && value !== 'NT$ 0' ? `+${value}` : value}</dd>
+    <section className="space-y-3">
+      <h2 className="text-lg font-bold">
+        市場排行
+        {date && <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {date} · 上市股,成交金額 1 億元以上</span>}
+      </h2>
+      {loading && <p className="text-sm text-ink-faint">載入中…</p>}
+      {!loading && !lists && <p className="text-sm text-ink-soft">尚無排行資料(每個交易日收盤後更新)。</p>}
+      {lists && (
+        <div className="grid gap-3 lg:grid-cols-3">
+          <RankCard title="漲幅前 10" rows={lists.up} />
+          <RankCard title="跌幅前 10" rows={lists.down} />
+          <RankCard title="成交金額前 10" rows={lists.value} showValue />
+        </div>
+      )}
+    </section>
+  );
+}
+
+function RankCard({ title, rows, showValue }: { title: string; rows: Row[]; showValue?: boolean }) {
+  return (
+    <div className="card p-4">
+      <h3 className="mb-2 text-sm font-bold">{title}</h3>
+      <ul className="divide-y divide-line/60 text-sm">
+        {rows.map((r) => (
+          <li key={r.code}>
+            <Link href={`/stock/${r.code}`} className="flex items-center justify-between gap-2 py-1.5 hover:text-brand">
+              <span className="min-w-0 truncate">
+                <span className="num mr-1.5 text-ink-soft">{r.code}</span>
+                {r.name}
+              </span>
+              <span className="num shrink-0 text-right">
+                <span className={trendColor(r.pct)}>{fmtPct(r.pct)}</span>
+                <span className="ml-2 text-xs text-ink-faint">{showValue ? `${(r.value / 1e8).toFixed(0)} 億` : fmtPrice(r.close)}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
