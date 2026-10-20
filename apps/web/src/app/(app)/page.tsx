@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { changePct, type HeatStock } from '@zys/shared';
+import { changePct, isAfterClose, isWeekend, taipeiParts, type HeatStock } from '@zys/shared';
 import { fmtInt, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
 import { isStale, useQuotes } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
@@ -43,6 +43,8 @@ export default function DashboardPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [codes.join(',')]);
 
+  const nowParts = taipeiParts();
+  const closedToday = !isWeekend(nowParts) && isAfterClose(nowParts);
   const q = quotes.data;
   const idx = q?.get('t00');
   const idxChange = idx?.price != null && idx.prev_close ? idx.price - idx.prev_close : null;
@@ -89,9 +91,11 @@ export default function DashboardPage() {
                 {codes.map((code) => {
                   const b = base.get(code);
                   const live = q?.get(code);
-                  // 有今天的即時報價用即時;否則用最近一個交易日的收盤
-                  const price = live?.price ?? b?.close ?? null;
-                  const prev = live?.price != null ? (live.prev_close ?? b?.prev ?? null) : (b?.prev ?? null);
+                  // 收盤後且今天的正式日 K 已入庫 → 用收盤價;盤中有即時報價用即時;否則用最近一個交易日的收盤
+                  const official = closedToday && b?.date === nowParts.date && b.close !== null;
+                  const useLive = !official && live?.price != null;
+                  const price = useLive ? live!.price : (b?.close ?? null);
+                  const prev = useLive ? (live!.prev_close ?? b?.prev ?? null) : (b?.prev ?? null);
                   const change = price !== null && prev ? price - prev : null;
                   return (
                     <tr key={code} className="border-b border-line/60">
@@ -104,7 +108,7 @@ export default function DashboardPage() {
                       <td className={`num text-right ${trendColor(change)}`}>{fmtPrice(price)}</td>
                       <td className={`num text-right ${trendColor(change)}`}>{fmtSigned(change)}</td>
                       <td className={`num text-right ${trendColor(change)}`}>{change !== null && prev ? fmtPct((change / prev) * 100) : '—'}</td>
-                      <td className="num text-right">{fmtInt(live?.volume ?? b?.volume)}</td>
+                      <td className="num text-right">{fmtInt(useLive ? live!.volume : b?.volume)}</td>
                       <td className="text-right">
                         <button onClick={() => watch.toggle(code)} title="從自選股移除" aria-label="從自選股移除" className="text-amber-500 hover:text-ink-faint">
                           ★

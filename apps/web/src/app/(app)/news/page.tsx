@@ -1,6 +1,6 @@
-import { fetchHeadlines, type Headline } from '@/lib/news';
+import { fetchHeadlines, withImages, type Headline } from '@/lib/news';
 
-/** 每 10 分鐘重新抓一次各媒體公開的訂閱源(RSS),只列標題與連結,點了在新分頁開啟原站。 */
+/** 每 10 分鐘重新抓一次各媒體公開的訂閱源(RSS);只列標題、摘要與主圖,點了在新分頁開啟原站。 */
 export const revalidate = 600;
 
 interface Source {
@@ -38,7 +38,8 @@ const SOURCES: Source[] = [
   },
 ];
 
-const BUSINESS_WEEKLY = { name: '商業週刊', en: 'Business Weekly', mark: '商', accent: '#168a5c', home: 'https://www.businessweekly.com.tw/' };
+const CW = { name: '天下雜誌', en: 'CommonWealth Magazine', mark: '天', accent: '#168a5c', home: 'https://www.cw.com.tw/' };
+const WITH_IMAGE = 8;
 
 const timeText = (iso: string) => {
   const d = new Date(iso);
@@ -50,81 +51,110 @@ const timeText = (iso: string) => {
 };
 
 export default async function NewsPage() {
-  const lists = await Promise.all(SOURCES.map((s) => fetchHeadlines(s.feeds, 14)));
+  const lists = await Promise.all(SOURCES.map(async (s) => withImages(await fetchHeadlines(s.feeds, 16), WITH_IMAGE)));
 
   return (
     <div className="space-y-6">
       <header>
         <h1 className="text-xl font-bold">新聞</h1>
-        <p className="mt-1 text-sm text-ink-soft">各財經媒體最新標題,約每 10 分鐘更新;點標題會在新分頁開啟原站閱讀。</p>
+        <p className="mt-1 text-sm text-ink-soft">各財經媒體最新報導,約每 10 分鐘更新;點標題會在新分頁開啟原站閱讀。</p>
       </header>
 
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         {SOURCES.map((s, i) => (
-          <SourceColumn key={s.name} name={s.name} en={s.en} mark={s.mark} accent={s.accent} home={s.home} items={lists[i]!} />
+          <SourceColumn key={s.name} source={s} items={lists[i]!} />
         ))}
-        <section className="card overflow-hidden">
-          <div className="h-1.5" style={{ background: BUSINESS_WEEKLY.accent }} />
-          <Heading {...BUSINESS_WEEKLY} />
-          <div className="space-y-3 p-5 pt-3 text-sm text-ink-soft">
-            <p>商業週刊目前沒有提供公開的訂閱源,所以暫時無法在這裡列出標題。</p>
-            <a href={BUSINESS_WEEKLY.home} target="_blank" rel="noopener noreferrer" className="inline-block font-medium hover:underline" style={{ color: BUSINESS_WEEKLY.accent }}>
-              前往商業週刊官網 <span aria-hidden>↗</span>
-            </a>
-          </div>
-        </section>
       </div>
 
-      <p className="text-xs text-ink-faint">標題與連結來自各媒體公開的訂閱源,內容版權屬各媒體所有,部分文章需訂閱或登入才能閱讀。新聞只是資訊參考,不構成買賣建議。</p>
+      <a href={CW.home} target="_blank" rel="noopener noreferrer" className="card group flex items-center gap-4 overflow-hidden p-0 transition hover:shadow-lg">
+        <span className="flex h-full min-h-20 w-20 shrink-0 items-center justify-center text-3xl font-bold text-white" style={{ background: CW.accent }} aria-hidden>
+          {CW.mark}
+        </span>
+        <span className="py-4 pr-5">
+          <span className="block text-lg font-bold leading-tight">{CW.name}</span>
+          <span className="block text-xs text-ink-faint">{CW.en}</span>
+          <span className="mt-1 block text-sm text-ink-soft">深度專題與產業觀點。天下雜誌目前沒有提供可用的公開訂閱源,所以這裡直接連到官網。</span>
+          <span className="mt-1 block text-sm font-medium group-hover:underline" style={{ color: CW.accent }}>
+            前往天下雜誌 <span aria-hidden>↗</span>
+          </span>
+        </span>
+      </a>
+
+      <p className="text-xs text-ink-faint">標題、摘要與圖片來自各媒體公開的訂閱源與文章頁,版權屬各媒體所有,部分文章需訂閱或登入才能閱讀。新聞只是資訊參考,不構成買賣建議。</p>
     </div>
   );
 }
 
-function Heading({ name, en, mark, accent, home }: { name: string; en: string; mark: string; accent: string; home: string }) {
-  return (
-    <a href={home} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-5 pb-2 hover:opacity-80">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl text-xl font-bold text-white" style={{ background: accent }} aria-hidden>
-        {mark}
-      </span>
-      <span>
-        <span className="block text-lg font-bold leading-tight">{name}</span>
-        <span className="block text-xs text-ink-faint">{en}</span>
-      </span>
-    </a>
+function Thumb({ h, accent, mark, size }: { h: Headline; accent: string; mark: string; size: 'lg' | 'sm' }) {
+  const box = size === 'lg' ? 'aspect-[16/9] w-full' : 'h-16 w-24 shrink-0';
+  return h.image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={h.image} alt="" loading="lazy" referrerPolicy="no-referrer" className={`${box} rounded-md object-cover`} />
+  ) : (
+    <span className={`${box} flex items-center justify-center rounded-md text-2xl font-bold text-white/90`} style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }} aria-hidden>
+      {mark}
+    </span>
   );
 }
 
-function SourceColumn({ name, en, mark, accent, home, items }: { name: string; en: string; mark: string; accent: string; home: string; items: Headline[] }) {
+function Meta({ h, accent }: { h: Headline; accent: string }) {
+  return (
+    <span className="mt-1 flex items-center gap-2 text-xs text-ink-faint">
+      <span className="rounded px-1.5 py-0.5 text-white" style={{ background: accent }}>
+        {h.tag}
+      </span>
+      <span>{timeText(h.time)}</span>
+    </span>
+  );
+}
+
+function SourceColumn({ source: s, items }: { source: Source; items: Headline[] }) {
+  const [top, ...rest] = items;
   return (
     <section className="card overflow-hidden">
-      <div className="h-1.5" style={{ background: accent }} />
-      <Heading name={name} en={en} mark={mark} accent={accent} home={home} />
-      {items.length === 0 ? (
-        <p className="p-5 pt-3 text-sm text-ink-soft">
-          暫時抓不到最新標題,稍後再試,或直接
-          <a href={home} target="_blank" rel="noopener noreferrer" className="underline">
+      <div className="h-1.5" style={{ background: s.accent }} />
+      <a href={s.home} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 p-5 pb-3 hover:opacity-80">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl text-xl font-bold text-white" style={{ background: s.accent }} aria-hidden>
+          {s.mark}
+        </span>
+        <span>
+          <span className="block text-lg font-bold leading-tight">{s.name}</span>
+          <span className="block text-xs text-ink-faint">{s.en}</span>
+        </span>
+      </a>
+
+      {!top ? (
+        <p className="p-5 pt-2 text-sm text-ink-soft">
+          暫時抓不到最新報導,稍後再試,或直接
+          <a href={s.home} target="_blank" rel="noopener noreferrer" className="underline">
             前往官網
           </a>
           。
         </p>
       ) : (
-        <ul className="divide-y divide-line/70 px-5 pb-3">
-          {items.map((h) => (
-            <li key={h.link}>
-              <a href={h.link} target="_blank" rel="noopener noreferrer" className="group block py-2.5">
-                <span className="block text-sm font-medium leading-snug group-hover:underline" style={{ textDecorationColor: accent }}>
-                  {h.title}
-                </span>
-                <span className="mt-1 flex items-center gap-2 text-xs text-ink-faint">
-                  <span className="rounded px-1.5 py-0.5 text-white" style={{ background: accent }}>
-                    {h.tag}
+        <div className="px-5 pb-4">
+          <a href={top.link} target="_blank" rel="noopener noreferrer" className="group block">
+            <Thumb h={top} accent={s.accent} mark={s.mark} size="lg" />
+            <span className="mt-3 block text-base font-bold leading-snug group-hover:underline">{top.title}</span>
+            {top.summary && <span className="mt-1 line-clamp-2 block text-sm text-ink-soft">{top.summary}</span>}
+            <Meta h={top} accent={s.accent} />
+          </a>
+
+          <ul className="mt-3 divide-y divide-line/70 border-t border-line/70">
+            {rest.map((h) => (
+              <li key={h.link}>
+                <a href={h.link} target="_blank" rel="noopener noreferrer" className="group flex gap-3 py-3">
+                  {h.image !== undefined || rest.indexOf(h) < WITH_IMAGE - 1 ? <Thumb h={h} accent={s.accent} mark={s.mark} size="sm" /> : null}
+                  <span className="min-w-0">
+                    <span className="block text-sm font-medium leading-snug group-hover:underline">{h.title}</span>
+                    {h.summary && <span className="mt-0.5 line-clamp-2 block text-xs text-ink-soft">{h.summary}</span>}
+                    <Meta h={h} accent={s.accent} />
                   </span>
-                  <span>{timeText(h.time)}</span>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

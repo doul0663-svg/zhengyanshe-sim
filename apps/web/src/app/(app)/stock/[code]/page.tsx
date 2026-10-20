@@ -57,6 +57,10 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   // 收盤後(13:31 起)今天的 K 棒已經是最終的,型態判斷不用等官方日 K(官方資料常常很晚才出來);盤中則仍以正式 K 棒為準,避免型態一直閃爍
   const nowParts = taipeiParts();
   const closedToday = !isWeekend(nowParts) && isAfterClose(nowParts);
+  // 收盤後只要今天的正式日 K 已經入庫,報價區就以它為準(收盤價),不再顯示盤中最後一筆舊報價
+  const allBars = chart.data?.bars ?? [];
+  const official = closedToday && allBars.length > 0 && allBars[allBars.length - 1]!.date === nowParts.date ? allBars[allBars.length - 1]! : null;
+  const officialPrev = official ? (allBars[allBars.length - 2] ?? null) : null;
   const liveBar = useMemo(
     () => buildLiveBar(quote ? { price: quote.price, open: quote.open, high: quote.high, low: quote.low, volume: quote.volume, updated_at: quote.updated_at, quote_time: quote.quote_time } : null, lastBarDate, taipeiParts().date, closedToday),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,9 +117,10 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
       </div>
     );
 
-  const price = quote?.price ?? null;
-  const change = price !== null && quote?.prev_close ? price - quote.prev_close : null;
-  const pct = change !== null && quote?.prev_close ? (change / quote.prev_close) * 100 : null;
+  const price = official?.close ?? quote?.price ?? null;
+  const prevClose = official ? (officialPrev?.close ?? quote?.prev_close ?? null) : (quote?.prev_close ?? null);
+  const change = price !== null && prevClose ? price - prevClose : null;
+  const pct = change !== null && prevClose ? (change / prevClose) * 100 : null;
 
   return (
     <div className="space-y-5">
@@ -191,28 +196,28 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           {chart.data && chart.data.bars.length === 0 && !chart.loading && (
             <div className="card p-5 text-sm text-ink-soft">這檔還沒有歷史日 K,K 線圖需要先回補資料。</div>
           )}
-          {!quote ? (
+          {!quote && !official ? (
             <div className="card p-6 text-sm text-ink-soft">
               尚無這檔股票的報價。盤中(09:00–13:30)開啟本頁後,約幾秒內會開始更新;非盤中時間可能沒有資料。
             </div>
           ) : (
             <>
-              {isStale(quote) && (
+              {!official && quote && isStale(quote) && (
                 <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
-                  報價更新延遲:最後更新 {quote.quote_time ?? '—'}。若現在是盤中,請稍候或重新整理。
+                  報價更新延遲:最後更新 {quote.quote_time ?? '—'}。若現在是盤中,請稍候或重新整理;收盤後會改顯示收盤價。
                 </p>
               )}
               <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">
-                <Cell k="開盤" v={fmtPrice(quote.open)} />
-                <Cell k="最高" v={fmtPrice(quote.high)} cls="text-up" />
-                <Cell k="最低" v={fmtPrice(quote.low)} cls="text-down" />
-                <Cell k="昨收" v={fmtPrice(quote.prev_close)} />
-                <Cell k="成交量(張)" v={fmtInt(quote.volume)} />
-                <Cell k="漲停" v={fmtPrice(quote.limit_up)} cls="text-up" />
-                <Cell k="跌停" v={fmtPrice(quote.limit_down)} cls="text-down" />
-                <Cell k="報價時間" v={quote.quote_time ?? '—'} />
+                <Cell k="開盤" v={fmtPrice(official?.open ?? quote?.open)} />
+                <Cell k="最高" v={fmtPrice(official?.high ?? quote?.high)} cls="text-up" />
+                <Cell k="最低" v={fmtPrice(official?.low ?? quote?.low)} cls="text-down" />
+                <Cell k="昨收" v={fmtPrice(prevClose)} />
+                <Cell k="成交量(張)" v={fmtInt(official?.volume ?? quote?.volume)} />
+                <Cell k="漲停" v={fmtPrice(quote?.limit_up)} cls="text-up" />
+                <Cell k="跌停" v={fmtPrice(quote?.limit_down)} cls="text-down" />
+                <Cell k={official ? '資料' : '報價時間'} v={official ? `${official.date} 收盤` : (quote?.quote_time ?? '—')} />
               </div>
-              <OrderBook quote={quote} />
+              {!official && quote && <OrderBook quote={quote} />}
             </>
           )}
           </>

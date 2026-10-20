@@ -19,6 +19,7 @@ import {
 } from '@zys/shared';
 import { db } from './db';
 import { fetchJson, fetchText } from './http';
+import { fetchDatedTaifex } from './taifex-dated';
 
 const TAIFEX = 'https://openapi.taifex.com.tw/v1';
 const BLS_URL = 'https://api.bls.gov/publicAPI/v1/timeseries/data/';
@@ -37,43 +38,70 @@ async function upsert(table: string, rows: object[], onConflict: string): Promis
 
 /** 期交所的台指期日夜盤、Put/Call Ratio、三大法人期貨未平倉。來源每次只提供最新一個交易日(PCR 提供近期多日),靠每天累積。 */
 export async function runFuturesUpdate(): Promise<{ bars: number; pcr: number; inst: number }> {
-  const [fut, pcr, inst] = await Promise.all([
-    fetchJson(`${TAIFEX}/DailyMarketReportFut`),
-    fetchText(`${TAIFEX}/PutCallRatio`),
-    fetchJson(`${TAIFEX}/MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate`),
-  ]);
-  const bars = parseFuturesDaily(fut as Record<string, unknown>[]).map((b) => ({
-    trade_date: b.date,
-    contract: 'TX',
-    session: b.session,
-    open: b.open,
-    high: b.high,
-    low: b.low,
-    close: b.close,
-    settle: b.settle,
-    volume: b.volume,
-    open_interest: b.openInterest,
-  }));
-  const pcrParsed = parsePcr(pcr);
-  if (!pcrParsed.length) throw new Error('期交所 Put/Call Ratio 回傳了資料但解析不出任何一列(格式可能改了)');
-  const pcrRows = pcrParsed.map((r) => ({
-    trade_date: r.date,
-    put_volume: r.putVolume,
-    call_volume: r.callVolume,
-    pcr_volume: r.pcrVolume,
-    put_oi: r.putOi,
-    call_oi: r.callOi,
-    pcr_oi: r.pcrOi,
-  }));
-  const instRows = parseInstitutional(inst as Record<string, unknown>[]).map((r) => ({
-    trade_date: r.date,
-    contract: r.contract,
-    investor: r.investor,
-    long_oi: r.longOi,
-    short_oi: r.shortOi,
-    net_oi: r.netOi,
-  }));
-  if (!bars.length && !pcrRows.length && !instRows.length) throw new Error('期交所沒有回傳可用的資料');
+  // 兩個來源各抓一次,任一個成功就算數:openapi 的 JSON 常比下載介面晚一個交易日才更新(甚至整天停在前一天),
+  // 下載介面比較早更新但偶爾拒絕查詢;重複寫入同一天用 upsert,不會出錯。
+  const errors: string[] = [];
+  let bars: Record<string, unknown>[] = [];
+  let pcrRows: object[] = [];
+  let instRows: object[] = [];
+
+  try {
+    const [fut, pcr, inst] = await Promise.all([
+      fetchJson(`${TAIFEX}/DailyMarketReportFut`),
+      fetchText(`${TAIFEX}/PutCallRatio`),
+      fetchJson(`${TAIFEX}/MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate`),
+    ]);
+    bars = parseFuturesDaily(fut as Record<string, unknown>[]).map((b) => ({
+      trade_date: b.date,
+      contract: 'TX',
+      session: b.session,
+      open: b.open,
+      high: b.high,
+      low: b.low,
+      close: b.close,
+      settle: b.settle,
+      volume: b.volume,
+      open_interest: b.openInterest,
+    }));
+    const pcrParsed = parsePcr(pcr);
+    if (!pcrParsed.length) throw new Error('期交所 Put/Call Ratio 回傳了資料但解析不出任何一列(格式可能改了)');
+    pcrRows = pcrParsed.map((r) => ({
+      trade_date: r.date,
+      put_volume: r.putVolume,
+      call_volume: r.callVolume,
+      pcr_volume: r.pcrVolume,
+      put_oi: r.putOi,
+      call_oi: r.callOi,
+      pcr_oi: r.pcrOi,
+    }));
+    instRows = parseInstitutional(inst as Record<string, unknown>[]).map((r) => ({
+      trade_date: r.date,
+      contract: r.contract,
+      investor: r.investor,
+      long_oi: r.longOi,
+      short_oi: r.shortOi,
+      net_oi: r.netOi,
+    }));
+  } catch (e) {
+    errors.push(`openapi:${e instanceof Error ? e.message : e}`);
+  }
+
+  try {
+    const d = await fetchDatedTaifex();
+    bars = [...bars, ...(d.futRows as Record<string, unknown>[])];
+    pcrRows = [...pcrRows, ...d.pcrRows];
+    instRows = [...instRows, ...d.instRows];
+  } catch (e) {
+    errors.push(`下載介面:${e instanceof Error ? e.message : e}`);
+  }
+
+  // 同一個鍵出現兩次時,PostgreSQL 的 upsert 會報錯,先去重(後面的覆蓋前面的)
+  const uniq = <T extends Record<string, unknown>>(rows: T[], keys: string[]) => [...new Map(rows.map((r) => [keys.map((k) => String(r[k])).join('|'), r])).values()];
+  bars = uniq(bars, ['trade_date', 'contract', 'session']);
+  pcrRows = uniq(pcrRows as Record<string, unknown>[], ['trade_date']);
+  instRows = uniq(instRows as Record<string, unknown>[], ['trade_date', 'contract', 'investor']);
+  if (!bars.length && !pcrRows.length && !instRows.length) throw new Error(`期交所沒有回傳可用的資料(${errors.join(';')})`);
+  if (errors.length) console.error('[期貨] 部分來源失敗:', errors.join(';'));
   return {
     bars: await upsert('futures_daily', bars, 'trade_date,contract,session'),
     pcr: await upsert('options_pcr', pcrRows, 'trade_date'),

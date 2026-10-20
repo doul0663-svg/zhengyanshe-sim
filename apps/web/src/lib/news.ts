@@ -4,6 +4,10 @@ export interface Headline {
   /** ISO 時間(台北時間的來源已補上 +08:00) */
   time: string;
   tag: string;
+  /** 摘要(來自訂閱源的 description,去掉網頁標籤) */
+  summary?: string;
+  /** 文章主圖(取自文章頁的 og:image;抓不到或只是網站標誌就沒有) */
+  image?: string;
 }
 
 const decode = (s: string) =>
@@ -37,7 +41,8 @@ export function parseRss(xml: string, tag: string): Headline[] {
     const title = pick(block, 'title');
     const link = pick(block, 'link');
     if (!title || !/^https?:\/\//.test(link)) continue;
-    out.push({ title, link, time: toIso(pick(block, 'pubDate')), tag });
+    const summary = pick(block, 'description').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90);
+    out.push({ title, link, time: toIso(pick(block, 'pubDate')), tag, summary: summary || undefined });
   }
   return out;
 }
@@ -68,4 +73,39 @@ export async function fetchHeadlines(feeds: { url: string; tag: string }[], limi
     .filter((h) => (seen.has(h.link) ? false : (seen.add(h.link), true)))
     .sort((a, b) => b.time.localeCompare(a.time))
     .slice(0, limit);
+}
+
+const GENERIC_IMAGE = /(logo|moneyudn\.jpg|default|placeholder|favicon)/i;
+
+/** 從文章頁取 og:image(主圖)。逾時、被擋、或只是網站標誌就回傳 undefined。 */
+async function fetchOgImage(url: string): Promise<string | undefined> {
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; zys-news/1.0)', Accept: 'text/html' },
+      signal: AbortSignal.timeout(5000),
+      next: { revalidate: 86_400 },
+    });
+    if (!res.ok) return undefined;
+    const html = (await res.text()).slice(0, 120_000);
+    const m = /<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i.exec(html) ?? /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i.exec(html);
+    const img = m?.[1]?.trim();
+    if (!img || !/^https?:\/\//.test(img) || GENERIC_IMAGE.test(img)) return undefined;
+    return img;
+  } catch {
+    return undefined;
+  }
+}
+
+/** 替前 max 則標題補上主圖(同時最多 6 個請求,避免一次打太多)。 */
+export async function withImages(items: Headline[], max: number): Promise<Headline[]> {
+  const out = [...items];
+  let next = 0;
+  const worker = async () => {
+    while (next < Math.min(max, out.length)) {
+      const i = next++;
+      out[i] = { ...out[i]!, image: await fetchOgImage(out[i]!.link) };
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return out;
 }
