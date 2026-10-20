@@ -54,7 +54,7 @@ export default function DashboardPage() {
       <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="label">加權指數</p>
-          {isStale(idx) && <span className="text-xs text-amber-700">報價更新延遲</span>}
+          {isStale(idx) && !(closedToday && (idx?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-amber-700">報價更新延遲</span>}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
           <p className={`num text-3xl font-medium ${trendColor(idxChange)}`}>{fmtPrice(idx?.price)}</p>
