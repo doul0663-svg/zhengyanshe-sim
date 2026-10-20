@@ -34,6 +34,8 @@ export interface CompanyBasic {
   listed_date: string | null;
   /** 實收資本額(元) */
   capital: number | null;
+  /** 已發行普通股數(股),算市值用:股價 × 已發行股數 */
+  issued_shares: number | null;
   website: string | null;
 }
 
@@ -43,6 +45,8 @@ export interface CompanySubsidiary {
   /** 持股比例 % */
   stake: number | null;
   consolidated: boolean | null;
+  /** 關係:子公司 / 孫公司 / 轉投資(沒標示是 null) */
+  relation?: string | null;
   business: string | null;
   source: string;
   source_year: number;
@@ -86,6 +90,11 @@ const capitalOf = (v: unknown) => {
   return n !== null && n > 0 ? Math.round(n) : null;
 };
 
+const sharesOf = (v: unknown) => {
+  const n = parseNum(v);
+  return n !== null && n > 0 ? Math.round(n) : null;
+};
+
 const websiteOf = (v: unknown) => {
   const s = clean(v);
   return s && /^https?:\/\//i.test(s) ? s : s ? `http://${s}` : null;
@@ -112,6 +121,7 @@ export function parseCompanyBasicTwse(json: unknown): CompanyBasic[] {
       established_date: isoFromCompact(r['成立日期']),
       listed_date: isoFromCompact(r['上市日期']),
       capital: capitalOf(r['實收資本額']),
+      issued_shares: sharesOf(r['已發行普通股數或TDR原股發行股數']),
       website: websiteOf(r['網址']),
     });
   }
@@ -137,6 +147,7 @@ export function parseCompanyBasicTpex(json: unknown): CompanyBasic[] {
       established_date: isoFromCompact(r['DateOfIncorporation']),
       listed_date: isoFromCompact(r['DateOfListing']),
       capital: capitalOf(r['Paidin.Capital.NTDollars']),
+      issued_shares: sharesOf(r['IssueShares']),
       website: websiteOf(r['WebAddress']),
     });
   }
