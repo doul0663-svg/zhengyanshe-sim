@@ -40,14 +40,12 @@ export function CompanyProfileView({
   profile,
   subs,
   market,
-  peers,
   knownCodes,
 }: {
   basic: CompanyBasic | null;
   profile: CompanyProfileRow | null;
   subs: CompanySubsidiary[];
   market: Map<string, MarketInfo>;
-  peers: MarketInfo[];
   knownCodes?: Set<string>;
 }) {
   const link = (code: string | null | undefined, text: string) =>
@@ -164,35 +162,6 @@ export function CompanyProfileView({
             <p className="label mb-1">在產業中的地位</p>
             <p>{profile.position ?? <Empty>資料不足</Empty>}</p>
           </div>
-        </Section>
-      )}
-
-      {peers.length > 0 && basic?.industry && (
-        <Section title="同業" hint={`同為「${basic.industry}」的上市櫃公司,依市值排序前 10 名`}>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px]">
-              <thead>
-                <tr className="border-b border-line text-left text-xs text-ink-faint">
-                  <th className="py-2 font-normal">公司</th>
-                  <th className="text-right font-normal">收盤價</th>
-                  <th className="text-right font-normal">漲跌幅</th>
-                  <th className="text-right font-normal">市值</th>
-                </tr>
-              </thead>
-              <tbody>
-                {peers.map((p) => (
-                  <tr key={p.code} className="border-b border-line/60">
-                    <td className="py-2 pr-3 font-medium">
-                      {link(p.code, p.name)}
-                      <span className="num ml-1.5 text-xs font-normal text-ink-faint">{p.code}</span>
-                    </td>
-                    <MarketCells m={p} />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-xs text-ink-faint">產業別是證交所、櫃買中心的分類,範圍可能很廣,同業不代表直接的競爭對手。市值 = 最新收盤價 × 已發行普通股數。</p>
         </Section>
       )}
 

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { CompanyBasic, CompanyProfileRow, CompanySubsidiary } from '@zys/shared';
-import { fetchAllRows } from './fetchAll';
 import { supabase } from './supabase/client';
 
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
@@ -51,7 +50,7 @@ async function loadMarket(companies: { stock_id: string; short_name: string; iss
 
 /**
  * 載入公司簡介:基本資料(company_basic)、子公司(company_subsidiaries,取最新年度)、敘述內容(company_profile),
- * 以及市場資訊(股價、漲跌幅、市值)和同業(同產業別、依市值排序前 10)。
+ * 以及市場資訊(股價、漲跌幅、市值)。
  * 資料表不存在或沒資料時對應欄位是 null / 空陣列,畫面會顯示「尚未建立」,不會出錯。
  * request():使用者按「申請建立」,呼叫資料庫函式 request_profile(重複申請只加次數)。
  */
@@ -60,7 +59,6 @@ export function useCompanyProfile(code: string) {
   const [profile, setProfile] = useState<CompanyProfileRow | null>(null);
   const [subs, setSubs] = useState<CompanySubsidiary[]>([]);
   const [market, setMarket] = useState<Map<string, MarketInfo>>(new Map());
-  const [peers, setPeers] = useState<MarketInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [requested, setRequested] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +67,6 @@ export function useCompanyProfile(code: string) {
     let alive = true;
     setLoading(true);
     setRequested(false);
-    setPeers([]);
     setMarket(new Map());
     (async () => {
       const [b, p, s] = await Promise.all([
@@ -87,30 +84,13 @@ export function useCompanyProfile(code: string) {
       setSubs(subRows);
       setLoading(false);
 
-      // 市場資訊:本公司、列出的上市櫃子公司/轉投資、同業(失敗不影響其他內容)
+      // 市場資訊:本公司與列出的上市櫃子公司/轉投資(失敗不影響其他內容)
       try {
-        const subCodes = subRows.map((r) => r.sub_stock_id).filter((c): c is string => !!c);
-        const need = [code, ...subCodes];
-        const [{ data: named }, same] = await Promise.all([
-          supabase.from('company_basic').select('stock_id, short_name, issued_shares').in('stock_id', need),
-          basicRow?.industry
-            ? fetchAllRows<{ stock_id: string; short_name: string; issued_shares: number | null }>((a, z) =>
-                supabase.from('company_basic').select('stock_id, short_name, issued_shares').eq('industry', basicRow.industry!).neq('stock_id', code).order('stock_id').range(a, z),
-              )
-            : Promise.resolve([]),
-        ]);
-        const mine = (named ?? []).map((r) => ({ stock_id: r.stock_id as string, short_name: r.short_name as string, issued_shares: num(r.issued_shares) }));
-        const peerCompanies = same.filter((r) => /^\d{4}$/.test(r.stock_id)).map((r) => ({ ...r, issued_shares: num(r.issued_shares) }));
-        const all = await loadMarket([...mine, ...peerCompanies]);
+        const need = [code, ...subRows.map((r) => r.sub_stock_id).filter((c): c is string => !!c)];
+        const { data: named } = await supabase.from('company_basic').select('stock_id, short_name, issued_shares').in('stock_id', need);
+        const all = await loadMarket((named ?? []).map((r) => ({ stock_id: r.stock_id as string, short_name: r.short_name as string, issued_shares: num(r.issued_shares) })));
         if (!alive) return;
-        setMarket(new Map(need.map((c) => [c, all.get(c)!]).filter(([, v]) => !!v) as [string, MarketInfo][]));
-        setPeers(
-          peerCompanies
-            .map((c) => all.get(c.stock_id)!)
-            .filter((m) => m && m.cap !== null)
-            .sort((x, y) => (y.cap ?? 0) - (x.cap ?? 0))
-            .slice(0, 10),
-        );
+        setMarket(all);
       } catch {
         /* 市場資訊讀不到就不顯示 */
       }
@@ -130,5 +110,5 @@ export function useCompanyProfile(code: string) {
     setRequested(true);
   }, [code]);
 
-  return { basic, profile, subs, market, peers, loading, requested, error, request };
+  return { basic, profile, subs, market, loading, requested, error, request };
 }
