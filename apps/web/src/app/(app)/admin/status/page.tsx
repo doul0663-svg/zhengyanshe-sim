@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { fmtDateTime } from '@/lib/format';
 import { supabase } from '@/lib/supabase/client';
 
+/** GitHub 觸發金鑰(cron-job.org 用它定時觸發收盤後工作)的到期日。換新金鑰時請同步更新這個日期。 */
+const GITHUB_TOKEN_EXPIRES = '2027-01-18';
+
 interface Fresh {
   label: string;
   value: string | null;
@@ -102,6 +105,15 @@ export default function StatusPage() {
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">系統狀態</h1>
+      {(() => {
+        const left = Math.ceil((Date.parse(`${GITHUB_TOKEN_EXPIRES}T00:00:00+08:00`) - Date.now()) / 86_400_000);
+        if (left > 14) return null;
+        return (
+          <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            {left > 0 ? `GitHub 觸發金鑰將在 ${left} 天後(${GITHUB_TOKEN_EXPIRES})到期。` : `GitHub 觸發金鑰已在 ${GITHUB_TOKEN_EXPIRES} 到期。`}到期後定時工作會失敗,請到 GitHub 重新產生金鑰、更新 .env 的 GITHUB_DISPATCH_TOKEN 與 cron-job.org 的各個工作。
+          </p>
+        );
+      })()}
 
       <div className={`rounded-md px-4 py-3 text-sm ${problems.length === 0 && failedRecent.length === 0 ? 'bg-green-50 text-down' : 'bg-red-50 text-up'}`}>
         {problems.length === 0 && failedRecent.length === 0

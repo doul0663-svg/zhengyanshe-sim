@@ -19,6 +19,7 @@
     "add-stocks": "tsx --env-file=../../.env src/add-stocks.ts",
     "add-all-listed": "tsx --env-file=../../.env src/add-all-listed.ts",
     "pc-scheduler": "tsx --env-file=../../.env src/pc-scheduler.ts",
+    "probe-publish": "tsx --env-file=../../.env src/probe-publish.ts",
     "ai-runner": "tsx --env-file=../../.env src/ai-runner.ts",
     "add-all-otc": "tsx --env-file=../../.env src/add-all-otc.ts",
     "load-profiles": "tsx --env-file=../../.env src/load-company-profiles.ts",
