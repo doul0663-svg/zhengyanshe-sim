@@ -13,11 +13,12 @@ import {
   type SeriesDataItemTypeMap,
   type Time,
 } from 'lightweight-charts';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { kdBlunt, relativeLine, type PatternHit } from '@zys/shared';
 import type { Bar } from '@zys/shared';
 import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
+import { OhlcBar } from './OhlcBar';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
 
 const UP = '#d63a3a'; // 台股:紅漲
@@ -90,6 +91,7 @@ export function StockCharts({
   /** 盤中即時組出的「今天這根」K 棒;有值時最新一根會跟著報價跳動(不重建圖表,縮放與位置不變) */
   liveBar?: Bar | null;
 }) {
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
   const pickRef = useRef(onPickDate);
   pickRef.current = onPickDate;
   const markersRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
@@ -178,6 +180,7 @@ export function StockCharts({
         chart.subscribeClick((param) => {
           if (param.time && pickRef.current) pickRef.current(String(param.time));
         });
+        chart.subscribeCrosshairMove((param) => setHoverDate(param.time ? String(param.time) : null));
 
         (['ma5', 'ma10', 'ma20', 'ma60'] as const).forEach((k) => {
           const s = chart.addSeries(LineSeries, { color: COLORS[k], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
@@ -286,6 +289,7 @@ export function StockCharts({
     <div className="card overflow-hidden">
       {panes.map((p, i) => (
         <div key={p} className={i > 0 ? 'border-t border-line' : ''}>
+          {p === 'price' && <OhlcBar bars={liveDate && liveBar ? [...data.bars, liveBar] : data.bars} date={hoverDate} />}
           {p === 'price' ? (
             <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數(左側刻度)', '#3b4a63']] as [string, string][]) : [])]} />
           ) : (

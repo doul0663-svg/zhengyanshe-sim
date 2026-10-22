@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { indicatorStatuses, type Bar, type IndicatorRow, type IndicatorStatus, type Signal } from '@zys/shared';
+import { useEffect, useRef, useState } from 'react';
+import { indicatorStatuses, isWeekend, taipeiParts, type Bar, type IndicatorRow, type IndicatorStatus, type Signal } from '@zys/shared';
 import { supabase } from './supabase/client';
 
 export interface IndRow {
@@ -31,10 +31,25 @@ export function useChartData(code: string) {
   const [data, setData] = useState<ChartData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  // 收盤後(平日 14:20 起)今天的日 K 還沒進來時,每 2 分鐘自動重讀一次,公布後畫面會自己更新,不用重新整理
+  const [tick, setTick] = useState(0);
+  const lastDate = useRef<string | null>(null);
+  const loadedCode = useRef<string | null>(null);
+  useEffect(() => {
+    const id = setInterval(() => {
+      const p = taipeiParts();
+      if (isWeekend(p) || p.minutesOfDay < 14 * 60 + 20 || (lastDate.current ?? '') >= p.date) return;
+      setTick((t) => t + 1);
+    }, 120_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     let alive = true;
-    setLoading(true);
+    if (loadedCode.current !== code) {
+      loadedCode.current = code;
+      setLoading(true);
+    }
     (async () => {
       const [b, i, s] = await Promise.all([
         supabase.from('daily_bars').select('date, open, high, low, close, volume').eq('code', code).order('date', { ascending: false }).limit(N),
@@ -81,13 +96,14 @@ export function useChartData(code: string) {
         signalDate: (s.data?.[0]?.date as string) ?? null,
         statuses: indicatorStatuses(bars, aligned),
       });
+      lastDate.current = bars[bars.length - 1]?.date ?? null;
       setError(null);
       setLoading(false);
     })();
     return () => {
       alive = false;
     };
-  }, [code]);
+  }, [code, tick]);
 
   return { data, error, loading };
 }

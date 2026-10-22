@@ -12,9 +12,10 @@ import {
   type ISeriesMarkersPluginApi,
   type Time,
 } from 'lightweight-charts';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Bar, Level, Pivot, RegressionChannel } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
+import { OhlcBar } from './OhlcBar';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
 
 const UP = '#d63a3a';
@@ -38,6 +39,7 @@ const fmt = (n: number) => n.toLocaleString('zh-TW', { minimumFractionDigits: 2,
  */
 export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLevels, showChannel }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
   const api = useRef<{
     chart: IChartApi;
     candle: ISeriesApi<'Candlestick'>;
@@ -70,6 +72,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     const mid = line('#8e44ad', 1, true);
     const up = line('#2f7fc1', 1);
     const low = line('#2f7fc1', 1);
+    chart.subscribeCrosshairMove((param) => setHoverDate(param.time ? String(param.time) : null));
     const markers = createSeriesMarkers(candle, []);
     api.current = { chart, candle, zig, mid, up, low, markers, lines: [] };
 
@@ -121,11 +124,12 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
       ? levels.map((l) =>
           a.candle.createPriceLine({
             price: l.price,
-            color: l.kind === '壓力' ? '#e8a317' : '#0e9aa7',
+            // 線條淡化、不在圖裡畫文字標籤(原本的「壓力 2,515(碰 3 次)」會蓋住最右邊的 K 棒);價位在右側刻度,碰觸次數看下方表格
+            color: l.kind === '壓力' ? '#e8a31799' : '#0e9aa799',
             lineWidth: 1,
-            lineStyle: 2,
+            lineStyle: 3,
             axisLabelVisible: true,
-            title: `${l.kind} ${fmt(l.price)}(碰 ${l.touches} 次)`,
+            title: '',
           }),
         )
       : [];
@@ -150,12 +154,13 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     <ChartFrame title="轉折點、支撐壓力與趨勢通道">
       {(full) => (
     <div className="card overflow-hidden">
+      <OhlcBar bars={bars} date={hoverDate} />
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-xs text-ink-soft">
         {[
           ['轉折線(ZigZag)', '#0f1b2d'],
           ['迴歸線', '#8e44ad'],
           ['通道上下軌(±2 標準差)', '#2f7fc1'],
-          ['壓力價位', '#e8a317'],
+          ['壓力價位(價位見右側刻度與下方表格)', '#e8a317'],
           ['支撐價位', '#0e9aa7'],
         ].map(([n, c]) => (
           <span key={n} className="inline-flex items-center gap-1.5">

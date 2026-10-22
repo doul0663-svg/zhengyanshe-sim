@@ -8,6 +8,7 @@ import { isStale, useQuotes } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useHeatmap } from '@/lib/useHeatmap';
 import { useWatchlist } from '@/lib/useWatchlist';
+import { usePolling } from '@/lib/hooks';
 
 interface Base {
   name: string;
@@ -23,6 +24,7 @@ export default function DashboardPage() {
   const codes = watch.codes ?? [];
   const quotes = useQuotes(['t00', ...codes]);
   const heat = useHeatmap();
+  const indexOfficial = useIndexOfficial();
   const base = useWatchBase(codes);
 
   // 告訴報價引擎「有人在看這些股票」,它才會抓這些股票的即時報價(個股頁也是同樣做法)
@@ -46,23 +48,33 @@ export default function DashboardPage() {
   const nowParts = taipeiParts();
   const closedToday = !isWeekend(nowParts) && isAfterClose(nowParts);
   const q = quotes.data;
-  const idx = q?.get('t00');
-  const idxChange = idx?.price != null && idx.prev_close ? idx.price - idx.prev_close : null;
+  const live = q?.get('t00');
+  const official = indexOfficial.data;
+  // 官方收盤已經入庫(收盤後約 14:30)就改用它;沒有今天的即時報價(手機報價程式沒開、或已被早上清掉)時也用最近一個交易日的官方收盤
+  const officialToday = closedToday && official?.date === nowParts.date;
+  const liveToday = !!live?.price && new Date(live.updated_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' }) === nowParts.date;
+  const useLive = liveToday && !officialToday;
+  const price = useLive ? live!.price : (official?.close ?? null);
+  const prevClose = useLive ? (live!.prev_close ?? null) : (official?.prev ?? null);
+  const idxChange = price != null && prevClose ? price - prevClose : null;
+  const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 
   return (
     <div className="space-y-6">
       <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="label">加權指數</p>
-          {isStale(idx) && !(closedToday && (idx?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-amber-700">報價更新延遲</span>}
+          {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-amber-700">報價更新延遲</span>}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
-          <p className={`num text-3xl font-medium ${trendColor(idxChange)}`}>{fmtPrice(idx?.price)}</p>
+          <p className={`num text-3xl font-medium ${trendColor(idxChange)}`}>{fmtPrice(price)}</p>
           <p className={`num text-sm ${trendColor(idxChange)}`}>
             {fmtSigned(idxChange)}
-            {idxChange !== null && idx?.prev_close ? `(${fmtPct((idxChange / idx.prev_close) * 100)})` : ''}
+            {idxChange !== null && prevClose ? `(${fmtPct((idxChange / prevClose) * 100)})` : ''}
           </p>
-          <p className="text-xs text-ink-faint">{idx?.quote_time ? `更新 ${idx.quote_time}` : '尚無即時報價(盤中且手機報價程式開啟時才會更新)'}</p>
+          <p className="text-xs text-ink-faint">
+            {useLive ? `盤中即時 · 更新 ${live?.quote_time ?? '—'}` : official ? `${md(official.date)} 官方收盤(收盤後約 14:30 自動更新;盤中即時報價需開啟手機報價程式)` : '尚無資料'}
+          </p>
         </div>
       </section>
 
@@ -229,4 +241,13 @@ function RankCard({ title, rows, showValue }: { title: string; rows: Row[]; show
       </ul>
     </div>
   );
+}
+
+/** 加權指數最近兩個交易日的官方收盤(每分鐘重讀,收盤後公布時畫面自己換成官方收盤) */
+function useIndexOfficial() {
+  return usePolling(async () => {
+    const { data } = await supabase.from('index_daily').select('date, close').order('date', { ascending: false }).limit(2);
+    const [a, b] = data ?? [];
+    return a ? { date: a.date as string, close: Number(a.close), prev: b ? Number(b.close) : null } : null;
+  }, 60_000);
 }

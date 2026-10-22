@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchAllRows } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase/client';
+import { APP_NAME } from '@/lib/brand';
 import { TextSizeControl } from './TextSizeControl';
 
 interface StockLite {
@@ -61,7 +62,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
     <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
         <Link href="/" className="font-serif text-lg font-bold text-brand">
-          證研社看盤
+          {APP_NAME}
         </Link>
 
         <nav className="flex gap-1 text-sm">

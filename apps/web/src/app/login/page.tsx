@@ -1,5 +1,7 @@
 'use client';
 
+import { APP_NAME } from '@/lib/brand';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
@@ -48,13 +50,9 @@ export default function LoginPage() {
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-10 px-4 py-10 md:flex-row md:items-center md:gap-16">
       <section className="md:w-1/2">
         <p className="label">東吳大學證券研習社</p>
-        <h1 className="mt-2 text-4xl font-bold leading-tight md:text-5xl">
-          證研社
-          <br />
-          看盤
-        </h1>
+        <h1 className="mt-2 text-4xl font-bold leading-tight md:text-5xl">{APP_NAME}</h1>
         <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-soft">
-          用虛擬資金依即時報價下單。每一筆交易都要寫下理由,平倉後回頭檢討——練習的是有紀律的決策,不是猜明牌。
+          看盤、技術分析、籌碼與總體經濟,由大盤到產業再到個股,一步一步練習解讀市場——重點是學會思考,不是猜明牌。
         </p>
       </section>
 

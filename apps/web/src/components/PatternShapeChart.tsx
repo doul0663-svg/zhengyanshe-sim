@@ -11,9 +11,10 @@ import {
   type ISeriesMarkersPluginApi,
   type Time,
 } from 'lightweight-charts';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Bar, ChartPattern } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
+import { OhlcBar } from './OhlcBar';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
 
 const UP = '#d63a3a';
@@ -24,6 +25,7 @@ const DOWN = '#168a5c';
  * 圖表只建立一次;換選不同形態時只更新線條與標記,不會重建圖表,所以不會重設縮放與拖曳位置。
  */
 export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: ChartPattern | null }) {
+  const [hoverDate, setHoverDate] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const api = useRef<{
     chart: IChartApi;
@@ -46,6 +48,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
     });
     const candle = chart.addSeries(CandlestickSeries, { upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN });
     candle.setData(bars.map((b) => ({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close })));
+    chart.subscribeCrosshairMove((param) => setHoverDate(param.time ? String(param.time) : null));
     api.current = { chart, candle, markers: createSeriesMarkers(candle, []), lines: [] };
 
     const el = ref.current;
@@ -115,6 +118,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
     <ChartFrame title="價格形態">
       {(full) => (
     <div className="card overflow-hidden">
+      <OhlcBar bars={bars} date={hoverDate} />
       <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-xs text-ink-soft">
         {[
           ['頸線 / 上緣 / 下緣', '#e8a317'],

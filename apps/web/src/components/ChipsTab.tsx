@@ -3,6 +3,8 @@
 import dynamic from 'next/dynamic';
 import type { ChipSummary, EntitySummary } from '@zys/shared';
 import { expectedTwDate } from '@/lib/expectedDate';
+import { fmtUpdated, latestOf, useFreshness } from '@/lib/useFreshness';
+import { isWeekend, taipeiParts } from '@zys/shared';
 import { fmtInt, fmtSigned, trendColor } from '@/lib/format';
 import type { ChipData } from '@/lib/useChipData';
 import { SignalCards } from './SignalCards';
@@ -27,7 +29,9 @@ export function ChipsTab({ data }: { data: ChipData }) {
   const s = data.summary!;
   return (
     <div className="space-y-5">
+      <UpdateInfo kind="institutional" date={s.date} />
       <InstitutionTable s={s} />
+      <UpdateInfo kind="margin" date={s.date} />
       <MarginCards s={s} />
       <ChipCharts rows={data.rows} />
       <SignalCards title="籌碼面訊號" signals={data.signals} date={s.date} />
@@ -108,5 +112,42 @@ function MarginCards({ s }: { s: ChipSummary }) {
         {item('券資比', s.shortRatio === null ? '—' : `${s.shortRatio.toFixed(1)}%`)}
       </div>
     </section>
+  );
+}
+
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+const shiftDate = (d: string, n: number) => new Date(new Date(`${d}T00:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10);
+const weekendDate = (d: string) => [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay());
+const nextWeekday = (d: string) => {
+  let x = shiftDate(d, 1);
+  while (weekendDate(x)) x = shiftDate(x, 1);
+  return x;
+};
+const dayLabel = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}(${WD[new Date(`${d}T00:00:00Z`).getUTCDay()]})`;
+
+const KINDS = {
+  institutional: { name: '三大法人買賣超', job: 'chips_institutional', slot: 16 * 60 + 40, slotText: '16:40', pub: '官方約 16:00–17:00 公布' },
+  margin: { name: '融資融券', job: 'chips_margin', slot: 21 * 60 + 40, slotText: '21:40', pub: '官方約 21:30 公布' },
+} as const;
+
+/** 資料更新資訊:資料日、系統最後一次更新、下次預計更新(休市日順延;公布前系統每小時會再檢查) */
+function UpdateInfo({ kind, date }: { kind: keyof typeof KINDS; date: string }) {
+  const fresh = useFreshness();
+  const cfg = KINDS[kind];
+  const updated = fmtUpdated(latestOf(fresh.data, cfg.job));
+  const p = taipeiParts();
+  let next: string;
+  if (date >= p.date) next = `${dayLabel(nextWeekday(p.date))} 約 ${cfg.slotText}`;
+  else if (!isWeekend(p) && p.minutesOfDay < cfg.slot) next = `今天(${dayLabel(p.date)}) 約 ${cfg.slotText}`;
+  else if (!isWeekend(p)) next = '今天的資料還沒公布,系統每小時會再檢查,公布後自動更新';
+  else next = `${dayLabel(nextWeekday(p.date))} 約 ${cfg.slotText}`;
+  return (
+    <p className="rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
+      <b className="text-ink">{cfg.name}</b>
+      <span className="mx-2 text-line">|</span>資料日 <span className="num">{date}</span>
+      <span className="mx-2 text-line">|</span>系統最後更新 <span className="num">{updated ?? '—'}</span>
+      <span className="mx-2 text-line">|</span>下次更新 {next}
+      <span className="text-ink-faint">({cfg.pub};遇休市日順延)</span>
+    </p>
   );
 }

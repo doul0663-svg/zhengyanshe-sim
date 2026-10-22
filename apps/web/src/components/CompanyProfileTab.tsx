@@ -24,6 +24,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
 
   return (
     <div className="space-y-5">
+      <DataNotice />
       {profile?.status === 'draft' && (
         <div role="note" className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
           <b>AI 草稿,尚未核對。</b>以下「子公司與轉投資、產業地位與核心產品」由 AI 依官方年報與財報整理,可能有誤或過時,請以公司公告與財報為準。
@@ -47,6 +48,27 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** 醒目的資料來源與免責聲明(公司概況的資料不是即時的,而且可能已經過時) */
+function DataNotice() {
+  return (
+    <div role="note" className="rounded-lg border-2 border-amber-400 bg-amber-50 px-5 py-4 text-sm leading-relaxed text-amber-950">
+      <p className="text-base font-bold">⚠ 請先看:資料來源與使用提醒</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        <li>
+          <b>資料來源:</b>公司基本資料取自證交所、櫃買中心的公開資料(每週日自動更新一次);子公司、轉投資、產業地位與核心產品整理自公開資訊觀測站的最新年報與合併財報(通常一年更新一次);股價與市值取自最近一個交易日的收盤價(每個交易日收盤後更新)。
+        </li>
+        <li>
+          <b>不是即時資料:</b>這一頁的內容可能是歷史數據,不代表公司目前的狀態。公司的董事長、持股、營收、子公司、市場地位隨時可能已經改變。
+        </li>
+        <li>
+          <b>請留意即時新聞:</b>投資前請務必查看最新的新聞、重大訊息公告與最新財報,並以公司公告為準。
+        </li>
+        <li>市占率與地位是公司在年報中的自述,不是第三方統計;本頁不構成任何投資建議。</li>
+      </ul>
     </div>
   );
 }

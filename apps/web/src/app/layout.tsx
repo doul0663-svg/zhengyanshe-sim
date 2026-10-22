@@ -2,14 +2,15 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Noto_Sans_TC, Noto_Serif_TC } from 'next/font/google';
 import { ZoomGuard } from '@/components/ZoomGuard';
 import './globals.css';
+import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
 
 const sans = Noto_Sans_TC({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-sans', display: 'swap', preload: false });
 const serif = Noto_Serif_TC({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-serif', display: 'swap', preload: false });
 const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: '證研社看盤',
-  description: '東吳大學證券研習社 · 看盤與市場分析',
+  title: APP_NAME,
+  description: APP_TAGLINE,
 };
 
 /** 手機瀏覽器禁止雙指縮放網頁(看不清楚字請用右上角的「文字大小」) */
