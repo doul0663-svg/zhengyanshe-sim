@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Noto_Sans_TC, Noto_Serif_TC } from 'next/font/google';
+import { PwaRegister } from '@/components/InstallButton';
 import { ZoomGuard } from '@/components/ZoomGuard';
 import './globals.css';
 import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
@@ -11,6 +12,9 @@ const mono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500', '600'], 
 export const metadata: Metadata = {
   title: APP_NAME,
   description: APP_TAGLINE,
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/apple-touch-icon.png' },
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' },
 };
 
 /** 手機瀏覽器禁止雙指縮放網頁(看不清楚字請用右上角的「文字大小」) */
@@ -19,6 +23,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  themeColor: '#143a68',
 };
 
 /** 在畫面繪製前套用已儲存的文字大小,避免載入時字體跳動 */
@@ -28,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-TW" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body className="min-h-screen">
+        <PwaRegister />
         <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_SCRIPT }} />
         <ZoomGuard />
         {children}

@@ -2,7 +2,9 @@ import { afterCloseDate, recordCoversDate, tagJobMessage, taipeiParts } from '@z
 import { runChipsUpdate } from './chips-daily';
 import { runDailyUpdate } from './daily';
 import { db, logJob } from './db';
+import { runCommoditiesUpdate, runTreasuryUpdate } from './commodities-treasury';
 import { runCompanyBasicSync } from './company-basic';
+import { runMarketFlowsUpdate } from './market-flows';
 import { runExtendedCompute } from './extended';
 import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
 import { runHeatmapUpdate } from './heatmap-daily';
@@ -122,6 +124,32 @@ const JOBS: Record<string, Job> = {
       const w = await db.from('watch_heartbeats').delete({ count: 'exact' }).lt('last_seen', cutoff);
       if (w.error) throw new Error(`清除觀看紀錄失敗: ${w.error.message}`);
       return { ready: true, message: `報價 ${q.count ?? 0}、觀看 ${w.count ?? 0}` };
+    },
+  },
+  'market-flows': {
+    log: 'market_flows',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runMarketFlowsUpdate(d);
+      return { ready: r.ready, message: `${r.rows} 列` };
+    },
+  },
+  commodities: {
+    log: 'commodities_daily',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runCommoditiesUpdate();
+      return { ready: true, message: `期貨 ${r.futures}、現貨 ${r.spot} 筆` };
+    },
+  },
+  treasury: {
+    log: 'treasury_daily',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runTreasuryUpdate();
+      return { ready: true, message: `${r.rows} 筆,最新 ${r.latest ?? '—'}` };
     },
   },
   'company-basic': {

@@ -9,6 +9,7 @@ import { useMarketOverview, type MacroEvent } from '@/lib/useMarketOverview';
 import { useUsIndices } from '@/lib/useUsIndices';
 import { expectedUsDate } from '@/lib/expectedDate';
 import { DataCard } from './DataCard';
+import { TreasurySection } from './TreasurySection';
 import { SeriesChart, type SeriesSpec } from './SeriesChart';
 
 const LINE_COLORS: Record<string, string> = { spx: '#2f7fc1', sox: '#d63a3a', ixic: '#e08a1e', rut: '#8e44ad' };
@@ -25,6 +26,7 @@ export function UsMarket() {
   return (
     <div className="space-y-6">
       <UsIndexSection />
+      <TreasurySection />
       <EconSection />
     </div>
   );

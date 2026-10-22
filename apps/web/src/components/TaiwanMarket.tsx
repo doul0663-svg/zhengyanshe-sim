@@ -8,6 +8,7 @@ import { useMarketHistory, type MarketHistory } from '@/lib/useMarketHistory';
 import { useMarketOverview, type FuturesRow, type InstRow, type MarketOverviewData } from '@/lib/useMarketOverview';
 import { expectedTwDate } from '@/lib/expectedDate';
 import { DataCard } from './DataCard';
+import { FlowsCard, FxCard } from './FxFlowsSection';
 import { MarketHeatmap } from './MarketHeatmap';
 import { SeriesChart, type SeriesSpec } from './SeriesChart';
 
@@ -34,6 +35,8 @@ export function TaiwanMarket() {
       <FuturesCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <PcrCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <InstCard ov={ov.data} hist={hist.data} updatedAt={updated} />
+      <FlowsCard />
+      <FxCard />
       <MarketHeatmap />
     </div>
   );

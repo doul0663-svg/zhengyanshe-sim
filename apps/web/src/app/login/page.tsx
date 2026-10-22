@@ -1,6 +1,7 @@
 'use client';
 
 import { APP_NAME } from '@/lib/brand';
+import { InstallButton } from '@/components/InstallButton';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -51,6 +52,7 @@ export default function LoginPage() {
       <section className="md:w-1/2">
         <p className="label">東吳大學證券研習社</p>
         <h1 className="mt-2 text-4xl font-bold leading-tight md:text-5xl">{APP_NAME}</h1>
+        <InstallButton className="mt-4" />
         <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-soft">
           看盤、技術分析、籌碼與總體經濟,由大盤到產業再到個股,一步一步練習解讀市場——重點是學會思考,不是猜明牌。
         </p>

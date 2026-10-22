@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { fetchAllRows } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase/client';
 import { APP_NAME } from '@/lib/brand';
+import { InstallButton } from './InstallButton';
 import { TextSizeControl } from './TextSizeControl';
 
 interface StockLite {
@@ -115,6 +116,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
         </div>
 
         <div className="flex items-center gap-3 text-sm">
+          <InstallButton />
           <TextSizeControl />
           <span className="text-ink-soft">{displayName}</span>
           <button onClick={logout} className="text-ink-faint hover:text-ink">

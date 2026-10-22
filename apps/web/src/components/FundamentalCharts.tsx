@@ -25,7 +25,7 @@ const baseOptions = (height: number) => ({
   rightPriceScale: { borderColor: '#d3dae4' },
   timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
   handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
-  crosshair: { mode: 0 as const },
+  crosshair: { mode: 1 as const },
 });
 
 /** 已放大到上限還繼續往前滾:擋掉,避免圖表在極限處緩慢漂移。 */

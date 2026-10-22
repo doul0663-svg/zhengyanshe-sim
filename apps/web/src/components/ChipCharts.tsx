@@ -47,7 +47,7 @@ export function ChipCharts({ rows }: { rows: ChipRow[] }) {
         rightPriceScale: { borderColor: '#d3dae4' },
         timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
         handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
-        crosshair: { mode: 0 },
+        crosshair: { mode: 1 },
       });
       charts.push(chart);
 

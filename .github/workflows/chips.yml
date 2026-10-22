@@ -22,6 +22,6 @@ jobs:
   run:
     uses: ./.github/workflows/_job.yml
     with:
-      jobs: ${{ github.event.schedule == '35 10 * * 1-5' && 'chips-institutional heatmap valuation monthly' || 'chips-institutional heatmap valuation' }}
-      final: ${{ github.event.schedule == '35 12 * * 1-5' && 'chips-institutional heatmap valuation' || '' }}
+      jobs: ${{ github.event.schedule == '35 10 * * 1-5' && 'chips-institutional market-flows heatmap valuation monthly' || 'chips-institutional market-flows heatmap valuation' }}
+      final: ${{ github.event.schedule == '35 12 * * 1-5' && 'chips-institutional market-flows heatmap valuation' || '' }}
     secrets: inherit

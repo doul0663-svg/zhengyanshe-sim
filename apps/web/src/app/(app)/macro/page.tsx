@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { TaiwanMarket } from '@/components/TaiwanMarket';
+import { OilMarket } from '@/components/OilMarket';
 import { UsMarket } from '@/components/UsMarket';
 
-type Tab = 'tw' | 'us';
+type Tab = 'tw' | 'us' | 'oil';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'tw', label: '台股' },
   { key: 'us', label: '美國' },
+  { key: 'oil', label: '原油' },
 ];
 const STORE = 'zys-macro-tab';
 
@@ -20,7 +22,7 @@ export default function MacroPage() {
   useEffect(() => {
     try {
       const v = localStorage.getItem(STORE);
-      if (v === 'tw' || v === 'us') setTab(v);
+      if (v === 'tw' || v === 'us' || v === 'oil') setTab(v);
     } catch {}
   }, []);
   const pick = (t: Tab) => {
@@ -60,7 +62,7 @@ export default function MacroPage() {
         {checkedAt ? `${checkedAt} 已重新讀取。` : ''}卡片上的「資料日」是最新一筆的日期;標示「尚未更新」代表來源還沒公布,系統會在公布後自動抓取。
       </p>
 
-      {tab === 'tw' ? <TaiwanMarket key={`tw${round}`} /> : <UsMarket key={`us${round}`} />}
+      {tab === 'tw' ? <TaiwanMarket key={`tw${round}`} /> : tab === 'us' ? <UsMarket key={`us${round}`} /> : <OilMarket key={`oil${round}`} />}
     </div>
   );
 }

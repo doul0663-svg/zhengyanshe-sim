@@ -20,6 +20,7 @@
     "add-all-listed": "tsx --env-file=../../.env src/add-all-listed.ts",
     "pc-scheduler": "tsx --env-file=../../.env src/pc-scheduler.ts",
     "probe-publish": "tsx --env-file=../../.env src/probe-publish.ts",
+    "backfill-flows": "tsx --env-file=../../.env src/backfill-flows.ts",
     "ai-runner": "tsx --env-file=../../.env src/ai-runner.ts",
     "add-all-otc": "tsx --env-file=../../.env src/add-all-otc.ts",
     "storage-report": "tsx --env-file=../../.env src/storage-report.ts",

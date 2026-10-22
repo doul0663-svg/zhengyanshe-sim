@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { changePct, isAfterClose, isWeekend, limitState, taipeiParts, type HeatStock } from '@zys/shared';
 import { fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } from '@/lib/format';
-import { isStale, useQuotes } from '@/lib/hooks';
+import { isStale, useQuotes, type Quote } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useHeatmap } from '@/lib/useHeatmap';
 import { useWatchlist } from '@/lib/useWatchlist';
@@ -78,67 +78,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold">自選股</h2>
-        {watch.error ? (
-          <p className="text-sm text-amber-700">自選股讀取失敗:{watch.error}(資料表可能尚未建立)</p>
-        ) : watch.codes === null ? (
-          <p className="text-sm text-ink-faint">載入中…</p>
-        ) : codes.length === 0 ? (
-          <p className="text-sm text-ink-soft">還沒有自選股。用上方搜尋列找一檔股票,在個股頁標題旁點「☆」加入。</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-sm">
-              <thead>
-                <tr className="border-b border-line text-left text-xs text-ink-faint">
-                  <th className="py-2 font-normal">股票</th>
-                  <th className="text-right font-normal">現價</th>
-                  <th className="text-right font-normal">漲跌</th>
-                  <th className="text-right font-normal">漲跌幅</th>
-                  <th className="text-right font-normal">成交量(張)</th>
-                  <th className="w-10" />
-                </tr>
-              </thead>
-              <tbody>
-                {codes.map((code) => {
-                  const b = base.get(code);
-                  const live = q?.get(code);
-                  // 收盤後且今天的正式日 K 已入庫 → 用收盤價;盤中有即時報價用即時;否則用最近一個交易日的收盤
-                  const official = closedToday && b?.date === nowParts.date && b.close !== null;
-                  const useLive = !official && live?.price != null;
-                  const price = useLive ? live!.price : (b?.close ?? null);
-                  const prev = useLive ? (live!.prev_close ?? b?.prev ?? null) : (b?.prev ?? null);
-                  const change = price !== null && prev ? price - prev : null;
-                  return (
-                    <tr key={code} className="border-b border-line/60">
-                      <td className="py-2">
-                        <Link href={`/stock/${code}`} className="hover:text-brand">
-                          <span className="num mr-1.5 text-ink-soft">{code}</span>
-                          {b?.name ?? ''}
-                        </Link>
-                      </td>
-                      <td className={`num text-right ${trendColor(change)}`}>
-                        <span className={limitChip(limitState(price, prev))} title={limitState(price, prev) === 'up' ? '漲停' : limitState(price, prev) === 'down' ? '跌停' : undefined}>
-                          {fmtPrice(price)}
-                        </span>
-                      </td>
-                      <td className={`num text-right ${trendColor(change)}`}>{fmtSigned(change)}</td>
-                      <td className={`num text-right ${trendColor(change)}`}>{change !== null && prev ? fmtPct((change / prev) * 100) : '—'}</td>
-                      <td className="num text-right">{fmtInt(useLive ? live!.volume : b?.volume)}</td>
-                      <td className="text-right">
-                        <button onClick={() => watch.toggle(code)} title="從自選股移除" aria-label="從自選股移除" className="text-amber-500 hover:text-ink-faint">
-                          ★
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="mt-3 text-xs text-ink-faint">盤中有手機報價程式在跑時顯示即時價;其他時間顯示最近一個交易日的收盤資料。</p>
-      </section>
+      <WatchlistSection watch={watch} base={base} quotes={q} closedToday={closedToday} today={nowParts.date} />
 
       <Rankings stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
     </div>
@@ -250,4 +190,165 @@ function useIndexOfficial() {
     const [a, b] = data ?? [];
     return a ? { date: a.date as string, close: Number(a.close), prev: b ? Number(b.close) : null } : null;
   }, 60_000);
+}
+
+type WatchApi = ReturnType<typeof useWatchlist>;
+
+/** 自選股:可以分成自己取名的分類;每檔股票用右邊的下拉選單換分類。 */
+function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: WatchApi; base: Map<string, Base>; quotes: Map<string, Quote> | undefined; closedToday: boolean; today: string }) {
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState('');
+  const rows = watch.rows ?? [];
+  const sections: { name: string | null; codes: string[] }[] = [
+    ...watch.groups.map((g) => ({ name: g as string | null, codes: rows.filter((r) => r.group_name === g).map((r) => r.code) })),
+    { name: null, codes: rows.filter((r) => !r.group_name || !watch.groups.includes(r.group_name)).map((r) => r.code) },
+  ].filter((sec) => sec.name !== null || sec.codes.length > 0 || watch.groups.length === 0);
+
+  const submit = async () => {
+    await watch.addGroup(draft);
+    setDraft('');
+    setAdding(false);
+  };
+
+  return (
+    <section className="card p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">自選股</h2>
+        {adding ? (
+          <span className="flex items-center gap-2">
+            <input
+              autoFocus
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') submit();
+                if (e.key === 'Escape') setAdding(false);
+              }}
+              maxLength={30}
+              placeholder="分類名稱,例如 AI 概念股"
+              className="w-48 rounded-md border border-line px-2 py-1 text-sm"
+            />
+            <button onClick={submit} className="rounded-md bg-brand px-3 py-1 text-sm text-white">
+              新增
+            </button>
+            <button onClick={() => setAdding(false)} className="text-sm text-ink-faint hover:text-ink">
+              取消
+            </button>
+          </span>
+        ) : (
+          <button onClick={() => setAdding(true)} className="rounded-md border border-line bg-white px-3 py-1 text-sm text-ink-soft hover:bg-paper">
+            ＋ 新增分類
+          </button>
+        )}
+      </div>
+
+      {watch.error ? (
+        <p className="text-sm text-amber-700">自選股讀取失敗:{watch.error}(資料表可能尚未建立)</p>
+      ) : watch.codes === null ? (
+        <p className="text-sm text-ink-faint">載入中…</p>
+      ) : rows.length === 0 && watch.groups.length === 0 ? (
+        <p className="text-sm text-ink-soft">還沒有自選股。用上方搜尋列找一檔股票,在個股頁標題旁點「☆」加入;也可以先按右上角「新增分類」。</p>
+      ) : (
+        <div className="space-y-5">
+          {sections.map((sec) => (
+            <div key={sec.name ?? '__none'}>
+              {(watch.groups.length > 0 || sec.name !== null) && (
+                <div className="mb-1 flex items-center gap-3">
+                  <h3 className="text-sm font-bold text-ink">{sec.name ?? '未分類'}</h3>
+                  <span className="text-xs text-ink-faint">{sec.codes.length} 檔</span>
+                  {sec.name !== null && (
+                    <>
+                      <button
+                        onClick={() => {
+                          const n = window.prompt('分類的新名稱', sec.name!);
+                          if (n) watch.renameGroup(sec.name!, n);
+                        }}
+                        className="text-xs text-brand hover:underline"
+                      >
+                        改名
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm(`刪除分類「${sec.name}」?裡面的股票會移到「未分類」,不會從自選股移除。`)) watch.removeGroup(sec.name!);
+                        }}
+                        className="text-xs text-ink-faint hover:text-up"
+                      >
+                        刪除分類
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+              {sec.codes.length === 0 ? (
+                <p className="rounded-md bg-paper px-3 py-2 text-xs text-ink-faint">這個分類還沒有股票。在其他分類的股票右邊,用下拉選單把它換到這裡。</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-sm">
+                    <thead>
+                      <tr className="border-b border-line text-left text-xs text-ink-faint">
+                        <th className="py-2 font-normal">股票</th>
+                        <th className="text-right font-normal">現價</th>
+                        <th className="text-right font-normal">漲跌</th>
+                        <th className="text-right font-normal">漲跌幅</th>
+                        <th className="text-right font-normal">成交量(張)</th>
+                        <th className="pl-3 font-normal">分類</th>
+                        <th className="w-8" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sec.codes.map((code) => {
+                        const b = base.get(code);
+                        const live = quotes?.get(code);
+                        // 收盤後且今天的正式日 K 已入庫 → 用收盤價;盤中有即時報價用即時;否則用最近一個交易日的收盤
+                        const official = closedToday && b?.date === today && b.close !== null;
+                        const useLive = !official && live?.price != null;
+                        const price = useLive ? live!.price : (b?.close ?? null);
+                        const prev = useLive ? (live!.prev_close ?? b?.prev ?? null) : (b?.prev ?? null);
+                        const change = price !== null && prev ? price - prev : null;
+                        const cur = rows.find((r) => r.code === code)?.group_name ?? '';
+                        return (
+                          <tr key={code} className="border-b border-line/60">
+                            <td className="py-2">
+                              <Link href={`/stock/${code}`} className="hover:text-brand">
+                                <span className="num mr-1.5 text-ink-soft">{code}</span>
+                                {b?.name ?? ''}
+                              </Link>
+                            </td>
+                            <td className={`num text-right ${trendColor(change)}`}>
+                              <span className={limitChip(limitState(price, prev))} title={limitState(price, prev) === 'up' ? '漲停' : limitState(price, prev) === 'down' ? '跌停' : undefined}>
+                                {fmtPrice(price)}
+                              </span>
+                            </td>
+                            <td className={`num text-right ${trendColor(change)}`}>{fmtSigned(change)}</td>
+                            <td className={`num text-right ${trendColor(change)}`}>{change !== null && prev ? fmtPct((change / prev) * 100) : '—'}</td>
+                            <td className="num text-right">{fmtInt(useLive ? live!.volume : b?.volume)}</td>
+                            <td className="pl-3">
+                              <select value={watch.groups.includes(cur) ? cur : ''} onChange={(e) => watch.setGroup(code, e.target.value || null)} className="rounded border border-line bg-white px-1.5 py-0.5 text-xs" aria-label="分類">
+                                <option value="">未分類</option>
+                                {watch.groups.map((g) => (
+                                  <option key={g} value={g}>
+                                    {g}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                            <td className="text-right">
+                              <button onClick={() => watch.toggle(code)} title="從自選股移除" aria-label="從自選股移除" className="text-amber-500 hover:text-ink-faint">
+                                ★
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="mt-3 text-xs text-ink-faint">盤中有手機報價程式在跑時顯示即時價;其他時間顯示最近一個交易日的收盤資料。</p>
+    </section>
+  );
 }
