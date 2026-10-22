@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import type { ChipSummary, EntitySummary } from '@zys/shared';
 import { expectedTwDate } from '@/lib/expectedDate';
 import { fmtUpdated, latestOf, useFreshness } from '@/lib/useFreshness';
-import { isWeekend, taipeiParts } from '@zys/shared';
+import { chipSummary, isWeekend, taipeiParts } from '@zys/shared';
 import { fmtInt, fmtSigned, trendColor } from '@/lib/format';
 import type { ChipData } from '@/lib/useChipData';
 import { SignalCards } from './SignalCards';
@@ -27,12 +27,14 @@ const streakText = (n: number) => (n === 0 ? '—' : n > 0 ? `連買 ${n} 日` :
 /** 籌碼面分頁:法人買賣超摘要、融資融券摘要、走勢圖、籌碼訊號卡片。 */
 export function ChipsTab({ data }: { data: ChipData }) {
   const s = data.summary!;
+  // 融資融券比三大法人晚公布:法人今天已經有、融資融券還沒有時,融資融券要顯示「有資料的最新一天」,不能拿今天的空欄位充數
+  const ms = chipSummary(data.rows.filter((r) => r.margin !== null || r.short !== null)) ?? s;
   return (
     <div className="space-y-5">
       <UpdateInfo kind="institutional" date={s.date} />
       <InstitutionTable s={s} />
-      <UpdateInfo kind="margin" date={s.date} />
-      <MarginCards s={s} />
+      <UpdateInfo kind="margin" date={ms.date} />
+      <MarginCards s={ms} />
       <ChipCharts rows={data.rows} />
       <SignalCards title="籌碼面訊號" signals={data.signals} date={s.date} />
       <p className="text-xs text-ink-faint">
