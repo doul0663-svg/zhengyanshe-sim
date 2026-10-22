@@ -4,6 +4,7 @@ import { runDailyUpdate } from './daily';
 import { db, logJob } from './db';
 import { runCommoditiesUpdate, runTreasuryUpdate } from './commodities-treasury';
 import { runCompanyBasicSync } from './company-basic';
+import { runEarningsCalendar } from './earnings-calendar';
 import { runMarketFlowsUpdate } from './market-flows';
 import { runExtendedCompute } from './extended';
 import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
@@ -124,6 +125,15 @@ const JOBS: Record<string, Job> = {
       const w = await db.from('watch_heartbeats').delete({ count: 'exact' }).lt('last_seen', cutoff);
       if (w.error) throw new Error(`清除觀看紀錄失敗: ${w.error.message}`);
       return { ready: true, message: `報價 ${q.count ?? 0}、觀看 ${w.count ?? 0}` };
+    },
+  },
+  earnings: {
+    log: 'earnings_calendar',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runEarningsCalendar();
+      return { ready: true, message: `${r.events} 筆` };
     },
   },
   'market-flows': {

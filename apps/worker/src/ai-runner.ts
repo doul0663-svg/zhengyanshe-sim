@@ -79,7 +79,7 @@ async function handle(job: { cache_key: string; layer: string; system_prompt: st
   log(`處理 ${job.cache_key}(${job.layer})`);
   try {
     let text = await runClaude(job.system_prompt, job.prompt);
-    if (ADVICE_PATTERN.test(text)) {
+    if (!job.cache_key.startsWith('trade:') && ADVICE_PATTERN.test(text)) {
       log('出現買賣建議用語,要求重寫一次');
       text = await runClaude(job.system_prompt, `${job.prompt}\n\n【上一版的問題】出現了買賣、目標價或停損之類的建議用語。請改寫整份,把這類內容全部換成「值得思考的問題」與「觀察條件」。`);
     }

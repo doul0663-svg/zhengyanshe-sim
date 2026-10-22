@@ -7,6 +7,7 @@ import { fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } from '@/li
 import { isStale, useQuotes, type Quote } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useHeatmap } from '@/lib/useHeatmap';
+import { DataCalendar } from '@/components/DataCalendar';
 import { useWatchlist } from '@/lib/useWatchlist';
 import { usePolling } from '@/lib/hooks';
 
@@ -77,6 +78,8 @@ export default function DashboardPage() {
           </p>
         </div>
       </section>
+
+      <DataCalendar />
 
       <WatchlistSection watch={watch} base={base} quotes={q} closedToday={closedToday} today={nowParts.date} />
 

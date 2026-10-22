@@ -38,6 +38,7 @@ const RULES: Rule[] = [
   { job: 'monthly', from: hm(18, 35), to: hm(23, 30), weekdayOnly: true, untilDone: true },
   { job: 'futures', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(6, 10), hm(8, 10), hm(15, 20), hm(17, 20), hm(19, 20), hm(21, 20), hm(23, 20)] },
   { job: 'commodities', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(6, 10), hm(8, 10), hm(15, 20)] },
+  { job: 'earnings', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(8, 10)] },
   { job: 'treasury', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(6, 10), hm(8, 10), hm(15, 20)] },
   { job: 'macro', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(6, 10), hm(8, 10), hm(15, 20), hm(17, 20), hm(19, 20), hm(21, 20), hm(23, 20)] },
   { job: 'us-index', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(7, 10), hm(8, 10)] },

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { INDUSTRY_NAMES, buildIndustryBrief, buildMarketBrief, buildPeerTable, buildStockBrief, decodeHeat, US_INDICES, type HeatRow, type Signal } from '@zys/shared';
+import { INDUSTRY_NAMES, buildIndustryBrief, buildMarketBrief, buildPeerTable, buildStockBrief, buildTradeBrief, decodeHeat, US_INDICES, type HeatRow, type Signal } from '@zys/shared';
 import { fetchAllRows } from '@/lib/fetchAll';
 import { supabase } from '@/lib/supabase/client';
 import type { ChartData } from '@/lib/useChartData';
@@ -276,6 +276,100 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
           {allCached ? '本頁內容來自今天的快取。' : ''}本內容由 AI 依程式算出的數據與公開新聞標題、公司公告整理,只供學習,不構成投資建議;AI 可能出錯或遺漏,請回頭對照上面各分頁的數據與原始新聞。熱力圖與產業排名目前只含上市股。
         </p>
       )}
+
+      <TradePointsPanel code={code} name={name} industry={industry} chart={chart} chips={chips} fund={fund} />
     </div>
+  );
+}
+
+/**
+ * 買賣點分析(試作):程式先把各技術指標指出的價位算好(均線、布林、KD、MACD、RSI、ATR、支撐壓力、通道、斐波那契與匯聚區),
+ * 再請 AI 依這些數字寫出「哪個指標在哪個價位買入、賣出、止損」與綜合判斷。價位只能取自程式算好的資料。
+ */
+function TradePointsPanel({ code, name, industry, chart, chips, fund }: { code: string; name: string; industry: string | null; chart: ChartData | null; chips: ChipData | null; fund: FundamentalData | null }) {
+  const [res, setRes] = useState<LayerResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [wait, setWait] = useState<{ status: string; runner?: boolean } | null>(null);
+
+  const run = async (force: boolean) => {
+    if (!chart || chart.bars.length < 30) {
+      setErr('這檔的日 K 資料不足 30 個交易日,無法計算。');
+      return;
+    }
+    setErr(null);
+    setRes(null);
+    setBusy(true);
+    try {
+      // 籌碼與估值的摘要行沿用個股摘要的寫法,附在價位資料後面
+      const stockBrief = buildStockBrief({
+        code,
+        name,
+        industry,
+        bars: chart.bars,
+        ind: null,
+        signals: [],
+        chip: chips?.summary ?? null,
+        fund: fund
+          ? {
+              pe: fund.latest?.pe ?? null,
+              pb: fund.latest?.pb ?? null,
+              dividendYield: fund.latest?.dividendYield ?? null,
+              peRank: fund.target.peRank,
+              epsTtm: fund.target.epsTtm,
+              targetLow: fund.target.low,
+              targetMid: fund.target.mid,
+              targetHigh: fund.target.high,
+              revenue: [],
+              eps: [],
+            }
+          : null,
+      });
+      const extra = stockBrief.split('\n').filter((l) => /^(籌碼|估值|本益比河流圖)/.test(l));
+      const brief = buildTradeBrief({ code, name, bars: chart.bars, ind: chart.ind, extraLines: extra });
+      const r = await callApi({ layer: 'trade', key: `trade:${chart.bars.at(-1)!.date}:${code}`, brief, force }, (status, runner) => setWait({ status, runner }));
+      setRes(r);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+      setWait(null);
+    }
+  };
+
+  return (
+    <section className="card space-y-3 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold">買賣點分析(試作)</h2>
+          <p className="mt-1 text-sm text-ink-soft">
+            綜合均線、布林通道、KD、MACD、RSI、支撐壓力、趨勢通道與斐波那契,列出各指標的買入、賣出、止損價位,最後給綜合判斷。價位都是程式依技術分析規則算好的,AI 只負責整理與推演,不是預測。
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => run(false)} disabled={busy || !chart} className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+            {busy ? '分析中…' : res ? '重新讀取' : '產生買賣點分析'}
+          </button>
+          {res && !busy && (
+            <button onClick={() => run(true)} className="rounded-md border border-line bg-white px-3 py-2 text-sm text-ink-soft hover:bg-paper" title="忽略今天的快取、重新請 AI 分析">
+              強制重寫
+            </button>
+          )}
+        </div>
+      </div>
+      {busy && (
+        <div className="space-y-1 text-sm text-ink-faint">
+          <p>{wait?.status === 'running' ? 'AI 正在推演(約 1 分鐘)…' : '已排隊,等待處理…'}</p>
+          {wait && wait.runner === false && <p className="text-amber-700">分析程式目前沒有在執行(電腦要開著並執行 npm run ai-runner)。</p>}
+        </div>
+      )}
+      {err && <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">{err}</p>}
+      {res && (
+        <div className="rounded-md border border-line/70 p-4">
+          <Rich text={res.content} />
+          <p className="mt-3 text-xs text-ink-faint">{res.cached ? '來自今天的快取。' : ''}價位是依技術分析規則推算的條件式參考,不是預測,也不構成投資建議;AI 可能出錯,請對照上方各分頁的指標數值。</p>
+        </div>
+      )}
+    </section>
   );
 }

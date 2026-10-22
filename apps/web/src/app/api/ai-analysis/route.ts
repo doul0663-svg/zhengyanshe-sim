@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { SYSTEM_PROMPT, layerInstruction, type Layer } from '@zys/shared';
+import { SYSTEM_PROMPT, TRADE_SYSTEM_PROMPT, layerInstruction, type Layer } from '@zys/shared';
 import { fetchAnnouncements, formatClues, matchHeadlines } from '@/lib/aiSources';
 import { createClient } from '@/lib/supabase/server';
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   } catch {
     return json({ error: 'bad_request', message: '請求格式錯誤' }, 400);
   }
-  if (!['market', 'industry', 'stock'].includes(body.layer) || !body.key || typeof body.brief !== 'string' || body.brief.length < 20) {
+  if (!['market', 'industry', 'stock', 'trade'].includes(body.layer) || !body.key || typeof body.brief !== 'string' || body.brief.length < 20) {
     return json({ error: 'bad_request', message: '缺少必要資料' }, 400);
   }
 
@@ -68,8 +68,8 @@ export async function POST(request: Request) {
 
   const { error } = await supabase.from('ai_jobs').upsert({
     cache_key: body.key,
-    layer: body.layer,
-    system_prompt: SYSTEM_PROMPT,
+    layer: body.layer === 'trade' ? 'stock' : body.layer,
+    system_prompt: body.layer === 'trade' ? TRADE_SYSTEM_PROMPT : SYSTEM_PROMPT,
     prompt: parts.join('\n\n'),
     status: 'pending',
     content: null,

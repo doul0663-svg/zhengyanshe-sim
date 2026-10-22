@@ -33,3 +33,4 @@ export * from './ai-brief';
 export * from './ai-prompts';
 export * from './commodities';
 export * from './market-flows';
+export * from './trade-brief';
