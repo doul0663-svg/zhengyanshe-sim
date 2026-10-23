@@ -14,6 +14,10 @@ on:
         type: boolean
         default: false
 
+# 最小權限:這個流程只需要讀取程式碼
+permissions:
+  contents: read
+
 jobs:
   run:
     uses: ./.github/workflows/_job.yml

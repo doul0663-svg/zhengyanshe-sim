@@ -23,6 +23,10 @@ on:
       SUPABASE_SERVICE_ROLE_KEY:
         required: true
 
+# 最小權限:這個流程只需要讀取程式碼
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest

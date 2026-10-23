@@ -6,6 +6,10 @@ name: 驗證雲端主機部署
 on:
   workflow_dispatch:
 
+# 最小權限:這個流程只需要讀取程式碼
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest

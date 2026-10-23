@@ -37,3 +37,4 @@ export * from './trade-brief';
 export * from './fullwidth';
 export * from './tdcc';
 export * from './daytrade-sbl';
+export * from './rel-brief';

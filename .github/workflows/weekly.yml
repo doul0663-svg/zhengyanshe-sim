@@ -7,6 +7,10 @@ on:
     - cron: '10 19 * * 6'
   workflow_dispatch:
 
+# 最小權限:這個流程只需要讀取程式碼
+permissions:
+  contents: read
+
 jobs:
   run:
     uses: ./.github/workflows/_job.yml
