@@ -26,11 +26,11 @@ function List({ items, empty }: { items: Item[]; empty: string }) {
   return (
     <ul className="divide-y divide-line/60 rounded-md border border-line/70">
       {items.map((r) => (
-        <li key={r.link} className="px-4 py-3">
-          <a href={r.link} target="_blank" rel="noopener noreferrer" className="text-[15px] font-medium leading-7 text-brand hover:underline">
+        <li key={r.link} className="px-4 py-2.5 text-[15px] leading-7">
+          <a href={r.link} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">
             {r.title}
           </a>
-          <p className="text-[13px] text-ink-faint">{r.source} · {fmtYmd(r.date)}</p>
+          <span className="ml-2 whitespace-nowrap text-[13px] text-ink-faint">({r.source},{fmtYmd(r.date)})</span>
         </li>
       ))}
     </ul>
@@ -71,9 +71,9 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
         ) : (
           <ul className="divide-y divide-line/60 rounded-md border border-line/70">
             {data.announcements.map((a, i) => (
-              <li key={i} className="px-4 py-3 text-[15px] leading-7">
+              <li key={i} className="px-4 py-2.5 text-[15px] leading-7">
                 {a.subject}
-                <p className="text-[13px] text-ink-faint">公開資訊觀測站 · {fmtYmd(a.date)}</p>
+                <span className="ml-2 whitespace-nowrap text-[13px] text-ink-faint">(公開資訊觀測站,{fmtYmd(a.date)})</span>
               </li>
             ))}
           </ul>

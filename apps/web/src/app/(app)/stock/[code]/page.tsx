@@ -8,6 +8,7 @@ import { AiTab } from '@/components/AiTab';
 import { ChipsTab } from '@/components/ChipsTab';
 import { CompanyProfileTab } from '@/components/CompanyProfileTab';
 import { NewsTab } from '@/components/NewsTab';
+import { TradingStatusBadge } from '@/components/TradingStatusBadge';
 import { FundamentalsTab } from '@/components/FundamentalsTab';
 import { PatternTab } from '@/components/PatternTab';
 import { SignalCards } from '@/components/SignalCards';
@@ -148,7 +149,8 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
             </button>
           </h1>
         </div>
-        <div className="text-right">
+        <div className="flex flex-col items-end gap-1.5 text-right">
+          <TradingStatusBadge code={code} />
           <p className="num text-4xl font-medium">
             <span className={limitState(price, prevClose) ? `${limitChip(limitState(price, prevClose))} px-2.5` : trendColor(change)} title={limitState(price, prevClose) === 'up' ? '漲停' : limitState(price, prevClose) === 'down' ? '跌停' : undefined}>
               {fmtPrice(price)}

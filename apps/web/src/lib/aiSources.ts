@@ -151,3 +151,44 @@ async function searchNews(queries: string[], name: string, code: string, days: n
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, limit);
 }
+
+/** 個股的交易狀態:是否被列為注意股票或處置股票(證交所、櫃買中心公開資料),處置要有結束日期 */
+export interface TradingStatus {
+  notice: { date: string; text: string } | null;
+  punish: { start: string; end: string; reason: string; measure: string } | null;
+}
+
+const toIsoDate = (s: string): string => {
+  const t = s.trim();
+  if (/^\d{3}\/\d{2}\/\d{2}$/.test(t)) return `${Number(t.slice(0, 3)) + 1911}-${t.slice(4, 6)}-${t.slice(7, 9)}`;
+  if (/^\d{7}$/.test(t)) return `${Number(t.slice(0, 3)) + 1911}-${t.slice(3, 5)}-${t.slice(5, 7)}`;
+  return '';
+};
+/** 「115/10/20～115/10/27」或「1151023~1151103」→ 開始與結束日期 */
+function parsePeriod(p: string): { start: string; end: string } | null {
+  const parts = p.split(/[～~]/).map((x) => toIsoDate(x));
+  return parts.length === 2 && parts[0] && parts[1] ? { start: parts[0], end: parts[1] } : null;
+}
+
+export async function fetchTradingStatus(code: string): Promise<TradingStatus> {
+  const [notice, punish, tNotice, tPunish] = await Promise.all([
+    getJson('https://openapi.twse.com.tw/v1/announcement/notice'),
+    getJson('https://openapi.twse.com.tw/v1/announcement/punish'),
+    getJson('https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_information'),
+    getJson('https://www.tpex.org.tw/openapi/v1/tpex_disposal_information'),
+  ]);
+  const out: TradingStatus = { notice: null, punish: null };
+  for (const r of notice) if ((r['Code'] ?? '').trim() === code) out.notice = { date: toIsoDate(r['Date'] ?? ''), text: oneLine(r['TradingInfoForAttention'] ?? '') };
+  for (const r of tNotice) if (!out.notice && (r['SecuritiesCompanyCode'] ?? '').trim() === code) out.notice = { date: toIsoDate(r['Date'] ?? ''), text: oneLine(r['TradingInformation'] ?? '') };
+  for (const r of punish) {
+    if ((r['Code'] ?? '').trim() !== code) continue;
+    const p = parsePeriod(r['DispositionPeriod'] ?? '');
+    if (p) out.punish = { ...p, reason: oneLine(r['ReasonsOfDisposition'] ?? ''), measure: oneLine(r['DispositionMeasures'] ?? '') };
+  }
+  for (const r of tPunish) {
+    if (out.punish || (r['SecuritiesCompanyCode'] ?? '').trim() !== code) continue;
+    const p = parsePeriod(r['DispositionPeriod'] ?? '');
+    if (p) out.punish = { ...p, reason: oneLine(r['DispositionReasons'] ?? ''), measure: '' };
+  }
+  return out;
+}
