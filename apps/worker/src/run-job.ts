@@ -7,6 +7,7 @@ import { runCompanyBasicSync } from './company-basic';
 import { runEarningsCalendar } from './earnings-calendar';
 import { runDayTradeSblUpdate } from './daytrade-sbl';
 import { runMarketMarginUpdate } from './market-margin';
+import { runHoldersDrip } from './holders-drip';
 import { runTdccUpdate } from './tdcc';
 import { runMarketFlowsUpdate } from './market-flows';
 import { runExtendedCompute } from './extended';
@@ -157,6 +158,15 @@ const JOBS: Record<string, Job> = {
     run: async (d) => {
       const r = await runDayTradeSblUpdate(d);
       return { ready: r.ready, message: `當沖 ${r.dt}、借券 ${r.sbl} 檔` };
+    },
+  },
+  'holders-history': {
+    log: 'holders_history',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runHoldersDrip();
+      return { ready: true, message: `補 ${r.done} 筆,還剩 ${r.remaining} 檔` };
     },
   },
   tdcc: {

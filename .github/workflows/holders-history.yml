@@ -1,0 +1,19 @@
+# 慢慢補集保大戶歷史(來源是第三方個人網站,所以每天深夜只補一小批、每頁間隔 8 秒)。台北時間每天 03:35。
+# 全部補完後這個工作就什麼都不做;想停止可以把這個檔案刪掉。
+name: 補集保大戶歷史
+
+on:
+  schedule:
+    - cron: '35 19 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: zys-holders-history
+  cancel-in-progress: false
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: holders-history
+    secrets: inherit

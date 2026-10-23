@@ -7,7 +7,7 @@ export interface HolderRow {
   date: string;
   big1000: number;
   big400: number;
-  retail: number;
+  retail: number | null;
   holders: number;
 }
 
@@ -28,7 +28,7 @@ export function useHolders(code: string) {
       }
       setRows(
         (data ?? [])
-          .map((r) => ({ date: r.data_date as string, big1000: Number(r.big1000), big400: Number(r.big400), retail: Number(r.retail), holders: Number(r.holders) }))
+          .map((r) => ({ date: r.data_date as string, big1000: Number(r.big1000), big400: Number(r.big400), retail: r.retail === null ? null : Number(r.retail), holders: Number(r.holders) }))
           .reverse(),
       );
     })();

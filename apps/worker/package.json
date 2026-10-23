@@ -22,6 +22,7 @@
     "probe-publish": "tsx --env-file=../../.env src/probe-publish.ts",
     "backfill-flows": "tsx --env-file=../../.env src/backfill-flows.ts",
     "backfill-market-margin": "tsx --env-file=../../.env src/backfill-market-margin.ts",
+    "import-holders-history": "tsx --env-file=../../.env src/import-holders-history.ts",
     "backfill-daytrade-sbl": "tsx --env-file=../../.env src/backfill-daytrade-sbl.ts",
     "ai-runner": "tsx --env-file=../../.env src/ai-runner.ts",
     "import-profiles": "tsx --env-file=../../.env src/import-profiles.ts",

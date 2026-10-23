@@ -20,24 +20,24 @@ export function HoldersCard({ code }: { code: string }) {
   }
   const last = rows[rows.length - 1]!;
   const prev = rows.length > 1 ? rows[rows.length - 2] : null;
-  const d = (a: number, b: number | undefined) => (b === undefined ? null : Math.round((a - b) * 100) / 100);
+  const d = (a: number | null, b: number | null | undefined) => (a === null || b === null || b === undefined ? null : Math.round((a - b) * 100) / 100);
   const items: { name: string; v: string; ch: number | null; hint: string }[] = [
     { name: '千張大戶', v: `${last.big1000.toFixed(2)}%`, ch: d(last.big1000, prev?.big1000), hint: '持股 1,000 張以上' },
     { name: '400 張以上', v: `${last.big400.toFixed(2)}%`, ch: d(last.big400, prev?.big400), hint: '持股 400 張以上(含千張)' },
-    { name: '散戶', v: `${last.retail.toFixed(2)}%`, ch: d(last.retail, prev?.retail), hint: '持股 10 張以下' },
+    { name: '散戶', v: last.retail === null ? '—' : `${last.retail.toFixed(2)}%`, ch: d(last.retail, prev?.retail), hint: '持股 10 張以下' },
   ];
   const series: SeriesSpec[] =
     rows.length >= 2
       ? [
           { id: 'b1000', kind: 'line', label: '千張大戶 %', color: '#c2410c', data: rows.map((r) => ({ time: r.date, value: r.big1000 })) },
-          { id: 'retail', kind: 'line', label: '散戶 %', color: '#2f7fc1', data: rows.map((r) => ({ time: r.date, value: r.retail })) },
+          { id: 'retail', kind: 'line', label: '散戶 %', color: '#2f7fc1', data: rows.map((r) => (r.retail === null ? { time: r.date, value: null } : { time: r.date, value: r.retail })) },
         ]
       : [];
   return (
     <section className="card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-bold">大戶與散戶持股</h2>
-        <p className="text-[13px] text-ink-faint">資料日 {fmtYmd(last.date)}(每週五公布)</p>
+        <p className="text-[13px] text-ink-faint">資料日 {fmtYmd(last.date)}(每週公布)</p>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {items.map((it) => (
@@ -54,7 +54,7 @@ export function HoldersCard({ code }: { code: string }) {
         {prev ? `(較上週 ${fmtSigned(last.holders - prev.holders, 0)} 人)` : ''}。大戶比例上升、散戶比例下降,代表持股往大額集中;反之代表分散。這只描述持股結構,不是買賣建議。
       </p>
       {series.length > 0 ? <SeriesChart bare title="大戶與散戶持股比例(週)" series={series} height={260} tight /> : <p className="rounded-md bg-paper px-3 py-2 text-[13px] leading-5 text-ink-soft">目前只有一週的資料,走勢圖要累積到第二週才會出現。</p>}
-      <p className="text-[13px] leading-5 text-ink-faint">{HOLDER_NOTE}</p>
+      <p className="text-[13px] leading-5 text-ink-faint">{HOLDER_NOTE}{rows.some((r) => r.retail === null) ? ' 較早幾週的資料是一次性從「神秘金字塔」網站(第三方整理,原始來源同為集保)補入,只有大戶比例與人數,沒有散戶比例;之後每週由集保官方資料累積。' : ''}</p>
     </section>
   );
 }
