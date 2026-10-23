@@ -1,3 +1,5 @@
+-- 【編號 16】自選股
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 自選股:每個使用者自己的清單,只有本人讀寫得到。
 create table if not exists public.watchlist (
   user_id uuid not null references auth.users (id) on delete cascade,

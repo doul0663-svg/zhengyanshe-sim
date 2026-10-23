@@ -1,3 +1,5 @@
+-- 【編號 20】全市場三大法人金額
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 全市場三大法人買賣金額(證交所「三大法人買賣金額統計表」BFI82U),每個交易日、每類法人一列,單位:新台幣元
 create table if not exists public.market_flows (
   date     date not null,

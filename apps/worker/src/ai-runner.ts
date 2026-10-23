@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ADVICE_PATTERN } from '@zys/shared';
+import { ADVICE_PATTERN, looksSimplified } from '@zys/shared';
 import { db } from './db';
 
 /**
@@ -83,6 +83,12 @@ async function handle(job: { cache_key: string; layer: string; system_prompt: st
       log('出現買賣建議用語,要求重寫一次');
       text = await runClaude(job.system_prompt, `${job.prompt}\n\n【上一版的問題】出現了買賣、目標價或停損之類的建議用語。請改寫整份,把這類內容全部換成「值得思考的問題」與「觀察條件」。`);
     }
+    // 語言檢查:模型偶爾會跑出簡體中文,發現就要求用臺灣繁體重寫(最多兩次),還是簡體就不收下
+    for (let i = 0; i < 2 && looksSimplified(text); i++) {
+      log('出現簡體中文,要求改用繁體中文重寫');
+      text = await runClaude(job.system_prompt, `${job.prompt}\n\n【上一版的問題】內容出現了簡體中文。請整份改用「臺灣用字的繁體中文」重寫,所有字都必須是繁體,不可夾雜簡體字。`);
+    }
+    if (looksSimplified(text)) throw new Error('AI 回覆一直出現簡體中文,請稍後再試一次');
     const { error } = await db.from('ai_analyses').upsert({ cache_key: job.cache_key, layer: job.layer, content: text, model: `claude-code:${MODEL}`, input_tokens: null, output_tokens: null });
     if (error) throw new Error(`寫入結果失敗: ${error.message}`);
     await db.from('ai_jobs').update({ status: 'done', content: null, error: null, updated_at: new Date().toISOString() }).eq('cache_key', job.cache_key);

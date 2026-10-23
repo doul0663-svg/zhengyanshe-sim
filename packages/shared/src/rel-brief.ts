@@ -124,3 +124,35 @@ export function buildRelativeSection(x: RelInput): string {
   }
   return lines.join('\n');
 }
+
+/** 國際與總體背景:美股指數、匯率、期現貨基差、近期美國經濟數據。每一行都標出資料來源。 */
+export interface GlobalInput {
+  /** 各美股指數最近幾日收盤(由舊到新) */
+  us: { name: string; rows: { date: string; close: number }[] }[];
+  /** 美元兌新台幣最近幾日收盤(由舊到新) */
+  fx: { date: string; close: number }[];
+  /** 台指期(日盤)與加權指數最新共同日的收盤 */
+  basis: { date: string; fut: number; spot: number } | null;
+  /** 近期已公布的美國經濟數據 */
+  macro: { title: string; date: string; actual: string | null; previous: string | null; unit: string | null }[];
+}
+
+export function buildGlobalSection(x: GlobalInput): string {
+  const lines: string[] = ['【國際與總體背景(程式整理,每行附來源)】'];
+  const us = x.us
+    .filter((u) => u.rows.length >= 2)
+    .map((u) => {
+      const a = u.rows.at(-1)!, b = u.rows.at(-2)!;
+      const w = u.rows.length > 5 ? windowReturn(u.rows.map((r) => r.close), 5) : null;
+      return `${u.name} ${sg((a.close / b.close - 1) * 100)}%(${a.date}${w !== null ? `,近 5 日 ${sg(w)}%` : ''})`;
+    });
+  if (us.length) lines.push(`美股前一交易日:${us.join('、')}(來源:Yahoo Finance,非官方,僅供參考)`);
+  if (x.fx.length >= 2) {
+    const a = x.fx.at(-1)!, b = x.fx.at(-2)!;
+    lines.push(`美元兌新台幣 ${f(a.close, 3)}(${a.date},較前一日 ${sg(a.close - b.close, 3)};數字變大代表新台幣貶值)(來源:Yahoo Finance,非官方)`);
+  }
+  if (x.basis) lines.push(`台指期日盤收盤 ${f(x.basis.fut, 0)} 對加權指數 ${f(x.basis.spot, 0)},基差 ${sg(x.basis.fut - x.basis.spot, 0)} 點(${x.basis.date})(來源:期交所、證交所)`);
+  const m = x.macro.filter((e) => e.actual !== null).slice(0, 4);
+  if (m.length) lines.push(`近期美國經濟數據:${m.map((e) => `${e.title} 公布值 ${e.actual}${e.unit ?? ''}${e.previous !== null ? `(前值 ${e.previous}${e.unit ?? ''})` : ''}(${e.date})`).join(';')}(來源:美國勞工統計局、聯準會公告)`);
+  return lines.length > 1 ? lines.join('\n') : '';
+}

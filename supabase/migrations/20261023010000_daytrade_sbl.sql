@@ -1,3 +1,5 @@
+-- 【編號 22】個股當沖與借券賣出
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 個股當日沖銷(上市,證交所 TWTB4U)與借券賣出(證交所 TWT93U)。worker 以 service role 寫入,登入者可讀。可重複執行。
 create table if not exists public.daytrade_daily (
   code text not null,

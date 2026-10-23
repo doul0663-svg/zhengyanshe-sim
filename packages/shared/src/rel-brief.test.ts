@@ -33,3 +33,20 @@ describe('相對大盤', () => {
     expect(t).toContain('實收資本額 100 億元');
   });
 });
+
+import { buildGlobalSection } from './rel-brief';
+describe('國際與總體背景', () => {
+  it('列出美股、匯率、基差,並附來源', () => {
+    const t = buildGlobalSection({
+      us: [{ name: '費城半導體', rows: [{ date: '2026-10-21', close: 100 }, { date: '2026-10-22', close: 97 }] }],
+      fx: [{ date: '2026-10-21', close: 32.4 }, { date: '2026-10-22', close: 32.58 }],
+      basis: { date: '2026-10-22', fut: 46272, spot: 46041 },
+      macro: [{ title: '美國 CPI 年增率', date: '2026-10-14', actual: '3.1', previous: '3.0', unit: '%' }],
+    });
+    expect(t).toContain('費城半導體 −3.00%');
+    expect(t).toContain('新台幣貶值');
+    expect(t).toContain('基差 +231 點');
+    expect(t).toContain('來源');
+    expect(buildGlobalSection({ us: [], fx: [], basis: null, macro: [] })).toBe('');
+  });
+});

@@ -1,3 +1,5 @@
+-- 【編號 17】公司基本資料與簡介
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 公司簡介(官方資料來源版)。取代舊的 company_profiles(AI 草稿 + 幹部核准制)。
 -- 分層:company_basic(全市場,證交所/櫃買 OpenAPI 每週同步)→ company_subsidiaries(財報附註表格轉錄)
 --      → company_profile(年報章節整理的敘述,標示 AI 草稿)→ profile_requests(使用者申請佇列)

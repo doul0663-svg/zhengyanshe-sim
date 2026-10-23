@@ -1,3 +1,5 @@
+-- 【編號 03】交易理由改選填(舊的模擬交易用,現在不使用)
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 交易理由改為選填,並可在送出委託後再補寫或修改。
 
 alter table public.orders drop constraint if exists orders_reason_check;

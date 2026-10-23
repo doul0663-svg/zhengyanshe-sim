@@ -69,3 +69,85 @@ export function formatClues(news: Awaited<ReturnType<typeof matchHeadlines>>, mo
   lines.push(...(mops.length ? mops.map((m) => `  - ${m.name}(${m.code}) ${m.date}:${m.subject}`) : ['  - 沒有找到本檔或同業的公告']));
   return lines.join('\n');
 }
+
+/**
+ * 官方事件(證交所與櫃買中心的公開資料):注意股票、處置股票,以及上市股的除權息預告。
+ * 這些是交易面的事實(影響交易方式與籌碼),不是消息。查不到就明確寫「查無」,不讓 AI 自行補充。
+ */
+export async function fetchOfficialEvents(code: string): Promise<string> {
+  const [notice, punish, exdiv, tNotice, tPunish] = await Promise.all([
+    getJson('https://openapi.twse.com.tw/v1/announcement/notice'),
+    getJson('https://openapi.twse.com.tw/v1/announcement/punish'),
+    getJson('https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL'),
+    getJson('https://www.tpex.org.tw/openapi/v1/tpex_trading_warning_information'),
+    getJson('https://www.tpex.org.tw/openapi/v1/tpex_disposal_information'),
+  ]);
+  const out: string[] = [];
+  for (const r of notice) if ((r['Code'] ?? '').trim() === code) out.push(`列為注意股票(${rocToIso(r['Date'] ?? '')}):${oneLine(r['TradingInfoForAttention'] ?? '')}(來源:證交所)`);
+  for (const r of tNotice) if ((r['SecuritiesCompanyCode'] ?? '').trim() === code) out.push(`列為注意股票(${rocToIso(r['Date'] ?? '')}):${oneLine(r['TradingInformation'] ?? '')}(來源:櫃買中心)`);
+  for (const r of punish) if ((r['Code'] ?? '').trim() === code) out.push(`列為處置股票:處置期間 ${r['DispositionPeriod'] ?? ''},原因 ${oneLine(r['ReasonsOfDisposition'] ?? '')},措施 ${oneLine(r['DispositionMeasures'] ?? '')}(來源:證交所)`);
+  for (const r of tPunish) if ((r['SecuritiesCompanyCode'] ?? '').trim() === code) out.push(`列為處置股票:處置期間 ${r['DispositionPeriod'] ?? ''},原因 ${oneLine(r['DispositionReasons'] ?? '')}(來源:櫃買中心)`);
+  for (const r of exdiv) {
+    if ((r['Code'] ?? '').trim() !== code) continue;
+    const kind = r['Exdividend'] ?? '';
+    const parts = [r['CashDividend'] ? `現金股利 ${r['CashDividend']}` : '', r['StockDividendRatio'] ? `股票股利比率 ${r['StockDividendRatio']}` : ''].filter(Boolean).join('、');
+    out.push(`除${kind || '權息'}預告:${rocToIso(r['Date'] ?? '')}${parts ? `(${parts})` : ''}(來源:證交所)`);
+  }
+  const head = '【官方事件(證交所、櫃買中心公開資料)】';
+  return out.length ? `${head}\n${out.map((l) => `- ${l}`).join('\n')}` : `${head}\n目前查無本檔的注意股票、處置股票公告,也查無近期的除權息預告(上櫃股票的除權息預告本站尚未納入)。`;
+}
+
+export interface Report {
+  title: string;
+  source: string;
+  date: string;
+  link: string;
+}
+
+const xmlText = (s: string, t: string) => {
+  const m = s.match(new RegExp(String.raw`<${t}[^>]*>([\s\S]*?)</${t}>`));
+  return m ? m[1]!.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim() : '';
+};
+
+/**
+ * 近期與這檔有關的外資、法人目標價與研究看法的媒體報導(只取標題與連結,內容由原媒體負責)。
+ * 來源:Google 新聞搜尋(彙整各家媒體),公司名稱加「目標價」「外資」「法人」等關鍵字。
+ */
+export async function fetchReportHeadlines(name: string, code: string): Promise<Report[]> {
+  return searchNews([`"${name}" 目標價`, `"${name}" 外資 報告`, `${code} ${name} 法人 看法`], name, code, 120, 8);
+}
+
+/** 一般媒體對這檔的近期報導(標題與連結) */
+export async function fetchMediaHeadlines(name: string, code: string): Promise<Report[]> {
+  return searchNews([`"${name}" 股價`, `"${name}" 營收 財報`, `"${name}" 新聞`], name, code, 30, 12);
+}
+
+async function searchNews(queries: string[], name: string, code: string, days: number, limit: number): Promise<Report[]> {
+  const lists = await Promise.all(
+    queries.map(async (q) => {
+      try {
+        const res = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant`, { headers: UA, signal: AbortSignal.timeout(10_000), next: { revalidate: 1800 } });
+        if (!res.ok) return [];
+        const xml = await res.text();
+        return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => {
+          const t = xmlText(m[1]!, 'title');
+          const source = xmlText(m[1]!, 'source');
+          const d = new Date(xmlText(m[1]!, 'pubDate'));
+          return { title: source && t.endsWith(` - ${source}`) ? t.slice(0, -(source.length + 3)) : t, source, date: Number.isNaN(d.getTime()) ? '' : new Date(d.getTime() + 8 * 3600_000).toISOString().slice(0, 10), link: xmlText(m[1]!, 'link') };
+        });
+      } catch {
+        return [];
+      }
+    }),
+  );
+  const seen = new Set<string>();
+  const cutoff = new Date(Date.now() + 8 * 3600_000 - days * 86_400_000).toISOString().slice(0, 10);
+  return lists
+    .flat()
+    .filter((r) => r.title && r.link && r.date >= cutoff && (r.title.includes(name) || r.title.includes(code)))
+    // 排除權證(例如「嘉澤凱基61購01」)與外國上市的同名公司(例如「…(601619.SH)」)
+    .filter((r) => !/權證|認購|認售|\d{1,2}[購售]\d{2}|凱基\d|\.(SH|SZ|HK|SS)\b/.test(r.title))
+    .filter((r) => (seen.has(r.title) ? false : (seen.add(r.title), true)))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, limit);
+}

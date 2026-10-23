@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { buildRelativeSection, buildStockBrief, type Signal } from '@zys/shared';
+import { REL_VERSION, US_INDICES, buildGlobalSection, buildRelativeSection, buildStockBrief, type Signal } from '@zys/shared';
 import { fmtYmd } from '@/lib/format';
 import { supabase } from '@/lib/supabase/client';
 import type { ChartData } from '@/lib/useChartData';
@@ -14,7 +14,10 @@ interface Result {
 }
 interface Qa {
   id: number;
+  code: string;
+  name: string;
   question: string;
+  source: string | null;
   answer: string;
   day: string;
 }
@@ -48,7 +51,8 @@ const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 /** 為「相對大盤」分析多讀幾組資料:加權指數、股本、集保大戶、當沖與借券、大盤外資與融資 */
 async function loadExtras(code: string, chips: ChipData | null, lastClose: number | null) {
-  const [idx, basic, hold, dt, sbl, flows, margin] = await Promise.all([
+  const since = new Date(Date.now() - 21 * 86_400_000).toISOString();
+  const [idx, basic, hold, dt, sbl, flows, margin, ...glob] = await Promise.all([
     supabase.from('index_daily').select('date, close').order('date', { ascending: false }).limit(130),
     supabase.from('company_basic').select('capital, issued_shares').eq('stock_id', code).maybeSingle(),
     supabase.from('holders_weekly').select('data_date, big1000, big400, holders').eq('code', code).order('data_date', { ascending: false }).limit(8),
@@ -56,7 +60,12 @@ async function loadExtras(code: string, chips: ChipData | null, lastClose: numbe
     supabase.from('sbl_daily').select('date, balance').eq('code', code).order('date', { ascending: false }).limit(5),
     supabase.from('market_flows').select('date, net').eq('investor', 'foreign').order('date', { ascending: false }).limit(20),
     supabase.from('market_margin').select('date, margin_amount_k').order('date', { ascending: false }).limit(260),
+    supabase.from('commodity_daily').select('date, close').eq('symbol', 'usdtwd').order('date', { ascending: false }).limit(8),
+    supabase.from('futures_daily').select('trade_date, close').eq('contract', 'TX').eq('session', 'day').order('trade_date', { ascending: false }).limit(3),
+    supabase.from('macro_events').select('title, release_at, actual, previous, unit').gte('release_at', since).not('actual', 'is', null).order('release_at', { ascending: false }).limit(6),
+    ...US_INDICES.map((i) => supabase.from('us_index_daily').select('date, close').eq('symbol', i.key).order('date', { ascending: false }).limit(7)),
   ]);
+  const [fxRes, futRes, macroRes, ...usRes] = glob;
   const idxBars = (idx.data ?? []).map((r) => ({ date: r.date as string, close: Number(r.close) })).reverse();
   if (idxBars.length === 0) throw new Error('沒有加權指數資料,無法比較大盤');
   const capital = num(basic.data?.capital);
@@ -75,7 +84,17 @@ async function loadExtras(code: string, chips: ChipData | null, lastClose: numbe
   const mg = (margin.data ?? []).map((r) => Number(r.margin_amount_k) / 1e5).reverse();
   const mgLast = mg.at(-1) ?? null;
   const marginPos = mgLast !== null && mg.length >= 60 ? Math.round((mg.filter((x) => x <= mgLast).length / mg.length) * 100) : null;
+  // 國際與總體背景:美股、匯率、台指期基差、近期美國經濟數據
+  const spotByDate = new Map(idxBars.map((b) => [b.date, b.close]));
+  const futRow = (futRes!.data ?? []).map((r) => ({ date: r.trade_date as string, close: Number(r.close) })).find((r) => spotByDate.has(r.date));
+  const globalText = buildGlobalSection({
+    us: US_INDICES.map((i, k) => ({ name: i.name, rows: (usRes[k]!.data ?? []).map((r) => ({ date: r.date as string, close: Number(r.close) })).reverse() })),
+    fx: (fxRes!.data ?? []).map((r) => ({ date: r.date as string, close: Number(r.close) })).reverse(),
+    basis: futRow ? { date: futRow.date, fut: futRow.close, spot: spotByDate.get(futRow.date)! } : null,
+    macro: (macroRes!.data ?? []).map((r) => ({ title: r.title as string, date: (r.release_at as string).slice(0, 10), actual: r.actual === null ? null : String(r.actual), previous: r.previous === null ? null : String(r.previous), unit: (r.unit as string | null) ?? null })),
+  });
   return {
+    globalText,
     idxBars,
     capitalYi: capital === null ? null : capital / 1e8,
     marketCapYi: shares !== null && lastClose !== null ? (shares * lastClose) / 1e8 : null,
@@ -112,18 +131,19 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
   const [error, setError] = useState<string | null>(null);
   const [wait, setWait] = useState<{ status: string; runner?: boolean } | null>(null);
   const [question, setQuestion] = useState('');
-  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
+  const [source, setSource] = useState('');
+  const [usage, setUsage] = useState<{ used: number; limit: number; unlimited?: boolean } | null>(null);
   const [qa, setQa] = useState<Qa[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [asked, setAsked] = useState<string>('');
 
   const loadList = useCallback(async () => {
-    const r = await fetch(`/api/ai-analysis?code=${encodeURIComponent(code)}`);
+    const r = await fetch('/api/ai-analysis?code=all');
     if (!r.ok) return;
-    const j = (await r.json()) as { used: number; limit: number; questions: Qa[] };
-    setUsage({ used: j.used, limit: j.limit });
+    const j = (await r.json()) as { used: number; limit: number; unlimited?: boolean; questions: Qa[] };
+    setUsage({ used: j.used, limit: j.limit, unlimited: j.unlimited });
     setQa(j.questions);
-  }, [code]);
+  }, []);
 
   useEffect(() => {
     void loadList();
@@ -134,6 +154,38 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       setIsAdmin(data?.role === 'admin');
     })();
   }, [loadList]);
+
+  // 離開頁面再回來:今天這檔的一般分析如果已經做好(或還在處理中),自動接回來顯示,不必再按一次
+  const lastDate = chart?.bars.at(-1)?.date ?? null;
+  useEffect(() => {
+    if (!lastDate) return;
+    let alive = true;
+    void (async () => {
+      const key = `rel${REL_VERSION}:${lastDate}:${code}`;
+      const started = Date.now();
+      for (;;) {
+        const r = await fetch(`/api/ai-analysis?key=${encodeURIComponent(key)}`);
+        if (!alive || !r.ok) return;
+        const g = (await r.json().catch(() => ({}))) as { status?: string; content?: string };
+        if (g.status === 'done' && g.content) {
+          setResult((cur) => cur ?? { content: g.content!, cached: true });
+          return;
+        }
+        if ((g.status !== 'pending' && g.status !== 'running') || Date.now() - started > 8 * 60_000) return;
+        setBusy(true);
+        setWait({ status: g.status });
+        await sleep(3000);
+      }
+    })().finally(() => {
+      if (alive) {
+        setBusy(false);
+        setWait(null);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [lastDate, code]);
 
   const run = async (force: boolean) => {
     if (!chart || chart.bars.length < 30) {
@@ -176,15 +228,16 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       const r = await callApi(
         {
           layer: 'rel',
-          key: `rel:${last.date}:${code}`,
-          brief: [rel, stockBrief].join('\n\n'),
+          key: `rel${REL_VERSION}:${last.date}:${code}`,
+          brief: [rel, ex.globalText, stockBrief].filter(Boolean).join('\n\n'),
           keywords: [name, code, ...(industry ? [industry] : [])],
           codes: [code],
           question: q || undefined,
+          source: q ? source.trim() || undefined : undefined,
           force,
         },
         (status, runner) => setWait({ status, runner }),
-        (used, limit) => setUsage({ used, limit }),
+        (used, limit) => setUsage((u) => ({ used, limit, unlimited: u?.unlimited })),
       );
       setResult(r);
       void loadList();
@@ -202,6 +255,14 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
     if (r.ok) setQa((l) => l.filter((x) => x.id !== id));
   };
 
+  // 先依日期分段(新的在上),每一天裡再依股票分組:有問題的股票各一個可以點開的區塊,本檔排在最前面
+  const days = [...qa.reduce((m, q) => m.set(q.day, [...(m.get(q.day) ?? []), q]), new Map<string, Qa[]>()).entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([day, items]) => ({
+      day,
+      groups: [...items.reduce((m, q) => m.set(q.code, { code: q.code, name: q.name, items: [...(m.get(q.code)?.items ?? []), q] }), new Map<string, { code: string; name: string; items: Qa[] }>()).values()].sort((a, b) => Number(b.code === code) - Number(a.code === code)),
+    }));
+  const WD = ['日', '一', '二', '三', '四', '五', '六'];
   const left = usage ? Math.max(0, usage.limit - usage.used) : null;
   return (
     <div className="space-y-4">
@@ -209,7 +270,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
         <div className="min-w-0">
           <h2 className="text-xl font-bold">AI 分析:{name} 相對大盤</h2>
           <p className="mt-1.5 text-[15px] leading-7 text-ink-soft">
-            說明今天大盤對這檔的影響、這檔相對大盤是強還是弱,依序從技術面、籌碼面看到估值與股本結構。數字由程式算好,AI 只負責整理與解讀;不給買賣建議,新聞只當背景資訊,不用來解釋漲跌。
+            說明今天大盤對這檔的影響、這檔相對大盤是強還是弱,依序從技術面、籌碼面看到估值與股本結構。數字由程式算好,AI 只負責整理與解讀,不給買賣建議。
           </p>
         </div>
         <div className="space-y-2">
@@ -223,8 +284,21 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
             placeholder="例如:我聽說這家公司明年有新合約,請對照資料看看目前的籌碼與估值是否支持這個說法。"
             className="w-full rounded-md border border-line px-3 py-2 text-[15px] leading-7"
           />
+          {question.trim() && (
+            <div className="space-y-1">
+              <label htmlFor="ai-src" className="block text-[15px] font-medium">你的資訊來源<span className="ml-1 text-[13px] font-normal text-ink-faint">(選填,建議填寫)</span></label>
+              <input
+                id="ai-src"
+                value={source}
+                onChange={(e) => setSource(e.target.value.slice(0, 100))}
+                disabled={busy}
+                placeholder="例如:經濟日報 10/20 報導、公司法說會、公司公告、個人判斷"
+                className="w-full rounded-md border border-line px-3 py-2 text-[15px]"
+              />
+            </div>
+          )}
           <p className="text-[13px] leading-5 text-ink-faint">
-            你提供的消息或看法會被當成「未經查證的前提」,AI 只會對照資料說明支持、不支持或無法判斷,不會預測價格。問題最多 200 字({question.length}/200),問過的問題會匿名收進下方「大家問過的問題」。
+            你提供的消息或看法,AI 會連同你標示的來源一起引用,並對照資料說明支持、不支持或無法判斷,不會預測價格。問題最多 200 字({question.length}/200),問過的問題與來源會匿名收進下方「大家問過的問題」,只保留一週。
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -236,7 +310,8 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
               強制重寫
             </button>
           )}
-          {usage && <span className="text-[13px] text-ink-faint">今天還有 <span className="num font-medium text-ink">{left}</span> / {usage.limit} 次(新產生才算;讀今天已有的結果不扣次數)</span>}
+          {usage?.unlimited && <span className="text-[13px] text-ink-faint">管理員不限次數</span>}
+          {usage && !usage.unlimited && <span className="text-[13px] text-ink-faint">今天還有 <span className="num font-medium text-ink">{left}</span> / {usage.limit} 次(新產生才算;讀今天已有的結果不扣次數)</span>}
         </div>
       </section>
 
@@ -257,6 +332,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
           </section>
           <p className="text-[13px] leading-5 text-ink-faint">
             {result.cached ? '本頁內容來自今天的快取。' : ''}本內容由 AI 依程式算出的數據與公開新聞標題整理,只供學習,不構成投資建議;AI 可能出錯或遺漏,請回頭對照各分頁的數據。「相對大盤」的計算只描述過去的關係,不預測未來。
+            資料來源:日 K、法人、融資融券、當沖、借券、注意與處置股票、除權息預告為證交所與櫃買中心公開資料;大戶散戶為集保結算所股權分散表;台指期為臺灣期貨交易所;月營收、重大訊息為公開資訊觀測站;美股指數與匯率來自 Yahoo Finance(非官方,僅供參考);新聞標題來自經濟日報與工商時報。
           </p>
         </>
       )}
@@ -264,30 +340,52 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       <section className="card space-y-3 p-5 sm:p-6">
         <h2 className="text-xl font-bold">大家問過的問題</h2>
         {qa.length === 0 ? (
-          <p className="text-[15px] leading-7 text-ink-soft">這檔還沒有人問過問題。一般分析(不輸入問題)同一天只會產生一次,所有人共用。</p>
+          <p className="text-[15px] leading-7 text-ink-soft">還沒有人問過問題。一般分析(不輸入問題)同一天只會產生一次,所有人共用。</p>
         ) : (
-          <ul className="divide-y divide-line/60 rounded-md border border-line/70">
-            {qa.map((q) => (
-              <li key={q.id}>
-                <details className="group px-4 py-3">
-                  <summary className="cursor-pointer list-none text-[15px] leading-7">
-                    <span className="font-medium">{q.question}</span>
-                    <span className="ml-2 text-[13px] text-ink-faint">{fmtYmd(q.day)}</span>
-                  </summary>
-                  <div className="mt-3 border-t border-line/60 pt-3">
-                    <Rich text={q.answer} />
-                    {isAdmin && (
-                      <button onClick={() => hide(q.id)} className="mt-3 text-[13px] text-up hover:underline">
-                        隱藏這則(管理員)
-                      </button>
-                    )}
-                  </div>
-                </details>
-              </li>
+          <div className="space-y-5">
+            {days.map((d) => (
+              <div key={d.day} className="space-y-2">
+                <h3 className="border-b border-line pb-1 text-base font-bold text-ink">
+                  {fmtYmd(d.day)}(週{WD[new Date(`${d.day}T00:00:00Z`).getUTCDay()]})
+                  <span className="ml-2 text-[13px] font-normal text-ink-faint">{d.groups.reduce((n, g) => n + g.items.length, 0)} 則</span>
+                </h3>
+                <ul className="space-y-2">
+                  {d.groups.map((g) => (
+                    <li key={g.code} className="rounded-md border border-line/70">
+                      <details open={g.code === code} className="group">
+                        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-[15px] leading-7">
+                          <span className="rounded bg-blue-50 px-2 py-0.5 text-[14px] font-bold text-brand">{g.name}({g.code})</span>
+                          <span className="text-[13px] text-ink-faint">{g.items.length} 則問題</span>
+                        </summary>
+                        <ul className="divide-y divide-line/60 border-t border-line/60">
+                          {g.items.map((q) => (
+                            <li key={q.id}>
+                              <details className="px-4 py-3">
+                                <summary className="cursor-pointer list-none text-[15px] leading-7">
+                                  <span className="font-medium">{q.question}</span>
+                                  <span className="mt-0.5 block text-[13px] text-ink-faint">資訊來源:{q.source || '未標示'}</span>
+                                </summary>
+                                <div className="mt-3 border-t border-line/60 pt-3">
+                                  <Rich text={q.answer} />
+                                  {isAdmin && (
+                                    <button onClick={() => hide(q.id)} className="mt-3 text-[13px] text-up hover:underline">
+                                      隱藏這則(管理員)
+                                    </button>
+                                  )}
+                                </div>
+                              </details>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
-        <p className="text-[13px] leading-5 text-ink-faint">問題是匿名的,不會顯示是誰問的;回答是 AI 依當天的資料整理,可能已經不是最新,僅供學習。</p>
+        <p className="text-[13px] leading-5 text-ink-faint">只保留最近一週,依日期分段。問題是匿名的,不會顯示是誰問的;「資訊來源」是提問的人自己標示的;回答是 AI 依當天的資料整理,可能已經不是最新,僅供學習。</p>
       </section>
     </div>
   );

@@ -1,3 +1,5 @@
+-- 【編號 18】公司資料第二版
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 公司簡介 v2:市值需要「已發行股數」;子公司表加「關係」(子公司/孫公司/轉投資)。
 -- 護城河與主要競爭者不再顯示(欄位保留但不使用,避免動到既有資料)。
 alter table public.company_basic add column if not exists issued_shares bigint;

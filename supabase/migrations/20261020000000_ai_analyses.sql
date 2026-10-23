@@ -1,3 +1,5 @@
+-- 【編號 14】AI 分析快取
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- AI 分析的快取:同一層(大盤 / 產業 / 個股)、同一天、同一對象只呼叫一次 AI,之後直接讀這裡。
 create table if not exists public.ai_analyses (
   cache_key text primary key,

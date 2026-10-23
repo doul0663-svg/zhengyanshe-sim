@@ -1,3 +1,5 @@
+-- 【編號 01】初始結構
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 證研社模擬交易平台:初始結構
 -- 執行方式:Supabase Dashboard → SQL Editor → 貼上整份 → Run
 

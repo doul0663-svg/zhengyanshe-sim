@@ -1,3 +1,5 @@
+-- 【編號 26】AI 問答資料表
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 26 AI 問答:每人每天使用次數,以及大家問過的問題與回答(只有伺服器端能讀寫,網頁一律透過 API)
 create table if not exists public.ai_usage (user_id uuid not null, day date not null, count integer not null default 0, primary key (user_id, day));
 alter table public.ai_usage enable row level security;

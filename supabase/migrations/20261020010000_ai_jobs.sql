@@ -1,3 +1,5 @@
+-- 【編號 15】AI 分析工作佇列
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- AI 分析的工作佇列:網站把「要問 AI 的內容」排進來,由手機(或電腦)上的分析程式用訂閱登入狀態的 Claude Code 處理後寫回結果。
 create table if not exists public.ai_jobs (
   cache_key text primary key,

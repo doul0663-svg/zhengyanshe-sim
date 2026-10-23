@@ -1,3 +1,5 @@
+-- 【編號 19】原油公債與自選股分類
+-- (這一段 SQL 的用途與執行狀態見 supabase/SQL索引.md)
 -- 原油(期貨與現貨)、美國公債殖利率、自選股分類
 
 -- 1. 原油與商品日資料。symbol:wti_fut / brent_fut(期貨近月,Yahoo)、wti_spot / brent_spot(現貨,美國能源資訊署 EIA)
