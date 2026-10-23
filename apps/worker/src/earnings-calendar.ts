@@ -36,6 +36,7 @@ const TRACKED: Record<string, { name: string; importance: number }> = {
   PLTR: { name: 'Palantir', importance: 2 },
   TSM: { name: '台積電(美國存託憑證)', importance: 2 },
   ASML: { name: '艾司摩爾', importance: 2 },
+  SPCX: { name: 'SpaceX', importance: 3 },
 };
 const SESSION: Record<string, { text: string; et: string }> = {
   'time-pre-market': { text: '盤前', et: '08:00' },
@@ -66,11 +67,12 @@ async function fetchDay(date: string): Promise<NasdaqRow[]> {
   return [];
 }
 
-/** 掃描未來 days 天(只掃平日),寫入追蹤名單內公司的財報日期。回傳寫入筆數。 */
+/** 掃描過去 14 天到未來 days 天(只掃平日),寫入追蹤名單內公司的財報日期。回傳寫入筆數。 */
 export async function runEarningsCalendar(days = 60, now = new Date()): Promise<{ events: number }> {
   const out: { event_key: string; title: string; release_at: string; importance: number; source: string }[] = [];
   let failures = 0;
-  for (let i = 0; i <= days; i++) {
+  // 往前多掃 14 天:剛公布完的財報也要留在行事曆上(往後才查的人才看得到)
+  for (let i = -14; i <= days; i++) {
     const d = new Date(now.getTime() + i * 86_400_000);
     const wd = d.getUTCDay();
     if (wd === 0 || wd === 6) continue;

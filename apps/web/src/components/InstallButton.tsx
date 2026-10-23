@@ -19,7 +19,8 @@ export function InstallButton({ className = '' }: { className?: string }) {
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
-    setHide(standalone || !/Android/i.test(navigator.userAgent));
+    // 平板的 Chrome 常開「電腦版網站」,UA 不含 Android,所以也認「Linux + 觸控」
+    setHide(standalone || !(/Android/i.test(navigator.userAgent) || (/Linux/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)));
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setEvt(e as BeforeInstallPromptEvent);
@@ -54,7 +55,7 @@ export function InstallButton({ className = '' }: { className?: string }) {
       </button>
       {help && (
         <span role="dialog" className="absolute right-0 top-full z-30 mt-2 block w-64 rounded-md border border-line bg-white p-3 text-left text-xs leading-relaxed text-ink-soft shadow-lg">
-          請點瀏覽器右上角的「⋮」選單,選「安裝應用程式」(或「加到主畫面」),再按「安裝」。完成後桌面會出現圖示,之後直接點圖示就能開啟,不用再開瀏覽器。
+          目前瀏覽器沒有提供一鍵安裝(通常是已經安裝過,或剛打開網站)。如果桌面已有圖示,直接點圖示開啟即可。要安裝請點瀏覽器右上角的「⋮」選單,選「安裝應用程式」(或「加到主畫面」),再按「安裝」。完成後桌面會出現圖示,之後直接點圖示就能開啟,不用再開瀏覽器。
           <button onClick={() => setHelp(false)} className="mt-2 block text-brand">
             知道了
           </button>

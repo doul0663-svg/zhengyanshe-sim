@@ -15,7 +15,8 @@ interface StockLite {
 }
 
 const NAV = [
-  { href: '/', label: '總覽' },
+  { href: '/', label: '首頁' },
+  { href: '/calendar', label: '行事曆' },
   { href: '/macro', label: '總體經濟' },
   { href: '/help', label: '說明' },
 ];
@@ -62,18 +63,18 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
-        <Link href="/" className="font-serif text-lg font-bold text-brand">
+        <Link href="/" className="order-1 font-serif text-lg font-bold text-brand">
           {APP_NAME}
         </Link>
 
-        <nav className="flex gap-1 text-sm">
+        <nav className="order-3 flex w-full gap-1 overflow-x-auto text-sm md:order-2 md:w-auto">
           {[...NAV, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])].map((n) => {
             const active = n.href === '/' ? pathname === '/' : pathname.startsWith(n.href);
             return (
               <Link
                 key={n.href}
                 href={n.href}
-                className={`rounded-md px-3 py-1.5 ${active ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}
+                className={`shrink-0 rounded-md px-3 py-1.5 ${active ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}
               >
                 {n.label}
               </Link>
@@ -81,7 +82,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
           })}
         </nav>
 
-        <div ref={boxRef} className="relative order-last w-full md:order-none md:ml-auto md:w-72">
+        <div ref={boxRef} className="relative order-4 w-full md:order-3 md:ml-auto md:w-72">
           <input
             className="input"
             placeholder="搜尋股票代號或名稱"
@@ -115,10 +116,10 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
           )}
         </div>
 
-        <div className="flex items-center gap-3 text-sm">
+        <div className="order-2 ml-auto flex items-center gap-3 text-sm md:order-4 md:ml-0">
           <InstallButton />
           <TextSizeControl />
-          <span className="text-ink-soft">{displayName}</span>
+          <span className="hidden text-ink-soft sm:inline">{displayName}</span>
           <button onClick={logout} className="text-ink-faint hover:text-ink">
             登出
           </button>

@@ -152,6 +152,9 @@ export async function seedMacroEvents(now = new Date()): Promise<number> {
     add('cpi_yoy', e.ref, e.date, '08:30');
     add('cpi_core', e.ref, e.date, '08:30');
   }
+  for (const e of (sched as Schedule & { bea?: { key: string; title: string; date: string }[] }).bea ?? []) {
+    rows.push({ event_key: e.key, title: e.title, country: 'US', release_at: etToUtcIso(e.date, '08:30'), importance: 3, unit: null, source: 'BEA(美國經濟分析局)' });
+  }
   for (const e of sched.fomc) add('fomc', e.date, e.date, '14:00', e.sep ? '(含經濟預測)' : '');
 
   const wanted = rows.filter((r) => new Date(r.release_at).getTime() >= cutoff);

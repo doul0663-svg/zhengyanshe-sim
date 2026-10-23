@@ -30,5 +30,10 @@ export const limitChip = (s: 'up' | 'down' | null) => (s === 'up' ? 'rounded bg-
 export const trendColor = (n: number | null | undefined) =>
   !n ? 'text-ink-soft' : n > 0 ? 'text-up' : 'text-down';
 
-export const fmtDateTime = (iso: string) =>
-  new Date(iso).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+/** 日期統一顯示成「2026 10/22」 */
+export const fmtYmd = (d: string) => `${d.slice(0, 4)} ${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+
+export const fmtDateTime = (iso: string) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year} ${p.month}/${p.day} ${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
+};

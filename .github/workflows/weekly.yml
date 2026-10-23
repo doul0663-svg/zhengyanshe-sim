@@ -11,5 +11,5 @@ jobs:
   run:
     uses: ./.github/workflows/_job.yml
     with:
-      jobs: company-basic
+      jobs: company-basic tdcc
     secrets: inherit

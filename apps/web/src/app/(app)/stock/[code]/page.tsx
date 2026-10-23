@@ -60,7 +60,9 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   const closedToday = !isWeekend(nowParts) && isAfterClose(nowParts);
   // 收盤後只要今天的正式日 K 已經入庫,報價區就以它為準(收盤價),不再顯示盤中最後一筆舊報價
   const allBars = chart.data?.bars ?? [];
-  const official = closedToday && allBars.length > 0 && allBars[allBars.length - 1]!.date === nowParts.date ? allBars[allBars.length - 1]! : null;
+  // 沒有即時報價(例如冷門股沒人看、或非交易時間)時,改用最近一個交易日的正式收盤資料,不要讓報價區空白
+  const lastBar = allBars.length > 0 ? allBars[allBars.length - 1]! : null;
+  const official = lastBar && ((closedToday && lastBar.date === nowParts.date) || (!quote && !chart.loading)) ? lastBar : null;
   const officialPrev = official ? (allBars[allBars.length - 2] ?? null) : null;
   const liveBar = useMemo(
     () => buildLiveBar(quote ? { price: quote.price, open: quote.open, high: quote.high, low: quote.low, volume: quote.volume, updated_at: quote.updated_at, quote_time: quote.quote_time } : null, lastBarDate, taipeiParts().date, closedToday),
@@ -187,7 +189,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           ) : tab === '轉折與通道' ? (
             <TrendTabBody chart={analysis} />
           ) : tab === '籌碼面' ? (
-            <ChipsTabBody chips={chips} />
+            <ChipsTabBody chips={chips} code={code} />
           ) : tab === '基本面' ? (
             <FundamentalsTabBody fund={fund} industry={info.industry} />
           ) : tab === 'AI 分析' ? (
@@ -280,7 +282,7 @@ function PatternTabBody({ chart, liveBar }: { chart: ReturnType<typeof useChartD
   return <PatternTab data={chart.data} liveBar={liveBar} />;
 }
 
-function ChipsTabBody({ chips }: { chips: ReturnType<typeof useChipData> }) {
+function ChipsTabBody({ chips, code }: { chips: ReturnType<typeof useChipData>; code: string }) {
   if (chips.loading) return <div className="card h-80 animate-pulse bg-paper" />;
   if (chips.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chips.error}</div>;
   if (!chips.data || !chips.data.summary)
@@ -289,7 +291,7 @@ function ChipsTabBody({ chips }: { chips: ReturnType<typeof useChipData> }) {
         這檔還沒有籌碼資料。三大法人約在收盤後 16:00 公布、融資融券約 21:30 公布,公布後會自動更新;上櫃股票目前尚未支援。
       </div>
     );
-  return <ChipsTab data={chips.data} />;
+  return <ChipsTab data={chips.data} code={code} />;
 }
 
 function FundamentalsTabBody({ fund, industry }: { fund: ReturnType<typeof useFundamentalData>; industry: string | null }) {

@@ -60,20 +60,21 @@ export default function StatusPage() {
         const { data } = await q;
         return ((data as unknown as Record<string, string>[] | null)?.[0]?.[col] as string | undefined) ?? null;
       };
-      const [bars, chips, val, sig, rev, quote, stats, jobRows] = await Promise.all([
+      const [bars, chips, val, sig, rev, quote, lastQuote, stats, jobRows] = await Promise.all([
         latest('daily_bars', 'date', '2330'),
         latest('chips_daily', 'date', '2330'),
         latest('valuation_daily', 'date', '2330'),
         latest('signals_daily', 'date', '2330'),
         latest('monthly_revenue', 'year_month', '2330'),
         supabase.from('quotes_live').select('updated_at').order('updated_at', { ascending: false }).limit(1),
+        supabase.from('job_runs').select('message').eq('job', 'last_quote').order('started_at', { ascending: false }).limit(1),
         latest('pattern_stats', 'computed_at'),
         supabase.from('job_runs').select('job, status, message, started_at').order('started_at', { ascending: false }).limit(200),
       ]);
       if (jobRows.error) setError(jobRows.error.message);
       setJobs((jobRows.data as JobRow[] | null) ?? []);
 
-      const quoteAt = quote.data?.[0]?.updated_at as string | undefined;
+      const quoteAt = (quote.data?.[0]?.updated_at as string | undefined) ?? ((lastQuote.data?.[0] as { message?: string } | undefined)?.message || undefined);
       const revAge = rev ? (() => { const [y, m] = rev.split('-').map(Number) as [number, number]; const n = new Date(Date.now() + 8 * 3600_000); return (n.getUTCFullYear() - y) * 12 + (n.getUTCMonth() + 1 - m); })() : null;
       setFresh([
         { label: '日 K 與技術指標', value: bars, ageDays: bars ? daysBetween(bars) : null, note: '收盤後 14:30 起自動更新' },

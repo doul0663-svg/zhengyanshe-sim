@@ -35,6 +35,8 @@ const RULES: Rule[] = [
   { job: 'market-flows', from: hm(16, 40), to: hm(23, 30), weekdayOnly: true, untilDone: true },
   { job: 'valuation', from: hm(17, 35), to: hm(23, 30), weekdayOnly: true, untilDone: true },
   { job: 'chips-margin', from: hm(21, 35), to: hm(23, 55), weekdayOnly: true, untilDone: true },
+  { job: 'market-margin', from: hm(21, 35), to: hm(23, 55), weekdayOnly: true, untilDone: true },
+  { job: 'daytrade-sbl', from: hm(21, 35), to: hm(23, 55), weekdayOnly: true, untilDone: true },
   { job: 'monthly', from: hm(18, 35), to: hm(23, 30), weekdayOnly: true, untilDone: true },
   { job: 'futures', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(6, 10), hm(8, 10), hm(15, 20), hm(17, 20), hm(19, 20), hm(21, 20), hm(23, 20)] },
   { job: 'commodities', from: 0, to: 0, weekdayOnly: false, untilDone: false, at: [hm(6, 10), hm(8, 10), hm(15, 20)] },

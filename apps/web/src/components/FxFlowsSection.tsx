@@ -20,6 +20,10 @@ export function FxCard() {
   const prev = data?.at(-2);
   const change = last && prev ? last.close - prev.close : null;
   const spec: SeriesSpec | null = data && data.length ? { id: 'usdtwd', kind: 'candle', label: '美元兌新台幣(紅漲綠跌:紅=新台幣貶值)', data: data.filter((b) => b.open !== null && b.high !== null && b.low !== null).map((b) => ({ time: b.date, open: b.open!, high: b.high!, low: b.low!, close: b.close })) } : null;
+  const recent = (data ?? []).slice(-120);
+  const chg: SeriesSpec | null = recent.length > 1 ? { id: 'usdtwd-chg', kind: 'bar', label: '每日變動(元,紅=新台幣貶值、綠=升值)', data: recent.slice(1).map((b, i) => ({ time: b.date, value: Math.round((b.close - recent[i]!.close) * 1000) / 1000 })) } : null;
+  const hi = recent.length ? Math.max(...recent.map((b) => b.high ?? b.close)) : null;
+  const lo = recent.length ? Math.min(...recent.map((b) => b.low ?? b.close)) : null;
   return (
     <DataCard title="新台幣匯率(美元兌新台幣)" dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={undefined} source={FX_USDTWD.source} note={FX_USDTWD.note}>
       {error ? (
@@ -30,7 +34,7 @@ export function FxCard() {
             <span className={`num text-2xl font-medium ${trendColor(change)}`}>{last ? last.close.toFixed(3) : '—'}</span>
             <span className={`num text-sm ${trendColor(change)}`}>{change !== null && prev ? `${change >= 0 ? '+' : '−'}${Math.abs(change).toFixed(3)}(${change >= 0 ? '+' : '−'}${Math.abs((change / prev.close) * 100).toFixed(2)}%)${change > 0 ? ' 新台幣貶值' : change < 0 ? ' 新台幣升值' : ''}` : ''}</span>
           </div>
-          {spec ? <SeriesChart bare title="美元兌新台幣" series={[spec]} height={220} /> : <p className="text-sm text-ink-faint">尚無資料</p>}
+          {spec ? <><SeriesChart bare tight title="美元兌新台幣" series={[spec]} height={360} />{chg && <SeriesChart bare tight title="每日變動" series={[chg]} height={200} />}{hi !== null && lo !== null && <p className="mt-2 text-xs text-ink-faint">近 {recent.length} 個交易日區間 {lo.toFixed(2)}–{hi.toFixed(2)},高低差 {(hi - lo).toFixed(2)} 元(約 {(((hi - lo) / lo) * 100).toFixed(1)}%)。匯率本來就是低波動商品,單日變動多在幾分錢,所以下方另畫每日變動,放大看漲跌。</p>}</> : <p className="text-sm text-ink-faint">尚無資料</p>}
         </>
       )}
     </DataCard>

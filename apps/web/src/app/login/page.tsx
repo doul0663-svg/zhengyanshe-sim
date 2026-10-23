@@ -31,7 +31,7 @@ export default function LoginPage() {
       else router.replace('/');
     } else {
       if (!displayName.trim()) {
-        setError('請填寫顯示名稱,排行榜上會顯示這個名字。');
+        setError('請填寫顯示名稱。');
         setBusy(false);
         return;
       }
@@ -79,7 +79,7 @@ export default function LoginPage() {
           <div className="space-y-4 p-5">
             {mode === 'register' && (
               <>
-                <Field label="顯示名稱" hint="排行榜上顯示的名字">
+                <Field label="顯示名稱">
                   <input className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} required />
                 </Field>
                 <Field label="邀請碼" hint="向社團幹部索取">

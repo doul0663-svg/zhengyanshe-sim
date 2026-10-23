@@ -1,3 +1,4 @@
+import { fmtYmd } from '@/lib/format';
 import type { Bar } from '@zys/shared';
 
 const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -22,9 +23,9 @@ export function OhlcBar({ bars, date }: { bars: Bar[]; date: string | null }) {
     </span>
   );
   return (
-    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line/60 px-3 py-2 text-xs" aria-label="K 線資訊">
+    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-line/60 py-2 pl-3 pr-20 text-xs" aria-label="K 線資訊">
       <span className="num font-medium text-ink">
-        {b.date} <span className="font-normal text-ink-soft">週{wd}</span>
+        {fmtYmd(b.date)} <span className="font-normal text-ink-soft">週{wd}</span>
       </span>
       <Item k="開" v={f2(b.open)} cls={tone(b.open)} />
       <Item k="高" v={f2(b.high)} cls={tone(b.high)} />
@@ -32,7 +33,7 @@ export function OhlcBar({ bars, date }: { bars: Bar[]; date: string | null }) {
       <Item k="收" v={f2(b.close)} cls={tone(b.close)} />
       {change !== null && <Item k="漲跌" v={`${change >= 0 ? '+' : '−'}${f2(Math.abs(change))}`} cls={tone(b.close)} />}
       {pct !== null && <Item k="幅度" v={`${pct >= 0 ? '+' : '−'}${Math.abs(pct).toFixed(2)}%`} cls={tone(b.close)} />}
-      <Item k="成交量" v={`${b.volume.toLocaleString('en-US')} 張`} />
+      {b.volume > 0 && <Item k="成交量" v={`${b.volume.toLocaleString('en-US')} 張`} />}
     </div>
   );
 }

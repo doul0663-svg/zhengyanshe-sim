@@ -169,7 +169,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
           </span>
         ))}
       </div>
-      <div ref={ref} style={{ height: full ? 'calc(100vh - 130px)' : 420 }} />
+      <div ref={ref} style={{ height: full ? 'calc(100vh - 130px)' : 540 }} />
     </div>
       )}
     </ChartFrame>

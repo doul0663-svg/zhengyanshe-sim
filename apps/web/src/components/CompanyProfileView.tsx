@@ -7,12 +7,12 @@ import type { MarketInfo } from '@/lib/useCompanyProfile';
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="card p-5">
+    <section className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">{title}</h2>
-        {hint && <p className="text-xs text-ink-faint">{hint}</p>}
+        <h2 className="text-xl font-bold">{title}</h2>
+        {hint && <p className="text-[13px] leading-5 text-ink-faint">{hint}</p>}
       </div>
-      <div className="mt-3 space-y-3 text-sm leading-relaxed">{children}</div>
+      <div className="mt-4 space-y-4 text-[15px] leading-7">{children}</div>
     </section>
   );
 }
@@ -119,7 +119,7 @@ export function CompanyProfileView({
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-line text-left text-xs text-ink-faint">
+                  <tr className="border-b border-line text-left text-[13px] leading-5 text-ink-faint">
                     <th className="py-2 font-normal">公司</th>
                     <th className="font-normal">關係</th>
                     <th className="text-right font-normal">持股比例</th>
@@ -133,8 +133,8 @@ export function CompanyProfileView({
                     <tr key={s.sub_name} className="border-b border-line/60 align-top">
                       <td className="py-2 pr-3 font-medium">
                         {link(s.sub_stock_id, s.sub_name)}
-                        {s.sub_stock_id && <span className="num ml-1.5 text-xs font-normal text-ink-faint">{s.sub_stock_id}</span>}
-                        {s.business && <span className="block text-xs font-normal text-ink-faint">{s.business}</span>}
+                        {s.sub_stock_id && <span className="num ml-1.5 text-[13px] font-normal text-ink-faint">{s.sub_stock_id}</span>}
+                        {s.business && <span className="block text-[13px] font-normal text-ink-faint">{s.business}</span>}
                       </td>
                       <td className="pr-3 text-ink-soft">{s.relation ?? '—'}</td>
                       <td className="num text-right">{s.stake === null ? '—' : `${s.stake.toFixed(2)}%`}</td>

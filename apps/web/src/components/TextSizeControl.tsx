@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 
 /** 文字大小的級距(相對於 100%) */
 const LEVELS = [0.875, 1, 1.125, 1.25, 1.5];
-const KEY = 'zys-text-scale';
+const KEY = 'zys-text-scale-v2'; // v2:預設改為 113%,舊的選擇不沿用
+const DEFAULT_SCALE = 1.125;
 
 function apply(scale: number) {
   document.documentElement.style.setProperty('--text-scale', String(scale));
@@ -15,7 +16,7 @@ function apply(scale: number) {
  * 設定記在這台裝置的瀏覽器裡(localStorage);讀寫失敗(如無痕模式)時照常運作,只是不會記住。
  */
 export function TextSizeControl() {
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState(DEFAULT_SCALE);
 
   useEffect(() => {
     try {

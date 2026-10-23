@@ -1,5 +1,5 @@
 {
-  "_note": "美國總經事件發布日程。來源:BLS(bls.gov/schedule/news_release/empsit.htm、cpi.htm)與聯準會 FOMC 日程(federalreserve.gov/monetarypolicy/fomccalendars.htm),2026-10-18 查證。BLS 數據 08:30 美東時間公布;FOMC 決策 14:00 美東時間公布(標準時間,未逐場核對)。2027 年 FOMC 日期官方標註為暫定。每年需更新一次。 過去一個月的補登(2026-10-18):9 月數據非農/失業率 2026-10-02(BLS 日曆頁已無此日期,依第三方日曆網站,並由 BLS API 已有 9 月資料佐證)、9 月 CPI 2026-10-14(BLS 公布日,媒體報導交叉驗證);2026 年 FOMC 全部會議日期取自聯準會日程頁,用來找「前次會議」的利率。",
+  "_note": "美國總經事件發布日程。來源:BLS(bls.gov/schedule/news_release/empsit.htm、cpi.htm)與聯準會 FOMC 日程(federalreserve.gov/monetarypolicy/fomccalendars.htm),2026-10-18 查證。BLS 數據 08:30 美東時間公布;FOMC 決策 14:00 美東時間公布(標準時間,未逐場核對)。2027 年 FOMC 日期官方標註為暫定。每年需更新一次。 過去一個月的補登(2026-10-18):9 月數據非農/失業率 2026-10-02(BLS 日曆頁已無此日期,依第三方日曆網站,並由 BLS API 已有 9 月資料佐證)、9 月 CPI 2026-10-14(BLS 公布日,媒體報導交叉驗證);2026 年 FOMC 全部會議日期取自聯準會日程頁,用來找「前次會議」的利率。 2026-10-22 補充:GDP 與 PCE(個人所得與支出)發布日取自 BEA 官方時程頁 bea.gov/news/schedule/full(8:30 美東),該頁目前只列到 2026-12;PPI 的來源(BLS)擋掉自動讀取,尚未列入。",
   "nfp": [
     {
       "ref": "2026-09",
@@ -188,6 +188,38 @@
     {
       "date": "2027-12-08",
       "sep": true
+    }
+  ],
+  "bea": [
+    {
+      "key": "us_gdp:2026Q3-adv",
+      "title": "美國 GDP 初估值(2026 第 3 季)",
+      "date": "2026-10-29"
+    },
+    {
+      "key": "us_pce:2026-09",
+      "title": "美國 PCE 物價指數 / 個人所得與支出(9 月數據)",
+      "date": "2026-10-29"
+    },
+    {
+      "key": "us_gdp:2026Q3-2nd",
+      "title": "美國 GDP 二次估值(2026 第 3 季)",
+      "date": "2026-11-25"
+    },
+    {
+      "key": "us_pce:2026-10",
+      "title": "美國 PCE 物價指數 / 個人所得與支出(10 月數據)",
+      "date": "2026-11-25"
+    },
+    {
+      "key": "us_gdp:2026Q3-3rd",
+      "title": "美國 GDP 三次估值(2026 第 3 季)",
+      "date": "2026-12-23"
+    },
+    {
+      "key": "us_pce:2026-11",
+      "title": "美國 PCE 物價指數 / 個人所得與支出(11 月數據)",
+      "date": "2026-12-23"
     }
   ]
 }

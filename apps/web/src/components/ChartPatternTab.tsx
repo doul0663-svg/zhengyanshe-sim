@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useState } from 'react';
 import { CHART_PATTERN_TEXTS, CP, chartStatKey, detectChartPatterns, type ChartPattern, type Direction } from '@zys/shared';
-import { fmtPrice } from '@/lib/format';
+import { fmtPrice, fmtYmd } from '@/lib/format';
 import { supabase } from '@/lib/supabase/client';
 import type { ChartData } from '@/lib/useChartData';
 
@@ -89,7 +89,7 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
                     <ul className="flex flex-wrap gap-2 text-xs">
                       {p.points.map((pt) => (
                         <li key={`${pt.label}${pt.index}`} className="rounded border border-line px-2 py-1">
-                          <span className="text-ink-faint">{pt.label}</span> <span className="num">{pt.date.slice(5)}</span> <span className="num font-medium">{fmtPrice(pt.price)}</span>
+                          <span className="text-ink-faint">{pt.label}</span> <span className="num">{fmtYmd(pt.date)}</span> <span className="num font-medium">{fmtPrice(pt.price)}</span>
                         </li>
                       ))}
                     </ul>

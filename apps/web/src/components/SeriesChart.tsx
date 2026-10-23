@@ -33,6 +33,8 @@ interface Props {
   refLines?: { value: number; label: string }[];
   /** 預設顯示最近幾根(沒有操作時);預設 25,和其他圖表一致 */
   height?: number;
+  /** 低波動商品(如匯率)用:價格軸上下留白縮到最小,讓小幅波動占滿圖面 */
+  tight?: boolean;
   note?: string;
   /** 放在別的卡片裡時不再自己加邊框 */
   bare?: boolean;
@@ -44,7 +46,7 @@ const FULL_HEIGHT = 'max(260px, 60vh)';
  * 通用走勢圖(K 線 / 折線 / 長條),操作方式與個股圖表一致:預設最近 25 根、可縮放拖曳(有極限、不彈回)、可全螢幕。
  * 父元件每次重繪都會產生新的陣列,所以用資料內容算出的 key 決定要不要重建圖表,避免縮放位置被重置。
  */
-export function SeriesChart({ title, series, refLines = [], height = 220, note, bare = false }: Props) {
+export function SeriesChart({ title, series, refLines = [], height = 220, note, bare = false, tight = false }: Props) {
   const el = useRef<HTMLDivElement | null>(null);
   const key = useMemo(
     () => series.map((s) => `${s.id}:${s.data.length}:${s.data[s.data.length - 1]?.time ?? ''}:${JSON.stringify(s.data[s.data.length - 1] ?? '')}`).join('|') + refLines.map((r) => r.value).join(','),
@@ -63,7 +65,7 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
       height,
       layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
       grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
-      rightPriceScale: { borderColor: '#d3dae4' },
+      rightPriceScale: { borderColor: '#d3dae4', ...(tight ? { scaleMargins: { top: 0.04, bottom: 0.04 } } : {}) },
       timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
       crosshair: { mode: 1 },
@@ -109,7 +111,7 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
       chart.remove();
     };
     // 只在資料內容(key)或高度改變時重建
-  }, [key, height, title]);
+  }, [key, height, title, tight]);
 
   return (
     <ChartFrame title={title}>

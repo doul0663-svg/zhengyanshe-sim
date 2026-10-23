@@ -1,0 +1,19 @@
+# 集保股權分散表(每週公布一次)。台北時間週五 20:05、週六 10:05 各抓一次,週日凌晨另有每週同步當備援;重複執行只是覆蓋同一週的資料,不會出錯。
+name: 集保大戶散戶
+
+on:
+  schedule:
+    - cron: '5 12 * * 5'
+    - cron: '5 2 * * 6'
+  workflow_dispatch:
+
+concurrency:
+  group: zys-tdcc
+  cancel-in-progress: false
+
+jobs:
+  run:
+    uses: ./.github/workflows/_job.yml
+    with:
+      jobs: tdcc
+    secrets: inherit

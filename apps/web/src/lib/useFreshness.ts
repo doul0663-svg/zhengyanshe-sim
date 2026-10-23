@@ -31,5 +31,6 @@ export function latestOf(fresh: Freshness | undefined, ...jobs: string[]): strin
 /** 台北時間 M/D HH:mm */
 export function fmtUpdated(iso: string | null | undefined): string | null {
   if (!iso) return null;
-  return new Date(iso).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year} ${p.month}/${p.day} ${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
 }

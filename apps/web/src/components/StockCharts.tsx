@@ -1,5 +1,6 @@
 'use client';
 
+import { fmtYmd } from '@/lib/format';
 import {
   CandlestickSeries,
   ColorType,
@@ -52,7 +53,7 @@ function buildMarkers(hits: PatternHit[], hidden: Set<string>) {
     });
 }
 
-const HEIGHT: Record<Pane, number> = { price: 360, rel: 130, macd: 140, kd: 130, rsi: 130 };
+const HEIGHT: Record<Pane, number> = { price: 500, rel: 190, macd: 210, kd: 190, rsi: 190 };
 /** 全螢幕時各圖的高度(依畫面高度) */
 const FULL_HEIGHT: Record<Pane, string> = { price: 'max(420px, 52vh)', rel: 'max(140px, 15vh)', macd: 'max(150px, 16vh)', kd: 'max(140px, 15vh)', rsi: 'max(140px, 15vh)' };
 const TITLE: Record<Pane, string> = {
@@ -135,6 +136,7 @@ export function StockCharts({
     const base = (el: HTMLDivElement, h: number) =>
       createChart(el, {
         autoSize: true,
+        localization: { timeFormatter: (t: Time) => (typeof t === 'string' ? fmtYmd(t) : '') },
         height: h,
         layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
         grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
@@ -183,12 +185,12 @@ export function StockCharts({
         chart.subscribeCrosshairMove((param) => setHoverDate(param.time ? String(param.time) : null));
 
         (['ma5', 'ma10', 'ma20', 'ma60'] as const).forEach((k) => {
-          const s = chart.addSeries(LineSeries, { color: COLORS[k], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+          const s = chart.addSeries(LineSeries, { color: COLORS[k], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null });
           s.setData(line((r) => r[k]));
         });
         if (showBollinger) {
           for (const k of ['bb_upper', 'bb_lower'] as const) {
-            const s = chart.addSeries(LineSeries, { color: COLORS.bb, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+            const s = chart.addSeries(LineSeries, { color: COLORS.bb, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null });
             s.setData(line((r) => r[k]));
           }
         }
@@ -200,10 +202,79 @@ export function StockCharts({
           idx.setData(dates.map((d, i) => { const v = indexRef.current![i] ?? null; return v === null ? { time: d as Time } : { time: d as Time, value: v }; }) as SeriesDataItemTypeMap['Line'][]);
         }
 
-        const vol = chart.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
+        const vol = chart.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false, visible: data.bars.some((b) => b.volume > 0) });
         chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
         vol.setData(data.bars.map((b) => ({ time: b.date as Time, value: b.volume, color: b.close >= b.open ? `${UP}88` : `${DOWN}88` })));
         volRef.current = vol;
+        // 價格軸下方留出成交量的位置,最低價的標示才不會壓到成交量柱
+        chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.16, bottom: 0.24 } });
+
+        // 可視範圍內的最高/最低價標示:標籤加箭頭指向那根 K 棒;拖曳或縮放後自動重算
+        el.style.position = 'relative'; // 標示的座標以圖表容器為準
+        const mk = (color: string) => {
+          const label = document.createElement('div');
+          label.style.cssText = 'position:absolute;z-index:3;pointer-events:none;font-size:11px;line-height:1;font-weight:700;white-space:nowrap;padding:3px 5px;border-radius:3px;background:' + color + ';color:#fff;display:none';
+          const arrow = document.createElement('div');
+          arrow.style.cssText = 'position:absolute;z-index:3;pointer-events:none;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;display:none';
+          el.appendChild(label);
+          el.appendChild(arrow);
+          return { label, arrow, color };
+        };
+        const hiM = mk(UP);
+        const loM = mk(DOWN);
+        const bars = data.bars;
+        const place = (m: ReturnType<typeof mk>, text: string, date: string, price: number, above: boolean) => {
+          const x = chart.timeScale().timeToCoordinate(date as Time);
+          const y = candle.priceToCoordinate(price);
+          if (x === null || y === null) { m.label.style.display = 'none'; m.arrow.style.display = 'none'; return; }
+          m.label.textContent = text;
+          m.label.style.display = 'block';
+          m.arrow.style.display = 'block';
+          const w = m.label.offsetWidth, h = m.label.offsetHeight;
+          const maxLeft = el.clientWidth - 62 - w; // 右側價格軸不要蓋住
+          m.label.style.left = Math.max(2, Math.min(maxLeft, x - w / 2)) + 'px';
+          const a = m.arrow.style;
+          if (above) {
+            // 最高價:標籤在上方,箭頭朝下指向最高點
+            a.left = x - 5 + 'px';
+            a.top = Math.max(h + 2, y - 8) + 'px';
+            a.borderLeft = '5px solid transparent'; a.borderRight = '5px solid transparent';
+            a.borderTop = '7px solid ' + m.color; a.borderBottom = '0';
+            m.label.style.top = Math.max(2, y - 8 - h) + 'px';
+          } else if (x + 12 + w < el.clientWidth - 62) {
+            // 最低價:標籤放在最低點的右側,箭頭朝左指向最低點(不會壓到下方的成交量)
+            a.left = x + 4 + 'px';
+            a.top = y - 5 + 'px';
+            a.borderTop = '5px solid transparent'; a.borderBottom = '5px solid transparent';
+            a.borderRight = '7px solid ' + m.color; a.borderLeft = '0';
+            m.label.style.left = x + 11 + 'px';
+            m.label.style.top = y - h / 2 + 'px';
+          } else {
+            // 右邊放不下就放左側,箭頭朝右
+            a.left = x - 11 + 'px';
+            a.top = y - 5 + 'px';
+            a.borderTop = '5px solid transparent'; a.borderBottom = '5px solid transparent';
+            a.borderLeft = '7px solid ' + m.color; a.borderRight = '0';
+            m.label.style.left = Math.max(2, x - 11 - w) + 'px';
+            m.label.style.top = y - h / 2 + 'px';
+          }
+        };
+        const refresh = () => {
+          const r = chart.timeScale().getVisibleLogicalRange();
+          if (!r || bars.length === 0) return;
+          const lo = Math.max(0, Math.ceil(r.from)), hi = Math.min(bars.length - 1, Math.floor(r.to));
+          if (hi < lo) return;
+          let mx = bars[lo]!, mn = bars[lo]!;
+          for (let i = lo; i <= hi; i++) { if (bars[i]!.high > mx.high) mx = bars[i]!; if (bars[i]!.low < mn.low) mn = bars[i]!; }
+          place(hiM, '最高 ' + mx.high.toLocaleString('zh-TW'), mx.date, mx.high, true);
+          place(loM, '最低 ' + mn.low.toLocaleString('zh-TW'), mn.date, mn.low, false);
+        };
+        const later = () => { requestAnimationFrame(() => requestAnimationFrame(refresh)); setTimeout(refresh, 120); setTimeout(refresh, 500); };
+        chart.timeScale().subscribeVisibleLogicalRangeChange(later);
+        el.addEventListener('wheel', later, { passive: true });
+        el.addEventListener('pointerup', later);
+        later();
+        cleanups.push(() => { el.removeEventListener('wheel', later); el.removeEventListener('pointerup', later); hiM.label.remove(); hiM.arrow.remove(); loM.label.remove(); loM.arrow.remove(); });
       }
 
       if (pane === 'rel' && indexRef.current) {

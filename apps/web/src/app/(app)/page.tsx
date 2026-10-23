@@ -1,15 +1,21 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { changePct, isAfterClose, isWeekend, limitState, taipeiParts, type HeatStock } from '@zys/shared';
-import { fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } from '@/lib/format';
+import { fmtYmd, fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } from '@/lib/format';
 import { isStale, useQuotes, type Quote } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useHeatmap } from '@/lib/useHeatmap';
-import { DataCalendar } from '@/components/DataCalendar';
 import { useWatchlist } from '@/lib/useWatchlist';
 import { usePolling } from '@/lib/hooks';
+import { useIndexChart } from '@/lib/useIndexChart';
+
+const StockCharts = dynamic(() => import('@/components/StockCharts').then((m) => m.StockCharts), {
+  ssr: false,
+  loading: () => <div className="h-64 animate-pulse rounded-md bg-paper" />,
+});
 
 interface Base {
   name: string;
@@ -26,6 +32,7 @@ export default function DashboardPage() {
   const quotes = useQuotes(['t00', ...codes]);
   const heat = useHeatmap();
   const indexOfficial = useIndexOfficial();
+  const indexChart = useIndexChart('spot');
   const base = useWatchBase(codes);
 
   // 告訴報價引擎「有人在看這些股票」,它才會抓這些股票的即時報價(個股頁也是同樣做法)
@@ -58,13 +65,13 @@ export default function DashboardPage() {
   const price = useLive ? live!.price : (official?.close ?? null);
   const prevClose = useLive ? (live!.prev_close ?? null) : (official?.prev ?? null);
   const idxChange = price != null && prevClose ? price - prevClose : null;
-  const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+  const md = (d: string) => fmtYmd(d);
 
   return (
     <div className="space-y-6">
       <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="label">加權指數</p>
+          <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面(現貨、期貨、比較)→</Link>
           {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-amber-700">報價更新延遲</span>}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
@@ -77,9 +84,15 @@ export default function DashboardPage() {
             {useLive ? `盤中即時 · 更新 ${live?.quote_time ?? '—'}` : official ? `${md(official.date)} 官方收盤(收盤後約 14:30 自動更新;盤中即時報價需開啟手機報價程式)` : '尚無資料'}
           </p>
         </div>
+        {indexChart.data && (
+          <div className="mt-3">
+            <StockCharts data={indexChart.data} panes={['price']} />
+            <p className="mt-2 text-right text-[13px]">
+              <Link href="/taiex" className="text-brand hover:underline">看台指完整頁面:技術指標、期貨日夜盤、期現貨基差 →</Link>
+            </p>
+          </div>
+        )}
       </section>
-
-      <DataCalendar />
 
       <WatchlistSection watch={watch} base={base} quotes={q} closedToday={closedToday} today={nowParts.date} />
 

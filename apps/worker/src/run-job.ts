@@ -5,6 +5,9 @@ import { db, logJob } from './db';
 import { runCommoditiesUpdate, runTreasuryUpdate } from './commodities-treasury';
 import { runCompanyBasicSync } from './company-basic';
 import { runEarningsCalendar } from './earnings-calendar';
+import { runDayTradeSblUpdate } from './daytrade-sbl';
+import { runMarketMarginUpdate } from './market-margin';
+import { runTdccUpdate } from './tdcc';
 import { runMarketFlowsUpdate } from './market-flows';
 import { runExtendedCompute } from './extended';
 import { runMonthlyUpdate, runValuationUpdate } from './fundamentals-daily';
@@ -120,6 +123,10 @@ const JOBS: Record<string, Job> = {
     run: async (d) => {
       // 盤中即時資料(報價、誰在看哪檔)只保留到「下一個交易日早上 6 點」;之後全部清空,畫面只剩正式的歷史資料
       const cutoff = `${d}T06:00:00+08:00`;
+      // 清掉之前先記下「最後一次即時報價」的時間,讓系統狀態頁隔天還看得到
+      const newest = await db.from('quotes_live').select('updated_at').order('updated_at', { ascending: false }).limit(1);
+      const newestAt = newest.data?.[0]?.updated_at as string | undefined;
+      if (newestAt) await logJob('last_quote', 'success', newestAt);
       const q = await db.from('quotes_live').delete({ count: 'exact' }).lt('updated_at', cutoff);
       if (q.error) throw new Error(`清除即時報價失敗: ${q.error.message}`);
       const w = await db.from('watch_heartbeats').delete({ count: 'exact' }).lt('last_seen', cutoff);
@@ -134,6 +141,31 @@ const JOBS: Record<string, Job> = {
     run: async () => {
       const r = await runEarningsCalendar();
       return { ready: true, message: `${r.events} 筆` };
+    },
+  },
+  'market-margin': {
+    log: 'market_margin',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runMarketMarginUpdate(d);
+      return { ready: r.ready, message: r.ready ? '1 天' : '0 天' };
+    },
+  },
+  'daytrade-sbl': {
+    log: 'daytrade_sbl',
+    tradingDayOnly: true,
+    run: async (d) => {
+      const r = await runDayTradeSblUpdate(d);
+      return { ready: r.ready, message: `當沖 ${r.dt}、借券 ${r.sbl} 檔` };
+    },
+  },
+  tdcc: {
+    log: 'tdcc_holders',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runTdccUpdate();
+      return { ready: r.ready, message: `${r.rows} 檔(資料日 ${r.date ?? '—'})` };
     },
   },
   'market-flows': {

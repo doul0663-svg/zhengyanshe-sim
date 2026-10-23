@@ -8,6 +8,8 @@ export interface ChipData {
   rows: ChipRow[];
   summary: ChipSummary | null;
   signals: Signal[];
+  /** 日期 → 成交量(張),算法人占成交量比例用 */
+  volume: Map<string, number>;
 }
 
 const N = 260;
@@ -25,7 +27,7 @@ export function useChipData(code: string) {
     (async () => {
       const [c, b] = await Promise.all([
         supabase.from('chips_daily').select('date, foreign_net, trust_net, dealer_net, margin_balance, short_balance').eq('code', code).order('date', { ascending: false }).limit(N),
-        supabase.from('daily_bars').select('date, close').eq('code', code).order('date', { ascending: false }).limit(N),
+        supabase.from('daily_bars').select('date, close, volume').eq('code', code).order('date', { ascending: false }).limit(N),
       ]);
       if (!alive) return;
       const err = c.error ?? b.error;
@@ -45,7 +47,8 @@ export function useChipData(code: string) {
         }))
         .reverse();
       const close = new Map((b.data ?? []).map((r) => [r.date as string, Number(r.close)]));
-      setData({ rows, summary: chipSummary(rows), signals: chipSignals(rows, close) });
+      const volume = new Map((b.data ?? []).map((r) => [r.date as string, Number(r.volume)]));
+      setData({ rows, summary: chipSummary(rows), signals: chipSignals(rows, close), volume });
       setError(null);
       setLoading(false);
     })();
