@@ -164,7 +164,9 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
 
           <div className="ml-auto flex items-center gap-2 text-sm lg:order-4 lg:ml-0 lg:gap-3">
             <InstallButton />
-            <TextSizeControl />
+            <div className="hidden lg:block">
+              <TextSizeControl />
+            </div>
             <span className="hidden text-ink-soft lg:inline">{displayName}</span>
             <button onClick={logout} className="hidden text-ink-mute hover:text-ink lg:inline">
               登出
@@ -219,6 +221,10 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             ) : (
               <>
                 {displayName && <p className="mb-2 text-body-sm text-ink-mute">登入身分：{displayName}</p>}
+                <div className="mb-1 flex items-center justify-between border-b border-line-soft pb-3">
+                  <span className="text-body text-ink">文字大小</span>
+                  <TextSizeControl />
+                </div>
                 <ul className="divide-y divide-line-soft">
                   {[{ href: '/help', label: '說明' }, { href: '/feedback', label: '反應區' }, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])].map((n) => (
                     <li key={n.href}>

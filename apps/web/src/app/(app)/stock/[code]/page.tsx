@@ -17,7 +17,7 @@ import { PatternTab } from '@/components/PatternTab';
 import { SignalCards } from '@/components/SignalCards';
 import { TrendTab } from '@/components/TrendTab';
 import { StatusPanel, StatusStrip } from '@/components/StatusPanel';
-import { fmtInt, fmtPct, fmtPrice, fmtSigned, trendColor } from '@/lib/format';
+import { fmtInt, fmtPct, fmtPrice, fmtSigned, fmtYmd, trendColor } from '@/lib/format';
 import { isStale, useQuotes } from '@/lib/hooks';
 import { limitChip } from '@/lib/format';
 import { useWatchlist } from '@/lib/useWatchlist';
@@ -236,7 +236,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
                 <Cell k="成交量(張)" v={fmtInt(official?.volume ?? quote?.volume)} />
                 <Cell k="漲停" v={fmtPrice(quote?.limit_up)} cls="text-up" />
                 <Cell k="跌停" v={fmtPrice(quote?.limit_down)} cls="text-down" />
-                <Cell k={official ? '資料' : '報價時間'} v={official ? `${official.date} 收盤` : (quote?.quote_time ?? '—')} />
+                <Cell k={official ? '資料' : '報價時間'} v={official ? `${fmtYmd(official.date)} 收盤` : (quote?.quote_time ?? '—')} />
               </div>
               {!official && quote && <OrderBook quote={quote} />}
             </>

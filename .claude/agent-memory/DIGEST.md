@@ -53,4 +53,5 @@
 ## 11/12 美編升級（依 proposals 005～007；使用者已核准：底部分頁列、無襯線大數字＋▲▼、開場動畫縮短可跳過接登入頁）
 - 已完成並部署：階段 0（目標價三格、日期格式、台指對齊、行事曆按鈕）；階段 1（tailwind.config.ts 新 token：ink-mute、surface、sunken、line-strong/soft、brand-soft/deep、up/down-soft/ink、warn/danger、字級 display／h1～h3／body／body-sm／caption／num-lg、陰影 card／raised／pop、shimmer／fade-up；globals.css 新元件：.card 加陰影、.btn 44px、.btn-secondary／danger／icon、.chip-*、.alert-*、.skeleton／.sk-*、.empty、.tabs／.tab、.segmented、.table）；階段 2（全站骨架統一為 .skeleton、頁首手機單列＋底部分頁列＋搜尋與更多面板、登入頁深藍品牌風、開場動畫 1.6 秒可點跳過、BrandMark 共用）；階段 3 部分（PriceDisplay：BigPrice／ChangeLine 用於個股、首頁、台指；個股分頁列改 .tabs＋右緣淡出＋自動捲到作用中；訊號徽章加 ▲▼；DataCard 尚未更新改 .chip-warn）。
 - 階段 3 其餘與階段 4～5 已完成並部署（公司概況提醒已收合、自選股空狀態、總經控制列、說明目錄、反應區、表格捲動陰影、熱力圖工具列、跳到主要內容、換頁淡入）。第二輪審視（proposals/008）評分 7/10；已處理：平板頁首斷點改 lg、熱力圖工具列移到圖上方、籌碼資料卡、次要按鈕加深、電腦首頁雙欄與登入頁放大。仍待：行事曆圖例、色盲第二線索（法人數字、熱力圖符號）、骨架貼近內容形狀、機械式字級替換、A/A 鈕移入「更多」。注意：審視者曾因簡報沒更新而誤判項目未完成，所以完成事項要即時更新這份簡報。
+- 第三輪審視（proposals/009）評分 8/10，已再處理：報價頁連字號日期、指標徽章不換行、熱力圖加 ▲▼ 與「紅漲綠跌」圖例、文字大小鈕移進手機「更多」。未做：K 線與熱力圖紅綠換色（風險大、收益小）。
 - 驗收工具：scratch/browser-test/ds-shots.mjs（node --env-file=../../.env ds-shots.mjs 前綴 寬x高 頁面代號…），截圖放 scratch/guide/ds/。

@@ -22,7 +22,7 @@ export function StatusStrip({ statuses, onMore }: { statuses: IndicatorStatus[];
       </span>
       <span className="flex gap-1">
         {statuses.map((x) => (
-          <span key={x.key} className={`rounded px-1.5 py-0.5 text-xs ${DIR[x.direction].chip}`}>
+          <span key={x.key} className={`whitespace-nowrap rounded px-1.5 py-0.5 text-xs ${DIR[x.direction].chip}`}>
             {x.name}
           </span>
         ))}

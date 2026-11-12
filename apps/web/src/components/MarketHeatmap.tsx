@@ -33,6 +33,9 @@ const yi = (v: number) => {
   return text === '0' ? '0 億' : `${v >= 0 ? '+' : '−'}${text} 億`; // 四捨五入後是 0 就不顯示正負號
 };
 const pct = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
+/** 方塊與標題上的標示用 ▲▼(紅綠之外的第二線索,色盲也能分辨);提示文字仍用正負號 */
+const pctA = (v: number) => `${v >= 0 ? '▲' : '▼'}${Math.abs(v).toFixed(2)}%`;
+const yiA = (v: number) => `${v > 0 ? '▲' : v < 0 ? '▼' : ''}${yi(v).replace(/^[+−]/, '')}`;
 
 function stockColor(s: HeatStock, mode: Mode): string {
   if (mode === 'change') return colorOf(changePct(s) / CHANGE_SAT);
@@ -66,7 +69,7 @@ function layout(industries: IndustryAgg[], mode: Mode, W: number, H: number) {
   for (const g of squarify(industries.map((a) => ({ item: a, value: a.value })), { x: 0, y: 0, w: W, h: H })) {
     const a = g.item;
     const net = mode === 'change' ? null : industryNet(a, mode);
-    const sub = mode === 'change' ? pct(a.changePct) : net === null ? '法人資料未公布' : yi(net);
+    const sub = mode === 'change' ? pctA(a.changePct) : net === null ? '法人資料未公布' : yiA(net);
     groups.push({ key: a.industry, rect: g.rect, label: a.name, sub, fill: industryColor(a, mode) });
     const showHead = g.rect.h > HEAD + 16 && g.rect.w > 50;
     const inner: Rect = { x: g.rect.x + PAD, y: g.rect.y + PAD + (showHead ? HEAD : 0), w: g.rect.w - PAD * 2, h: g.rect.h - PAD * 2 - (showHead ? HEAD : 0) };
@@ -80,7 +83,7 @@ function layout(industries: IndustryAgg[], mode: Mode, W: number, H: number) {
         fill: stockColor(s, mode),
         title: `${s.code} ${s.name}\n收盤 ${s.close}(${pct(changePct(s))})\n成交金額 ${(s.value / 1e8).toFixed(1)} 億${mode === 'change' ? '' : `\n${MODES.find((m) => m.key === mode)!.label}買賣超(估計) ${n === null ? '尚未公布' : yi(n)}`}`,
         label: s.name,
-        sub: mode === 'change' ? pct(changePct(s)) : n === null ? '—' : yi(n),
+        sub: mode === 'change' ? pctA(changePct(s)) : n === null ? '—' : yiA(n),
       });
     }
   }
@@ -318,6 +321,7 @@ export function MarketHeatmap() {
               <span className="inline-block h-2.5 w-28 rounded-sm" style={{ background: `linear-gradient(to right, ${colorOf(-1)}, ${colorOf(0)}, ${colorOf(1)})` }} />
               {mode === 'change' ? '上漲' : '買超'}
             </span>
+            <span>▲ 為{mode === 'change' ? '上漲' : '買超'}、▼ 為{mode === 'change' ? '下跌' : '賣超'}（紅漲綠跌）</span>
             <span>{mode === 'change' ? `顏色最深 = 漲跌 ±${CHANGE_SAT}%` : `顏色最深 = 買賣超占成交金額 ±${FLOW_SAT * 100}%(產業標題色以 ±${FLOW_SAT * 50}% 為最深)`}</span>
             <span>方塊大小 = 成交金額(全市場 {(totalValue / 1e8).toLocaleString('zh-TW', { maximumFractionDigits: 0 })} 億,{data.stocks.length} 檔)</span>
           </div>
