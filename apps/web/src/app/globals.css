@@ -27,27 +27,128 @@
 }
 
 @layer components {
+  /* ===== 基礎元件(舊名稱保留,內部改用新 token,全站自動生效) ===== */
   .card {
-    @apply rounded-lg border border-line bg-white;
+    @apply rounded-lg border border-line bg-surface shadow-card;
   }
   .num {
     @apply font-mono tabular-nums;
     letter-spacing: 0;
   }
   .label {
-    @apply text-xs tracking-wide text-ink-faint;
+    @apply text-xs tracking-wide text-ink-mute;
   }
   .input {
-    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-brand;
+    @apply min-h-10 w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-ink transition-colors placeholder:text-ink-mute/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20;
+  }
+  .input-error {
+    @apply border-danger focus:border-danger focus:ring-danger/20;
   }
   .btn {
-    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 md:min-h-10;
   }
   .btn-primary {
     @apply btn bg-brand text-white hover:bg-brand-dark;
   }
+  .btn-secondary {
+    @apply btn bg-brand-soft text-brand hover:bg-[#dbe7f5];
+  }
   .btn-ghost {
-    @apply btn border border-line bg-white text-ink hover:bg-paper;
+    @apply btn border border-line-strong bg-surface text-ink hover:bg-paper;
+  }
+  .btn-danger {
+    @apply btn bg-danger text-white hover:opacity-90;
+  }
+  /* 44×44 的方形圖示按鈕(字級、登出、分享等觸控目標) */
+  .btn-icon {
+    @apply inline-flex h-11 min-w-11 items-center justify-center rounded-md border border-line bg-surface px-2 text-sm text-ink-soft transition duration-150 hover:border-brand hover:text-brand active:scale-[0.98] md:h-10 md:min-w-10;
+  }
+
+  /* ===== 卡片結構 ===== */
+  .card-pad {
+    @apply p-4 md:p-5;
+  }
+  .card-head {
+    @apply mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1;
+  }
+  .card-head > h2 {
+    @apply text-h2;
+  }
+  .card-inset {
+    @apply rounded-md bg-sunken p-3;
+  }
+
+  /* ===== 標籤 chip:淡底＋深字＋符號(紅綠之外還有第二線索) ===== */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-caption font-medium;
+  }
+  .chip-up { @apply chip bg-up-soft text-up-ink; }
+  .chip-down { @apply chip bg-down-soft text-down-ink; }
+  .chip-flat { @apply chip bg-paper text-flat; }
+  .chip-warn { @apply chip border border-warn-line bg-warn-soft text-warn; }
+  .chip-info { @apply chip bg-brand-soft text-brand; }
+  .chip-neutral { @apply chip bg-paper text-ink-soft; }
+
+  /* ===== 提示框:左側色條＋內文,取代散寫的 bg-amber-50／bg-red-50 ===== */
+  .alert {
+    @apply rounded-md border-l-4 px-3 py-2.5 text-body-sm leading-6;
+  }
+  .alert-info { @apply alert border-brand bg-brand-soft text-ink; }
+  .alert-warn { @apply alert border-warn bg-warn-soft text-ink; }
+  .alert-danger { @apply alert border-danger bg-danger-soft text-ink; }
+  .alert-ok { @apply alert border-down bg-down-soft text-ink; }
+
+  /* ===== 載入骨架:形狀貼近內容、微光掃過(reduced-motion 時由全域規則停止動畫) ===== */
+  .skeleton {
+    @apply animate-shimmer rounded-md bg-[length:400%_100%];
+    background-image: linear-gradient(90deg, #e9edf3 25%, #f5f7fa 37%, #e9edf3 63%);
+  }
+  .sk-line { @apply skeleton h-3; }
+  .sk-title { @apply skeleton h-5 w-1/3; }
+  .sk-chart { @apply skeleton h-56 w-full md:h-72; }
+  .sk-card { @apply skeleton h-32 w-full; }
+
+  /* ===== 空狀態:置中、一個標題、一行說明 ===== */
+  .empty {
+    @apply flex flex-col items-center gap-2 rounded-lg border border-dashed border-line-strong bg-sunken px-4 py-8 text-center;
+  }
+  .empty > h3 { @apply text-h3 text-ink; }
+  .empty > p { @apply max-w-sm text-body-sm text-ink-mute; }
+
+  /* ===== 分頁列與切換鈕群 ===== */
+  .tabs {
+    @apply flex gap-1 overflow-x-auto border-b border-line text-sm;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    @apply inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 text-ink-soft transition-colors hover:text-ink;
+  }
+  .tab[aria-current='page'], .tab[aria-selected='true'] {
+    @apply border-b-2 border-brand font-medium text-brand;
+  }
+  .segmented {
+    @apply inline-flex overflow-hidden rounded-md border border-line-strong bg-surface text-sm;
+  }
+  .segmented > button {
+    @apply min-h-9 px-3 py-1.5 text-ink-soft transition-colors hover:bg-paper;
+  }
+  .segmented > button[aria-selected='true'] {
+    @apply bg-brand font-medium text-white hover:bg-brand;
+  }
+
+  /* ===== 表格:表頭淡底、列高 44、列分隔細線;手機用 .table-scroll 包住可橫向捲動 ===== */
+  .table-scroll {
+    @apply overflow-x-auto;
+  }
+  .table {
+    @apply w-full text-body-sm;
+  }
+  .table th {
+    @apply bg-sunken px-3 py-2 text-left text-caption font-medium text-ink-mute;
+  }
+  .table td {
+    @apply border-t border-line-soft px-3 py-2.5;
   }
   /* 委託單的撕線 */
   .perforation {
@@ -64,3 +165,21 @@
     transition: none !important;
   }
 }
+
+/* 開啟網站的動畫(IntroSplash):2 秒,播完自動淡出,也可以點一下略過;同一個瀏覽分頁只播一次(由 layout 的前置程式加上 no-intro)。
+   底色與登入頁相同(.brand-bg),所以動畫結束時能自然接到登入頁。 */
+.brand-bg { background: linear-gradient(160deg, #0a1628, #18345c); }
+#zys-intro { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #fff; cursor: pointer; animation: zys-intro-out 0.4s ease 1.6s forwards; }
+.no-intro #zys-intro { display: none; }
+.zys-intro-chart { margin-bottom: 14px; }
+.zys-c { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); animation: zys-grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.zys-line { stroke-dasharray: 400; stroke-dashoffset: 400; animation: zys-draw 0.9s ease 0.4s forwards; }
+.zys-t { opacity: 0; transform: translateY(8px); animation: zys-fade 0.5s ease 0.6s forwards; }
+.zys-t1 { font-family: var(--font-serif), serif; font-size: 40px; font-weight: 700; letter-spacing: 6px; }
+.zys-t2 { font-size: 16px; letter-spacing: 3px; animation-delay: 0.9s; }
+.zys-skip { position: absolute; bottom: 28px; font-size: 12px; letter-spacing: 2px; opacity: 0; animation: zys-hint 0.4s ease 0.8s forwards; }
+@keyframes zys-grow { to { transform: scaleY(1); } }
+@keyframes zys-draw { to { stroke-dashoffset: 0; } }
+@keyframes zys-fade { to { opacity: 0.92; transform: none; } }
+@keyframes zys-hint { to { opacity: 0.55; } }
+@keyframes zys-intro-out { to { opacity: 0; visibility: hidden; } }

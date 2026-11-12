@@ -9,7 +9,7 @@ import { SeriesChart, type SeriesSpec } from './SeriesChart';
 export function HoldersCard({ code }: { code: string }) {
   const { rows, error } = useHolders(code);
   if (error) return <section className="card p-5 text-sm text-amber-700">大戶散戶資料載入失敗:{error}</section>;
-  if (rows === null) return <div className="card h-40 animate-pulse bg-paper" />;
+  if (rows === null) return <div className="card h-40 skeleton" />;
   if (rows.length === 0) {
     return (
       <section className="card space-y-2 p-5 sm:p-6">

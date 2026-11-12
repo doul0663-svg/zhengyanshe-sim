@@ -49,7 +49,7 @@ export function MarketMarginCard() {
   }, [rows]);
 
   if (error) return <section className="card p-5 text-sm text-amber-700">整體市場融資融券載入失敗:{error}</section>;
-  if (rows === null) return <div className="card h-40 animate-pulse bg-paper" />;
+  if (rows === null) return <div className="card h-40 skeleton" />;
   if (!view) return <section className="card p-5 text-[15px] leading-7 text-ink-soft">整體市場融資融券資料尚未建立。</section>;
 
   const { last, prev } = view;

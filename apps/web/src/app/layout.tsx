@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Mono, Noto_Sans_TC, Noto_Serif_TC } from 'next/font/google';
 import { FullwidthPunct } from '@/components/FullwidthPunct';
+import { IntroSplash } from '@/components/IntroSplash';
 import { PwaRegister } from '@/components/InstallButton';
 import { ZoomGuard } from '@/components/ZoomGuard';
 import './globals.css';
@@ -30,10 +31,15 @@ export const viewport: Viewport = {
 /** 在畫面繪製前套用已儲存的文字大小,避免載入時字體跳動 */
 const TEXT_SCALE_SCRIPT = "try{var s=Number(localStorage.getItem('zys-text-scale-v2'));if([0.875,1,1.125,1.25,1.5].indexOf(s)>=0)document.documentElement.style.setProperty('--text-scale',String(s))}catch(e){}";
 
+/** 開場動畫:同一個瀏覽分頁只播一次;系統設定「減少動態效果」的人不播放 */
+const INTRO_SCRIPT = "try{if(sessionStorage.getItem('zys-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else sessionStorage.setItem('zys-intro','1')}catch(e){}";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-TW" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body className="min-h-screen">
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        <IntroSplash />
         <PwaRegister />
         <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_SCRIPT }} />
         <ZoomGuard />

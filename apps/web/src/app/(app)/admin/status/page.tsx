@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MemberList } from '@/components/MemberList';
+import { RunnerStatus } from '@/components/RunnerStatus';
 import { fmtDateTime } from '@/lib/format';
 import { supabase } from '@/lib/supabase/client';
 
@@ -31,6 +32,21 @@ const JOB_LABEL: Record<string, string> = {
   valuation_daily: '本益比等估值',
   monthly_fundamentals: '月營收與 EPS(每月)',
   company_basic: '公司基本資料(每週)',
+  market_heatmap: '市場熱力圖',
+  earnings_calendar: '財報與營收行事曆',
+  treasury_daily: '美國公債殖利率',
+  commodities_daily: '原油與商品價格',
+  index_daily: '加權指數與台指',
+  extended_compute: '擴充層每晚計算',
+  clear_live: '清除過期即時報價',
+  holders_history: '集保歷史補資料',
+  tdcc_holders: '集保股權分散(每週)',
+  us_index_daily: '美股指數',
+  market_margin: '整體融資融券餘額',
+  daytrade_sbl: '當沖與借券',
+  futures_daily: '台指期與選擇權',
+  macro_actuals: '總體經濟實際值',
+  dividends: '股利與除權息',
 };
 
 const taipeiToday = () => new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 10);
@@ -122,6 +138,8 @@ export default function StatusPage() {
           : `有 ${problems.length + failedRecent.length} 項需要留意:${[...problems.map((p) => p.label), ...failedRecent.map(([j]) => JOB_LABEL[j] ?? j)].join('、')}。請確認 Worker 有在執行。`}
       </div>
 
+      <RunnerStatus />
+
       <MemberList />
 
       <ProfileRequests />
@@ -175,7 +193,17 @@ export default function StatusPage() {
                 <tr key={job} className="border-b border-line/60 align-top">
                   <td className="py-2">{JOB_LABEL[job] ?? job}</td>
                   <td className="num">{e.ok ? <>{fmtDateTime(e.ok.started_at)}<span className="ml-2 text-xs text-ink-faint">{e.ok.message}</span></> : '—'}</td>
-                  <td className={e.fail ? 'text-up' : 'text-ink-faint'}>{e.fail ? <><span className="num">{fmtDateTime(e.fail.started_at)}</span> {e.fail.message}</> : '無'}</td>
+                  {/* 失敗之後又成功過的,算「已恢復」,用灰字;還沒恢復的才用紅字 */}
+                  <td className={e.fail ? (e.ok && e.ok.started_at > e.fail.started_at ? 'text-ink-mute' : 'text-up') : 'text-ink-faint'}>
+                    {e.fail ? (
+                      <>
+                        {e.ok && e.ok.started_at > e.fail.started_at && <span className="chip-neutral mr-2">已恢復</span>}
+                        <span className="num">{fmtDateTime(e.fail.started_at)}</span> {e.fail.message}
+                      </>
+                    ) : (
+                      '無'
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

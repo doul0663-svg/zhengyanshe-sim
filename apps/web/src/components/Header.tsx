@@ -14,11 +14,49 @@ interface StockLite {
   name: string;
 }
 
+/** 電腦版頁首導覽 */
 const NAV = [
   { href: '/', label: '首頁' },
   { href: '/calendar', label: '行事曆' },
   { href: '/macro', label: '總體經濟' },
   { href: '/help', label: '說明' },
+  { href: '/feedback', label: '反應區' },
+];
+
+/** 手機底部分頁列的圖示(24×24 線條圖示) */
+const ICONS = {
+  home: <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </>
+  ),
+  macro: <path d="M4 20V11M10 20V4M16 20v-7M22 20H2" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1.2" />
+      <circle cx="12" cy="12" r="1.2" />
+      <circle cx="19" cy="12" r="1.2" />
+    </>
+  ),
+};
+const Icon = ({ d }: { d: keyof typeof ICONS }) => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {ICONS[d]}
+  </svg>
+);
+
+const BOTTOM_TABS: { href: string; label: string; icon: keyof typeof ICONS }[] = [
+  { href: '/', label: '首頁', icon: 'home' },
+  { href: '/calendar', label: '行事曆', icon: 'calendar' },
+  { href: '/macro', label: '總經', icon: 'macro' },
 ];
 
 export function Header({ displayName, isAdmin = false }: { displayName: string; isAdmin?: boolean }) {
@@ -27,6 +65,8 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
   const [stocks, setStocks] = useState<StockLite[]>([]);
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
+  /** 手機的滑出面板:搜尋或更多 */
+  const [sheet, setSheet] = useState<'search' | 'more' | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,6 +83,15 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
     return () => document.removeEventListener('mousedown', close);
   }, []);
 
+  // 換頁後收起面板;按 Esc 也收起
+  useEffect(() => setSheet(null), [pathname]);
+  useEffect(() => {
+    if (!sheet) return;
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(null);
+    document.addEventListener('keydown', esc);
+    return () => document.removeEventListener('keydown', esc);
+  }, [sheet]);
+
   const results = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!t) return [];
@@ -52,6 +101,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
   function go(code: string) {
     setQ('');
     setOpen(false);
+    setSheet(null);
     router.push(`/stock/${code}`);
   }
 
@@ -60,71 +110,134 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
     router.replace('/login');
   }
 
-  return (
-    <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
-        <Link href="/" className="order-1 font-serif text-lg font-bold text-brand">
-          {APP_NAME}
-        </Link>
+  const links = [...NAV, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])];
+  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+  const searchList = (onPick: (code: string) => void) =>
+    results.length === 0 ? (
+      <li className="px-3 py-3 text-sm text-ink-mute">找不到符合的股票（僅限社團開放的股票清單）</li>
+    ) : (
+      results.map((s) => (
+        <li key={s.code}>
+          <button onClick={() => onPick(s.code)} className="flex min-h-12 w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-paper">
+            <span className="num w-14 text-ink-soft">{s.code}</span>
+            <span>{s.name}</span>
+          </button>
+        </li>
+      ))
+    );
 
-        <nav className="order-3 flex w-full gap-1 overflow-x-auto text-sm md:order-2 md:w-auto">
-          {[...NAV, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])].map((n) => {
-            const active = n.href === '/' ? pathname === '/' : pathname.startsWith(n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={`shrink-0 rounded-md px-3 py-1.5 ${active ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}
-              >
+  return (
+    <>
+      <header className="z-20 border-b border-line bg-white/95 backdrop-blur md:sticky md:top-0">
+        <div className="mx-auto flex max-w-6xl items-center gap-x-6 gap-y-2 px-4 py-2 md:flex-wrap md:py-2.5">
+          <Link href="/" className="font-serif text-lg font-bold text-brand md:order-1">
+            {APP_NAME}
+          </Link>
+
+          {/* 電腦版:橫向導覽與搜尋框 */}
+          <nav className="hidden gap-1 text-sm md:order-2 md:flex" aria-label="主要導覽">
+            {links.map((n) => (
+              <Link key={n.href} href={n.href} className={`shrink-0 rounded-md px-3 py-1.5 ${isActive(n.href) ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}>
                 {n.label}
               </Link>
-            );
-          })}
-        </nav>
+            ))}
+          </nav>
 
-        <div ref={boxRef} className="relative order-4 w-full md:order-3 md:ml-auto md:w-72">
-          <input
-            className="input"
-            placeholder="搜尋股票代號或名稱"
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && results[0]) go(results[0].code);
-              if (e.key === 'Escape') setOpen(false);
-            }}
-            aria-label="搜尋股票"
-          />
-          {open && q.trim() && (
-            <ul className="card absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-auto shadow-lg">
-              {results.length === 0 ? (
-                <li className="px-3 py-2 text-sm text-ink-faint">找不到符合的股票(僅限社團開放的股票清單)</li>
-              ) : (
-                results.map((s) => (
-                  <li key={s.code}>
-                    <button onClick={() => go(s.code)} className="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-paper">
-                      <span className="num w-12 text-ink-soft">{s.code}</span>
-                      <span>{s.name}</span>
+          <div ref={boxRef} className="relative hidden w-72 md:order-3 md:ml-auto md:block">
+            <input
+              className="input !py-2"
+              placeholder="搜尋股票代號或名稱"
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && results[0]) go(results[0].code);
+                if (e.key === 'Escape') setOpen(false);
+              }}
+              aria-label="搜尋股票"
+            />
+            {open && q.trim() && <ul className="card absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-auto shadow-pop">{searchList(go)}</ul>}
+          </div>
+
+          <div className="ml-auto flex items-center gap-2 text-sm md:order-4 md:ml-0 md:gap-3">
+            <InstallButton />
+            <TextSizeControl />
+            <span className="hidden text-ink-soft lg:inline">{displayName}</span>
+            <button onClick={logout} className="hidden text-ink-mute hover:text-ink md:inline">
+              登出
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* 手機:底部固定分頁列(拇指就能點) */}
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur md:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <ul className="mx-auto grid max-w-md grid-cols-5">
+          {BOTTOM_TABS.map((t) => (
+            <li key={t.href}>
+              <Link href={t.href} aria-current={isActive(t.href) ? 'page' : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-caption ${isActive(t.href) ? 'font-medium text-brand' : 'text-ink-mute'}`}>
+                <Icon d={t.icon} />
+                {t.label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <button onClick={() => setSheet(sheet === 'search' ? null : 'search')} aria-expanded={sheet === 'search'} className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-caption ${sheet === 'search' ? 'font-medium text-brand' : 'text-ink-mute'}`}>
+              <Icon d="search" />
+              搜尋
+            </button>
+          </li>
+          <li>
+            <button onClick={() => setSheet(sheet === 'more' ? null : 'more')} aria-expanded={sheet === 'more'} className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-caption ${sheet === 'more' || ['/help', '/feedback', '/admin'].some((p) => pathname.startsWith(p)) ? 'font-medium text-brand' : 'text-ink-mute'}`}>
+              <Icon d="more" />
+              更多
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      {sheet && (
+        <div className="fixed inset-0 z-[25] md:hidden" role="dialog" aria-modal="true" aria-label={sheet === 'search' ? '搜尋股票' : '更多'}>
+          <button className="absolute inset-0 bg-brand-deep/40" onClick={() => setSheet(null)} aria-label="關閉" />
+          <div className="absolute inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-h-[70vh] overflow-y-auto rounded-t-xl bg-surface p-4 shadow-pop animate-fade-up">
+            {sheet === 'search' ? (
+              <>
+                <input
+                  autoFocus
+                  className="input"
+                  placeholder="搜尋股票代號或名稱"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && results[0] && go(results[0].code)}
+                  aria-label="搜尋股票"
+                />
+                {q.trim() ? <ul className="mt-2 divide-y divide-line-soft">{searchList(go)}</ul> : <p className="mt-3 text-body-sm text-ink-mute">輸入股票代號或名稱，例如 2330 或 台積電。</p>}
+              </>
+            ) : (
+              <>
+                {displayName && <p className="mb-2 text-body-sm text-ink-mute">登入身分：{displayName}</p>}
+                <ul className="divide-y divide-line-soft">
+                  {[{ href: '/help', label: '說明' }, { href: '/feedback', label: '反應區' }, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])].map((n) => (
+                    <li key={n.href}>
+                      <Link href={n.href} className="flex min-h-12 items-center text-body text-ink">
+                        {n.label}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <button onClick={logout} className="flex min-h-12 w-full items-center text-left text-body text-danger">
+                      登出
                     </button>
                   </li>
-                ))
-              )}
-            </ul>
-          )}
+                </ul>
+              </>
+            )}
+          </div>
         </div>
-
-        <div className="order-2 ml-auto flex items-center gap-3 text-sm md:order-4 md:ml-0">
-          <InstallButton />
-          <TextSizeControl />
-          <span className="hidden text-ink-soft sm:inline">{displayName}</span>
-          <button onClick={logout} className="text-ink-faint hover:text-ink">
-            登出
-          </button>
-        </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 }

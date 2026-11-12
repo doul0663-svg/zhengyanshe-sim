@@ -1,4 +1,5 @@
 import { summarizeStatuses, type IndicatorStatus } from '@zys/shared';
+import { fmtYmd } from '@/lib/format';
 
 const DIR: Record<IndicatorStatus['direction'], { chip: string; bar: string }> = {
   偏多: { chip: 'bg-up text-white', bar: 'bg-up' },
@@ -46,7 +47,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
       <div className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">各指標目前狀態</h2>
-          {date && <p className="text-xs text-ink-faint">依 {date} 收盤資料</p>}
+          {date && <p className="text-xs text-ink-faint">依 {fmtYmd(date)} 收盤資料</p>}
         </div>
         <p className="mt-2 text-sm text-ink-soft">
           {statuses.length} 項指標中:
@@ -61,7 +62,10 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
           <li key={x.key} className="flex gap-4 p-4">
             <div className="flex w-24 shrink-0 flex-col items-start gap-2">
               <span className="text-sm font-bold">{x.name}</span>
-              <span className={`rounded px-2 py-0.5 text-xs font-medium ${DIR[x.direction].chip}`}>{x.direction}</span>
+              <span className={`rounded px-2 py-0.5 text-xs font-medium ${DIR[x.direction].chip}`}>
+                {x.direction === '偏多' ? '▲ ' : x.direction === '偏空' ? '▼ ' : '－ '}
+                {x.direction}
+              </span>
             </div>
             <div className="min-w-0 flex-1 space-y-1.5">
               <p className="num text-xs text-ink-soft">{x.reading}</p>

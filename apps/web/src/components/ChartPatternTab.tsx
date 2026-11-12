@@ -9,7 +9,7 @@ import type { ChartData } from '@/lib/useChartData';
 
 const PatternShapeChart = dynamic(() => import('./PatternShapeChart').then((m) => m.PatternShapeChart), {
   ssr: false,
-  loading: () => <div className="card h-96 animate-pulse bg-paper" />,
+  loading: () => <div className="card h-96 skeleton" />,
 });
 
 interface StatRow {

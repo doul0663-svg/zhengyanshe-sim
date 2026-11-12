@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { use, useEffect, useMemo, useState } from 'react';
+import { use, useEffect, useMemo, useRef, useState } from 'react';
 import { OrderBook } from '@/components/OrderBook';
 import { ChartPatternTab } from '@/components/ChartPatternTab';
 import { AiTab } from '@/components/AiTab';
@@ -9,6 +9,9 @@ import { ChipsTab } from '@/components/ChipsTab';
 import { CompanyProfileTab } from '@/components/CompanyProfileTab';
 import { NewsTab } from '@/components/NewsTab';
 import { TradingStatusBadge } from '@/components/TradingStatusBadge';
+import { ShareButton } from '@/components/ShareButton';
+import { BIG_PRICE_CLASS, BigPrice, ChangeLine } from '@/components/PriceDisplay';
+import { DividendsSection } from '@/components/DividendsSection';
 import { FundamentalsTab } from '@/components/FundamentalsTab';
 import { PatternTab } from '@/components/PatternTab';
 import { SignalCards } from '@/components/SignalCards';
@@ -28,7 +31,7 @@ import { useFundamentalData } from '@/lib/useFundamentalData';
 
 const StockCharts = dynamic(() => import('@/components/StockCharts').then((m) => m.StockCharts), {
   ssr: false,
-  loading: () => <div className="card h-80 animate-pulse bg-paper" />,
+  loading: () => <div className="card h-80 skeleton" />,
 });
 
 interface StockInfo {
@@ -47,6 +50,11 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   const { code } = use(params);
   const [info, setInfo] = useState<StockInfo | null | undefined>();
   const [tab, setTab] = useState('報價');
+  // 分頁多、手機放不下:切換後把作用中的分頁捲到可見處,才看得出自己在哪一頁
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    tabsRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [tab]);
   const chart = useChartData(code);
   const chips = useChipData(code);
   const fund = useFundamentalData(code);
@@ -147,39 +155,37 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
             >
               {watch.codes?.includes(code) ? '★' : '☆'}
             </button>
+            <ShareButton code={code} name={info.name} price={price} pct={pct} />
           </h1>
         </div>
-        <div className="flex flex-col items-end gap-1.5 text-right">
+        <div className="flex flex-col items-start gap-1.5 sm:items-end sm:text-right">
           <TradingStatusBadge code={code} />
-          <p className="num text-4xl font-medium">
+          <p className={BIG_PRICE_CLASS} style={{ letterSpacing: 0 }}>
             <span className={limitState(price, prevClose) ? `${limitChip(limitState(price, prevClose))} px-2.5` : trendColor(change)} title={limitState(price, prevClose) === 'up' ? '漲停' : limitState(price, prevClose) === 'down' ? '跌停' : undefined}>
-              {fmtPrice(price)}
+              <BigPrice value={price} />
             </span>
           </p>
-          <p className={`num text-sm ${trendColor(change)}`}>
-            {fmtSigned(change)} ({fmtPct(pct)})
-          </p>
+          <ChangeLine change={change} pct={pct} />
         </div>
       </div>
 
-      <nav className="flex gap-1 overflow-x-auto border-b border-line text-sm" aria-label="個股分頁">
-        {TABS.map((t) =>
-          ENABLED.has(t) ? (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              aria-current={tab === t ? 'page' : undefined}
-              className={`whitespace-nowrap px-3 py-2 ${tab === t ? 'border-b-2 border-brand font-medium text-brand' : 'text-ink-soft hover:text-ink'}`}
-            >
-              {t}
-            </button>
-          ) : (
-            <span key={t} title="之後的階段開放" className="cursor-not-allowed whitespace-nowrap px-3 py-2 text-ink-faint/60">
-              {t}
-            </span>
-          ),
-        )}
-      </nav>
+      <div className="relative">
+        <nav ref={tabsRef} className="tabs" aria-label="個股分頁">
+          {TABS.map((t) =>
+            ENABLED.has(t) ? (
+              <button key={t} onClick={() => setTab(t)} aria-current={tab === t ? 'page' : undefined} className="tab">
+                {t}
+              </button>
+            ) : (
+              <span key={t} title="之後的階段開放" className="tab cursor-not-allowed text-ink-faint/60 hover:text-ink-faint/60">
+                {t}
+              </span>
+            ),
+          )}
+        </nav>
+        {/* 右緣淡出:提示還有更多分頁可以左右滑 */}
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-paper to-transparent md:hidden" aria-hidden="true" />
+      </div>
 
       <div>
         <div className="space-y-5">
@@ -194,7 +200,10 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           ) : tab === '籌碼面' ? (
             <ChipsTabBody chips={chips} code={code} />
           ) : tab === '基本面' ? (
-            <FundamentalsTabBody fund={fund} industry={info.industry} />
+            <div className="space-y-5">
+              <FundamentalsTabBody fund={fund} industry={info.industry} />
+              <DividendsSection code={code} />
+            </div>
           ) : tab === 'AI 分析' ? (
             <AiTab code={code} name={info.name} industry={info.industry} chart={analysis.data ?? null} chips={chips.data ?? null} fund={fund.data ?? null} />
           ) : tab === '新聞' ? (
@@ -250,7 +259,7 @@ function Cell({ k, v, cls = '' }: { k: string; v: string; cls?: string }) {
 }
 
 function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; liveBar: ReturnType<typeof buildLiveBar> }) {
-  if (chart.loading) return <div className="card h-80 animate-pulse bg-paper" />;
+  if (chart.loading) return <div className="card h-80 skeleton" />;
   if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
   if (!chart.data || chart.data.bars.length === 0)
     return <div className="card p-5 text-sm text-ink-soft">這檔還沒有歷史日 K,無法計算技術指標。請先回補資料。</div>;
@@ -280,7 +289,7 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
 }
 
 function PatternTabBody({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; liveBar: ReturnType<typeof buildLiveBar> }) {
-  if (chart.loading) return <div className="card h-80 animate-pulse bg-paper" />;
+  if (chart.loading) return <div className="card h-80 skeleton" />;
   if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
   if (!chart.data || chart.data.bars.length < 30)
     return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足,無法判斷型態(至少需要約 30 個交易日)。</div>;
@@ -288,7 +297,7 @@ function PatternTabBody({ chart, liveBar }: { chart: ReturnType<typeof useChartD
 }
 
 function ChipsTabBody({ chips, code }: { chips: ReturnType<typeof useChipData>; code: string }) {
-  if (chips.loading) return <div className="card h-80 animate-pulse bg-paper" />;
+  if (chips.loading) return <div className="card h-80 skeleton" />;
   if (chips.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chips.error}</div>;
   if (!chips.data || !chips.data.summary)
     return (
@@ -300,7 +309,7 @@ function ChipsTabBody({ chips, code }: { chips: ReturnType<typeof useChipData>; 
 }
 
 function FundamentalsTabBody({ fund, industry }: { fund: ReturnType<typeof useFundamentalData>; industry: string | null }) {
-  if (fund.loading) return <div className="card h-80 animate-pulse bg-paper" />;
+  if (fund.loading) return <div className="card h-80 skeleton" />;
   if (fund.error) return <div className="card p-5 text-sm text-up">讀取失敗:{fund.error}</div>;
   if (!fund.data || (fund.data.series.length === 0 && fund.data.revenue.length === 0))
     return (
@@ -312,7 +321,7 @@ function FundamentalsTabBody({ fund, industry }: { fund: ReturnType<typeof useFu
 }
 
 function TrendTabBody({ chart }: { chart: ReturnType<typeof useChartData> }) {
-  if (chart.loading) return <div className="card h-80 animate-pulse bg-paper" />;
+  if (chart.loading) return <div className="card h-80 skeleton" />;
   if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
   if (!chart.data || chart.data.bars.length < 30)
     return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足,無法計算轉折與通道(至少需要約 30 個交易日)。</div>;
@@ -320,7 +329,7 @@ function TrendTabBody({ chart }: { chart: ReturnType<typeof useChartData> }) {
 }
 
 function ChartPatternTabBody({ chart }: { chart: ReturnType<typeof useChartData> }) {
-  if (chart.loading) return <div className="card h-80 animate-pulse bg-paper" />;
+  if (chart.loading) return <div className="card h-80 skeleton" />;
   if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
   if (!chart.data || chart.data.bars.length < 60)
     return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足,無法辨識價格形態(至少需要約 60 個交易日)。</div>;

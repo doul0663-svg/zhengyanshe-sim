@@ -2,11 +2,11 @@
 
 import dynamic from 'next/dynamic';
 import { TARGET_PRICE_DISCLAIMER } from '@zys/shared';
-import { fmtInt, fmtPct, fmtPrice, trendColor } from '@/lib/format';
+import { fmtInt, fmtPct, fmtPrice, fmtYmd, trendColor } from '@/lib/format';
 import type { FundamentalData } from '@/lib/useFundamentalData';
 import { SignalCards } from './SignalCards';
 
-const loading = () => <div className="card h-72 animate-pulse bg-paper" />;
+const loading = () => <div className="card h-72 skeleton" />;
 const RiverChart = dynamic(() => import('./FundamentalCharts').then((m) => m.RiverChart), { ssr: false, loading });
 const RevenueChart = dynamic(() => import('./FundamentalCharts').then((m) => m.RevenueChart), { ssr: false, loading });
 
@@ -49,7 +49,7 @@ function ValuationCards({ data, industry }: { data: FundamentalData; industry: s
     <section className="card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">估值</h2>
-        <p className="text-xs text-ink-faint">{l ? `${l.date} 收盤` : '尚無資料'}{industry ? ` · ${industry}` : ''}</p>
+        <p className="text-xs text-ink-faint">{l ? `${fmtYmd(l.date)} 收盤` : '尚無資料'}{industry ? ` · ${industry}` : ''}</p>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
         <Cell k="本益比(倍)" v={l?.pe == null ? '— 虧損或無資料' : l.pe.toFixed(2)} />
@@ -80,7 +80,8 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
         )}
         {t.status === 'ok' && (
           <>
-            <div className="grid grid-cols-3 gap-3 text-center">
+            {/* 手機:三張橫向的列(名稱在左、價格在右),避免三格並排時數字互相疊住;≥sm:三欄置中 */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:text-center">
               {(
                 [
                   ['保守', t.low, `P20 · ${t.p20!.toFixed(1)} 倍`],
@@ -88,11 +89,16 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
                   ['樂觀', t.high, `P80 · ${t.p80!.toFixed(1)} 倍`],
                 ] as const
               ).map(([name, v, sub]) => (
-                <div key={name} className="rounded-md border border-line p-3">
-                  <p className="label">{name}</p>
-                  <p className="num mt-1 text-xl font-medium">{fmtPrice(v)}</p>
-                  <p className={`num text-xs ${trendColor(diff(v))}`}>{diff(v) === null ? '' : `距收盤 ${fmtPct(diff(v))}`}</p>
-                  <p className="mt-1 text-xs text-ink-faint">{sub}</p>
+                <div key={name} className="flex items-center justify-between gap-3 rounded-md border border-line p-3 sm:block">
+                  <div className="text-left sm:text-center">
+                    <p className="label">{name}</p>
+                    <p className="text-xs text-ink-faint sm:hidden">{sub}</p>
+                  </div>
+                  <div className="text-right sm:text-center">
+                    <p className="num whitespace-nowrap text-xl font-medium sm:mt-1">{fmtPrice(v)}</p>
+                    <p className={`num text-xs ${trendColor(diff(v))}`}>{diff(v) === null ? '' : `距收盤 ${fmtPct(diff(v))}`}</p>
+                    <p className="mt-1 hidden text-xs text-ink-faint sm:block">{sub}</p>
+                  </div>
                 </div>
               ))}
             </div>

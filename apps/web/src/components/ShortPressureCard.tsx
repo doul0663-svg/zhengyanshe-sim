@@ -28,7 +28,7 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
   }, [data, volume]);
 
   if (error) return <section className="card p-5 text-sm text-amber-700">當沖與借券資料載入失敗:{error}</section>;
-  if (!view) return <div className="card h-40 animate-pulse bg-paper" />;
+  if (!view) return <div className="card h-40 skeleton" />;
   if (view.ratio.length === 0 && view.sbl.length === 0) {
     return (
       <section className="card space-y-2 p-5 sm:p-6">

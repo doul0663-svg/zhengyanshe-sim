@@ -14,6 +14,7 @@ interface Announcement {
   name: string;
   date: string;
   subject: string;
+  detail?: string;
 }
 interface Data {
   announcements: Announcement[];
@@ -61,7 +62,7 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
   }, [code, name]);
 
   if (error) return <div className="card p-5 text-sm text-amber-700">新聞載入失敗:{error}</div>;
-  if (!data) return <div className="card h-64 animate-pulse bg-paper" />;
+  if (!data) return <div className="card h-64 skeleton" />;
   return (
     <div className="space-y-4">
       <section className="card space-y-3 p-5 sm:p-6">
@@ -72,13 +73,25 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
           <ul className="divide-y divide-line/60 rounded-md border border-line/70">
             {data.announcements.map((a, i) => (
               <li key={i} className="px-4 py-2.5 text-[15px] leading-7">
-                {a.subject}
-                <span className="ml-2 whitespace-nowrap text-[13px] text-ink-faint">(公開資訊觀測站,{fmtYmd(a.date)})</span>
+                {a.detail ? (
+                  <details>
+                    <summary className="cursor-pointer font-medium text-brand hover:underline">
+                      {a.subject}
+                      <span className="ml-2 whitespace-nowrap text-[13px] font-normal text-ink-faint">(公開資訊觀測站,{fmtYmd(a.date)})，點開看公告全文</span>
+                    </summary>
+                    <p className="mt-2 whitespace-pre-wrap rounded-md bg-paper px-3 py-2 text-[14px] leading-6 text-ink-soft">{a.detail}</p>
+                  </details>
+                ) : (
+                  <>
+                    {a.subject}
+                    <span className="ml-2 whitespace-nowrap text-[13px] text-ink-faint">(公開資訊觀測站,{fmtYmd(a.date)})</span>
+                  </>
+                )}
               </li>
             ))}
           </ul>
         )}
-        <p className="text-[13px] leading-5 text-ink-faint">官方公告,來源為證交所與櫃買中心公開資料,只含最近一個公布日,完整內容請到公開資訊觀測站查詢。</p>
+        <p className="text-[13px] leading-5 text-ink-faint">官方公告,來源為證交所與櫃買中心公開資料,只含最近一個公布日,點標題可展開公告全文；歷史公告請到<a href="https://mops.twse.com.tw/mops/#/web/t05sr01_1" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">公開資訊觀測站</a>查詢。</p>
       </section>
 
       <section className="card space-y-3 p-5 sm:p-6">

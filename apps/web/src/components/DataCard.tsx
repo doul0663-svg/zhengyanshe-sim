@@ -33,9 +33,9 @@ export function DataCard({
     <section className="card p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <h3 className="text-base font-bold">{title}</h3>
-        <p className="flex flex-wrap items-center gap-2 text-xs text-ink-faint">
+        <p className="flex flex-wrap items-center gap-2 text-caption text-ink-mute">
           {dataDate ? <span>資料日 {fmtYmd(dataDate)}</span> : <span>尚無資料</span>}
-          {stale && <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800">尚未更新:停在 {md(dataDate!)}</span>}
+          {stale && <span className="chip-warn">尚未更新：停在 {md(dataDate!)}</span>}
           {updated && <span>更新於 {updated}</span>}
         </p>
       </div>

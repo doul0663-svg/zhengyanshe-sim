@@ -8,7 +8,7 @@ import type { ChartData } from '@/lib/useChartData';
 
 const TrendChart = dynamic(() => import('./TrendChart').then((m) => m.TrendChart), {
   ssr: false,
-  loading: () => <div className="card h-96 animate-pulse bg-paper" />,
+  loading: () => <div className="card h-96 skeleton" />,
 });
 
 const SENSITIVITY = [

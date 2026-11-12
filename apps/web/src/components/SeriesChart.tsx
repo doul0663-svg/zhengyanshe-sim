@@ -13,6 +13,7 @@ import {
 import { useEffect, useMemo, useRef } from 'react';
 import { ChartFrame } from './ChartFrame';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a'; // 台股慣例:紅漲
 const DOWN = '#168a5c'; // 綠跌
@@ -81,11 +82,13 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
 
     let total = 0;
     let first = true;
+    let detachTip = () => {};
     for (const s of seriesRef.current) {
       if (s.kind === 'candle') {
         const c = chart.addSeries(CandlestickSeries, { upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN, priceLineVisible: false });
         c.setData(s.data.map((d) => ({ ...d, time: d.time as Time })));
         total = Math.max(total, s.data.length);
+        detachTip = attachCloseTip(host, chart, s.data.map((d) => ({ time: d.time, close: d.close })));
         if (first) refLinesRef.current.forEach((r) => c.createPriceLine({ price: r.value, color: '#8a94a6', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
       } else if (s.kind === 'line') {
         const l = chart.addSeries(LineSeries, { color: s.color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
@@ -107,6 +110,7 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
       (w.__zysSeriesCharts ??= {})[title] = chart;
     }
     return () => {
+      detachTip();
       host.removeEventListener('wheel', guard, true);
       chart.remove();
     };

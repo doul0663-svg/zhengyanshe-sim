@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { aggregateIndustries, changePct, industryNet, netValue, squarify, type FlowMode, type HeatStock, type IndustryAgg, type Rect } from '@zys/shared';
 import { useHeatmap } from '@/lib/useHeatmap';
 import { fmtUpdated } from '@/lib/useFreshness';
+import { fmtYmd } from '@/lib/format';
 import { ChartFrame } from './ChartFrame';
 
 type Mode = 'change' | FlowMode;
@@ -16,8 +17,6 @@ const MODES: { key: Mode; label: string }[] = [
   { key: 'dealer', label: '自營商' },
 ];
 
-const W = 1000;
-const H = 640;
 const NEUTRAL = [226, 230, 236];
 const UP = [214, 58, 58]; // 台股慣例:紅=漲/買超
 const DOWN = [22, 138, 92]; // 綠=跌/賣超
@@ -48,27 +47,20 @@ function industryColor(a: IndustryAgg, mode: Mode): string {
 
 const PAD = 3;
 const MAX_ZOOM = 8;
+const HEAD = 20; // 產業標題列的高度(縮放倍率 1 時的像素)
 
 interface VB { x: number; y: number; w: number; h: number }
-const FULL_VB: VB = { x: 0, y: 0, w: W, h: H };
-/** 縮放後不能拖出圖外;寬度限制在 1/MAX_ZOOM ~ 全圖 */
-function clampVb(v: VB): VB {
-  const w = Math.min(W, Math.max(W / MAX_ZOOM, v.w));
-  const h = w * (H / W);
-  return { w, h, x: Math.min(W - w, Math.max(0, v.x)), y: Math.min(H - h, Math.max(0, v.y)) };
-}
-const HEAD = 18;
 
 interface Tile {
   key: string;
   rect: Rect;
   title: string;
   fill: string;
-  label?: string;
-  sub?: string;
+  label: string;
+  sub: string;
 }
 
-function layout(industries: IndustryAgg[], mode: Mode) {
+function layout(industries: IndustryAgg[], mode: Mode, W: number, H: number) {
   const groups: { key: string; rect: Rect; label: string; sub: string; fill: string }[] = [];
   const tiles: Tile[] = [];
   for (const g of squarify(industries.map((a) => ({ item: a, value: a.value })), { x: 0, y: 0, w: W, h: H })) {
@@ -95,32 +87,66 @@ function layout(industries: IndustryAgg[], mode: Mode) {
   return { groups, tiles };
 }
 
-/** 全市場熱力圖:方塊大小 = 成交金額;顏色 = 漲跌幅,或法人買賣超占成交金額的比例(紅=買超/上漲、綠=賣超/下跌)。 */
-export function MarketHeatmap() {
-  const { data, error } = useHeatmap();
-  const [mode, setMode] = useState<Mode>('change');
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+/** 中文字約一個字寬 = 字級;英數字較窄,取 0.6。依方塊寬度截短,放不下就回傳空字串 */
+function fit(text: string, widthPx: number, fontPx: number): string {
+  const w = (ch: string) => (/[⺀-鿿＀-￯]/.test(ch) ? fontPx : fontPx * 0.6);
+  let used = 0;
+  let out = '';
+  for (const ch of text) {
+    if (used + w(ch) > widthPx) return out.length >= 2 ? out.slice(0, -1) + '…' : '';
+    used += w(ch);
+    out += ch;
+  }
+  return out;
+}
+
+/** 熱力圖畫布:依實際螢幕寬度計算版面(1 單位 = 1 個螢幕像素),文字大小與截短都以螢幕像素為準,放大縮小時不會跑出方塊。 */
+function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mode: Mode; full: boolean }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [W, setW] = useState(0);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    setW(Math.floor(el.clientWidth));
+    const ro = new ResizeObserver(([e]) => setW(Math.floor(e!.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const wd = Math.max(280, W);
+  // 手機(窄螢幕)用直式比例,方塊才夠大、字才看得清楚;全螢幕依畫面高度
+  const winH = typeof window === 'undefined' ? 800 : window.innerHeight;
+  const H = full ? Math.round(Math.min(wd * 0.62, winH * 0.8)) : wd < 640 ? Math.round(wd * 1.35) : Math.round(wd * 0.64);
+  const FULL_VB: VB = useMemo(() => ({ x: 0, y: 0, w: wd, h: H }), [wd, H]);
   const [vb, setVb] = useState<VB>(FULL_VB);
+  useEffect(() => setVb(FULL_VB), [FULL_VB]);
   const vbRef = useRef(vb);
   vbRef.current = vb;
   const pts = useRef(new Map<number, { x: number; y: number }>());
-  const gesture = useRef<{ dist: number; vb: VB } | null>(null);
-  const k = W / vb.w; // 目前放大倍率
-  const zoomed = k > 1.01;
+  const gesture = useRef<{ dist: number } | null>(null);
+  const s = wd / vb.w; // 目前每個座標單位對應的螢幕像素(= 放大倍率)
+  const zoomed = s > 1.01;
 
+  const clampVb = (v: VB): VB => {
+    const w = Math.min(wd, Math.max(wd / MAX_ZOOM, v.w));
+    const h = w * (H / wd);
+    return { w, h, x: Math.min(wd - w, Math.max(0, v.x)), y: Math.min(H - h, Math.max(0, v.y)) };
+  };
   /** 以螢幕座標 (cx, cy) 為中心縮放 factor 倍 */
   const zoomAt = (svg: SVGSVGElement, cx: number, cy: number, factor: number) => {
     const r = svg.getBoundingClientRect();
     const cur = vbRef.current;
     const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
-    const w = Math.min(W, Math.max(W / MAX_ZOOM, cur.w / factor));
-    const h = w * (H / W);
+    const w = Math.min(wd, Math.max(wd / MAX_ZOOM, cur.w / factor));
+    const h = w * (H / wd);
     setVb(clampVb({ x: cur.x + cur.w * fx - w * fx, y: cur.y + cur.h * fy - h * fy, w, h }));
   };
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.current.size === 2) {
       const [a, b] = [...pts.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
-      gesture.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), vb: vbRef.current };
+      gesture.current = { dist: Math.hypot(a.x - b.x, a.y - b.y) };
     }
   };
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -148,8 +174,93 @@ export function MarketHeatmap() {
     if (pts.current.size < 2) gesture.current = null;
   };
 
+  const { groups, tiles } = useMemo(() => layout(industries, mode, wd, H), [industries, mode, wd, H]);
+
+  // 只畫目前看得到的方塊(放大時大幅減少要畫的數量)
+  const inView = (r: Rect) => r.x + r.w >= vb.x && r.x <= vb.x + vb.w && r.y + r.h >= vb.y && r.y <= vb.y + vb.h;
+
+  return (
+    <div ref={wrap} className="relative w-full">
+      {W > 0 && (
+        <>
+          <svg
+            width={wd}
+            height={H}
+            viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
+            className="block select-none"
+            style={{ touchAction: zoomed ? 'none' : 'pan-y' }}
+            role="img"
+            aria-label="全市場熱力圖"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onWheel={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) zoomAt(e.currentTarget, e.clientX, e.clientY, e.deltaY < 0 ? 1.25 : 0.8); }}
+            onDoubleClick={() => setVb(FULL_VB)}
+          >
+            {groups.filter((g) => inView(g.rect)).map((g) => (
+              <rect key={g.key} x={g.rect.x} y={g.rect.y} width={g.rect.w} height={g.rect.h} fill="#ffffff" stroke="#9aa5b5" strokeWidth={1 / s} />
+            ))}
+            {tiles.filter((t) => inView(t.rect)).map((t) => {
+              const wpx = t.rect.w * s, hpx = t.rect.h * s;
+              const fMain = clamp(wpx / 6, 10, 15);
+              const fSub = clamp(wpx / 8, 9, 12);
+              const label = hpx >= fMain * 1.7 ? fit(t.label, wpx - 6, fMain) : '';
+              const showSub = !!label && hpx >= fMain + fSub + 14 && fit(t.sub, wpx - 6, fSub) === t.sub;
+              const cx = t.rect.x + t.rect.w / 2, cy = t.rect.y + t.rect.h / 2;
+              return (
+                <g key={t.key}>
+                  <title>{t.title}</title>
+                  <rect x={t.rect.x} y={t.rect.y} width={t.rect.w} height={t.rect.h} fill={t.fill} stroke="#ffffff" strokeWidth={1 / s} />
+                  {label && (
+                    <text x={cx} y={cy + (showSub ? -2 : fMain * 0.35) / s} textAnchor="middle" fontSize={fMain / s} fill="#1f2937" style={{ pointerEvents: 'none' }}>
+                      {label}
+                    </text>
+                  )}
+                  {showSub && (
+                    <text x={cx} y={cy + (fSub + 2) / s} textAnchor="middle" fontSize={fSub / s} fill="#374151" style={{ pointerEvents: 'none' }}>
+                      {t.sub}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+            {groups.filter((g) => inView(g.rect)).map((g) => {
+              if (!(g.rect.h > HEAD + 16 && g.rect.w > 50)) return null;
+              const wpx = g.rect.w * s;
+              const fHead = clamp(HEAD * s * 0.6, 11, 16);
+              const both = `${g.label} ${g.sub}`;
+              const text = fit(both, wpx - 8, fHead) === both ? both : fit(g.label, wpx - 8, fHead);
+              const bandH = HEAD - 1;
+              return (
+                <g key={`h-${g.key}`} style={{ pointerEvents: 'none' }}>
+                  <rect x={g.rect.x + 1} y={g.rect.y + 1} width={g.rect.w - 2} height={bandH} fill={g.fill} />
+                  {text && (
+                    <text x={g.rect.x + 4 / s} y={g.rect.y + 1 + bandH / 2 + (fHead * 0.35) / s} fontSize={fHead / s} fontWeight={700} fill="#111827">
+                      {text}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+          <div className="absolute bottom-1 right-1 flex gap-1">
+            <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1.6); }} className="h-7 w-7 rounded border border-line bg-white/90 text-base leading-none" aria-label="放大">＋</button>
+            <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1 / 1.6); }} className="h-7 w-7 rounded border border-line bg-white/90 text-base leading-none" aria-label="縮小">－</button>
+            {zoomed && <button onClick={() => setVb(FULL_VB)} className="rounded border border-line bg-white/90 px-2 text-xs">還原</button>}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** 全市場熱力圖:方塊大小 = 成交金額;顏色 = 漲跌幅,或法人買賣超占成交金額的比例(紅=買超/上漲、綠=賣超/下跌)。 */
+export function MarketHeatmap() {
+  const { data, error } = useHeatmap();
+  const [mode, setMode] = useState<Mode>('change');
+
   const industries = useMemo(() => (data ? aggregateIndustries(data.stocks) : []), [data]);
-  const { groups, tiles } = useMemo(() => layout(industries, mode), [industries, mode]);
   const hasInst = !!data && data.stocks.some((s) => s.foreign !== null);
 
   // 資金流向摘要:產業買超/賣超前 3 名(法人資料齊全時)
@@ -166,7 +277,7 @@ export function MarketHeatmap() {
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">資金流向熱力圖{data ? <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {data.date} · 更新於 {fmtUpdated(data.computedAt)}</span> : null}</h2>
+        <h2 className="text-lg font-bold">資金流向熱力圖{data ? <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {fmtYmd(data.date)} · 更新於 {fmtUpdated(data.computedAt)}</span> : null}</h2>
         <div className="flex gap-1" role="tablist" aria-label="熱力圖顯示方式">
           {MODES.map((m) => (
             <button
@@ -191,58 +302,7 @@ export function MarketHeatmap() {
           <ChartFrame title="資金流向熱力圖">
             {(full) => (
               <div className="card overflow-hidden p-2">
-                <div className="relative">
-                <svg
-                  viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
-                  className="w-full select-none"
-                  style={{ maxHeight: full ? '80vh' : undefined, touchAction: zoomed ? 'none' : 'pan-y' }}
-                  role="img"
-                  aria-label="全市場熱力圖"
-                  onPointerDown={onPointerDown}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={onPointerUp}
-                  onWheel={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) zoomAt(e.currentTarget, e.clientX, e.clientY, e.deltaY < 0 ? 1.25 : 0.8); }}
-                  onDoubleClick={() => setVb(FULL_VB)}
-                >
-                  {groups.map((g) => (
-                    <g key={g.key}>
-                      <rect x={g.rect.x} y={g.rect.y} width={g.rect.w} height={g.rect.h} fill="#ffffff" stroke="#9aa5b5" strokeWidth={1} />
-                    </g>
-                  ))}
-                  {tiles.map((t) => (
-                    <g key={t.key}>
-                      <title>{t.title}</title>
-                      <rect x={t.rect.x} y={t.rect.y} width={t.rect.w} height={t.rect.h} fill={t.fill} stroke="#ffffff" strokeWidth={1} />
-                      {t.rect.w * k > 38 && t.rect.h * k > 22 && (
-                        <text x={t.rect.x + t.rect.w / 2} y={t.rect.y + t.rect.h / 2 - (t.rect.h * k > 34 ? 3 / k : -4 / k)} textAnchor="middle" fontSize={Math.max(8 / k, Math.min(14, t.rect.w / 5.5))} fill="#1f2937" style={{ pointerEvents: 'none' }}>
-                          {t.label}
-                        </text>
-                      )}
-                      {t.rect.w * k > 46 && t.rect.h * k > 34 && (
-                        <text x={t.rect.x + t.rect.w / 2} y={t.rect.y + t.rect.h / 2 + 11 / k} textAnchor="middle" fontSize={Math.max(8 / k, Math.min(12, t.rect.w / 7))} fill="#374151" style={{ pointerEvents: 'none' }}>
-                          {t.sub}
-                        </text>
-                      )}
-                    </g>
-                  ))}
-                  {groups.map((g) =>
-                    g.rect.h > HEAD + 16 && g.rect.w > 50 ? (
-                      <g key={`h-${g.key}`} style={{ pointerEvents: 'none' }}>
-                        <rect x={g.rect.x + 1} y={g.rect.y + 1} width={g.rect.w - 2} height={HEAD - 1} fill={g.fill} />
-                        <text x={g.rect.x + 5} y={g.rect.y + 13} fontSize={11} fontWeight={700} fill="#111827">
-                          {g.label} {g.sub}
-                        </text>
-                      </g>
-                    ) : null,
-                  )}
-                </svg>
-                <div className="absolute right-1 top-1 flex gap-1">
-                  <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1.6); }} className="h-7 w-7 rounded border border-line bg-white/90 text-base leading-none" aria-label="放大">＋</button>
-                  <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1 / 1.6); }} className="h-7 w-7 rounded border border-line bg-white/90 text-base leading-none" aria-label="縮小">－</button>
-                  {zoomed && <button onClick={() => setVb(FULL_VB)} className="rounded border border-line bg-white/90 px-2 text-xs">還原</button>}
-                </div>
-                </div>
+                <HeatCanvas industries={industries} mode={mode} full={full} />
               </div>
             )}
           </ChartFrame>

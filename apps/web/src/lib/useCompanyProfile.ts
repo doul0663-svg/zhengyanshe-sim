@@ -6,6 +6,15 @@ import { supabase } from './supabase/client';
 
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
+/** 持有本公司的上市櫃公司(反向查詢:別家公司財報的被投資公司表裡有本公司) */
+export interface ParentHolder {
+  parent_id: string;
+  name: string;
+  stake: number | null;
+  relation: string | null;
+  source_year: number;
+}
+
 export interface MarketInfo {
   code: string;
   name: string;
@@ -58,6 +67,7 @@ export function useCompanyProfile(code: string) {
   const [basic, setBasic] = useState<CompanyBasic | null>(null);
   const [profile, setProfile] = useState<CompanyProfileRow | null>(null);
   const [subs, setSubs] = useState<CompanySubsidiary[]>([]);
+  const [parents, setParents] = useState<ParentHolder[]>([]);
   const [market, setMarket] = useState<Map<string, MarketInfo>>(new Map());
   const [loading, setLoading] = useState(true);
   const [requested, setRequested] = useState(false);
@@ -68,6 +78,7 @@ export function useCompanyProfile(code: string) {
     setLoading(true);
     setRequested(false);
     setMarket(new Map());
+    setParents([]);
     (async () => {
       const [b, p, s] = await Promise.all([
         supabase.from('company_basic').select('*').eq('stock_id', code).maybeSingle(),
@@ -83,6 +94,20 @@ export function useCompanyProfile(code: string) {
       const subRows = rows.filter((r) => r.source_year === latest).map((r) => ({ ...r, stake: num(r.stake) }));
       setSubs(subRows);
       setLoading(false);
+
+      // 反向查詢:哪些上市櫃公司的財報列出本公司為子公司或轉投資(每家母公司只取最新年度)
+      try {
+        const { data: up } = await supabase.from('company_subsidiaries').select('parent_id, stake, relation, source_year').eq('sub_stock_id', code).order('source_year', { ascending: false });
+        const seen = new Set<string>();
+        const ups = ((up ?? []) as { parent_id: string; stake: unknown; relation: string | null; source_year: number }[]).filter((r) => (seen.has(r.parent_id) ? false : (seen.add(r.parent_id), true)));
+        if (ups.length > 0) {
+          const { data: pn } = await supabase.from('company_basic').select('stock_id, short_name').in('stock_id', ups.map((r) => r.parent_id));
+          const names = new Map((pn ?? []).map((r) => [r.stock_id as string, r.short_name as string]));
+          if (alive) setParents(ups.map((r) => ({ parent_id: r.parent_id, name: names.get(r.parent_id) ?? r.parent_id, stake: num(r.stake), relation: r.relation, source_year: r.source_year })).sort((a, b) => (b.stake ?? -1) - (a.stake ?? -1)));
+        }
+      } catch {
+        /* 反向查詢失敗就不顯示 */
+      }
 
       // 市場資訊:本公司與列出的上市櫃子公司/轉投資(失敗不影響其他內容)
       try {
@@ -110,5 +135,5 @@ export function useCompanyProfile(code: string) {
     setRequested(true);
   }, [code]);
 
-  return { basic, profile, subs, market, loading, requested, error, request };
+  return { basic, profile, subs, parents, market, loading, requested, error, request };
 }

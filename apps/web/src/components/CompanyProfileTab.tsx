@@ -10,8 +10,8 @@ type State = ReturnType<typeof useCompanyProfile>;
  * 沒有敘述內容時顯示「詳細資料尚未建立」與「申請建立」按鈕;敘述內容是 draft 時,上方標示「AI 草稿,尚未核對」。
  */
 export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCodes: Set<string>; industry?: string | null }) {
-  const { basic, profile, subs, market, loading, requested, error, request } = state;
-  if (loading) return <div className="card h-64 animate-pulse bg-paper" />;
+  const { basic, profile, subs, parents, market, loading, requested, error, request } = state;
+  if (loading) return <div className="card h-64 skeleton" />;
 
   if (!basic && !profile) {
     return (
@@ -34,7 +34,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
         <p className="rounded-md bg-paper px-4 py-3 text-[13px] leading-6 text-ink-soft">內容已由社內核對。仍整理自公開資料,可能過時,請以公司公告與財報為準。</p>
       )}
 
-      <CompanyProfileView basic={basic} profile={profile} subs={subs} market={market} knownCodes={knownCodes} />
+      <CompanyProfileView basic={basic} profile={profile} subs={subs} parents={parents} market={market} knownCodes={knownCodes} />
 
       {!profile && (
         <div className="card p-6 text-[15px] leading-7 text-ink-soft">

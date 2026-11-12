@@ -15,7 +15,11 @@ const RUNNER_KEY = '__runner__';
 /** 同時排隊與處理中的工作上限,避免有人一直按而塞爆佇列 */
 const MAX_OPEN_JOBS = 30;
 /** 每人每天可以「新產生」幾次分析(讀快取、讀別人問過的不算) */
-const DAILY_LIMIT = 10;
+const DAILY_LIMIT = 5;
+/** 全社每天「新產生」的總上限(一般分析加客製問題合計),不論人數多少都有天花板,保護管理員的 Claude 額度與電腦處理時間 */
+const GLOBAL_DAILY_LIMIT = 120;
+/** 記錄全社次數用的固定代號(放在 ai_usage 裡,不是真的使用者) */
+const GLOBAL_USER = '00000000-0000-0000-0000-000000000000';
 const MAX_QUESTION = 200;
 const MAX_SOURCE = 100;
 /** 快取鍵格式,例:market:2026-10-19 / stock:2026-10-19:2330 / rel:2026-10-19:2330 / rel:2026-10-19:2330:q1a2b3c4d5e(客製問題) */
@@ -87,10 +91,16 @@ export async function POST(request: Request) {
 
   // 2. 已經在排隊或處理中:不重複排、不扣次數
   const { data: job } = await db.from('ai_jobs').select('status').eq('cache_key', key).maybeSingle();
-  if (job && (job.status === 'pending' || job.status === 'running') && !body.force) return json({ status: job.status, key, runner: await runnerAlive(db) });
+  if (job && (job.status === 'pending' || job.status === 'running') && !body.force) return json({ status: job.status, key, runner: await runnerAlive(db), queue: await queueAhead(db, key) });
+
+  // 2.5 站內「代跑」(用管理員電腦上的 AI)只開放管理員。一般會員改用「複製提示詞」交給自己的 AI,所以不會消耗管理員的額度;
+  // 同時也讓一般會員無法送出自訂的簡報內容給管理員電腦上的 AI,或用 force 覆蓋共用快取。
+  if (!unlimited) return json({ error: 'admin_only', message: '站內 AI 分析目前只開放管理員。請使用「用你自己的 AI」：複製提示詞，貼到你自己的 Claude、ChatGPT 或 Gemini。' }, 403);
 
   // 3. 額度與佇列上限
   const used = await usageToday(db, userId);
+  const globalUsed = await usageToday(db, GLOBAL_USER);
+  if (!unlimited && globalUsed >= GLOBAL_DAILY_LIMIT) return json({ error: 'global_limit', message: `今天全社的 AI 分析總量(${GLOBAL_DAILY_LIMIT} 次)已經用完,請明天再試。已有的結果與別人問過的問題仍可閱讀。` }, 429);
   if (!unlimited && used >= DAILY_LIMIT) return json({ error: 'limit', message: `今天的 ${DAILY_LIMIT} 次分析額度已經用完,明天(台北時間 00:00)重新計算。已有的結果與別人問過的問題仍可閱讀。` }, 429);
   const { count } = await db.from('ai_jobs').select('cache_key', { count: 'exact', head: true }).in('status', ['pending', 'running']).neq('cache_key', RUNNER_KEY);
   if ((count ?? 0) >= MAX_OPEN_JOBS) return json({ error: 'busy', message: '目前排隊的分析太多,請稍後再試' }, 429);
@@ -124,6 +134,7 @@ export async function POST(request: Request) {
   });
   if (error) return json({ error: 'db', message: '排隊失敗,請稍後再試(若持續發生請通知管理員)' }, 500);
   await db.from('ai_usage').upsert({ user_id: userId, day: today(), count: used + 1 }, { onConflict: 'user_id,day' });
+  await db.from('ai_usage').upsert({ user_id: GLOBAL_USER, day: today(), count: globalUsed + 1 }, { onConflict: 'user_id,day' });
   if (question) {
     const code = key.split(':')[2] ?? '';
     const row = { cache_key: key, code, day: today(), question, answer: null, user_id: userId };
@@ -131,7 +142,7 @@ export async function POST(request: Request) {
     // 「資訊來源」欄位還沒建立(SQL 編號 27 尚未執行)時,先不存來源,問題照常收進去
     if (withSource.error) await db.from('ai_questions').upsert(row, { onConflict: 'cache_key' });
   }
-  return json({ status: 'pending', key, runner: await runnerAlive(db), used: used + 1, limit: DAILY_LIMIT, unlimited });
+  return json({ status: 'pending', key, runner: await runnerAlive(db), queue: await queueAhead(db, key), used: used + 1, limit: DAILY_LIMIT, unlimited });
 }
 
 export async function GET(request: Request) {
@@ -140,6 +151,13 @@ export async function GET(request: Request) {
   const { data: auth } = await session.auth.getUser();
   if (!auth.user) return json({ error: 'unauthorized', message: '請先登入' }, 401);
   const db = createAdminClient();
+
+  // 分析程式(管理員電腦)有沒有在跑:/api/ai-analysis?runner=1
+  if (url.searchParams.get('runner') !== null) {
+    const { data: hb } = await db.from('ai_jobs').select('updated_at').eq('cache_key', RUNNER_KEY).maybeSingle();
+    const age = hb?.updated_at ? Math.round((Date.now() - new Date(hb.updated_at as string).getTime()) / 1000) : null;
+    return json({ alive: age !== null && age * 1000 < RUNNER_ALIVE_MS, ageSeconds: age });
+  }
 
   // 近期外資與法人目標價、看法的媒體報導(標題與連結):/api/ai-analysis?reports=3533&name=嘉澤
   const reportsFor = url.searchParams.get('reports');
@@ -191,7 +209,15 @@ export async function GET(request: Request) {
     if (key.includes(':q')) await db.from('ai_questions').update({ answer: hit.content }).eq('cache_key', key).is('answer', null);
     return json({ status: 'done', content: hit.content, cached: false, model: hit.model });
   }
-  return json({ status: job?.status ?? 'missing', runner: await runnerAlive(db) });
+  return json({ status: job?.status ?? 'missing', runner: await runnerAlive(db), queue: job?.status === 'pending' || job?.status === 'running' ? await queueAhead(db, key) : 0 });
+}
+
+/** 這個工作前面還有幾個工作(排隊中或處理中,依建立時間);0 代表輪到它了或正在處理 */
+async function queueAhead(db: Admin, key: string): Promise<number> {
+  const { data: me } = await db.from('ai_jobs').select('created_at').eq('cache_key', key).maybeSingle();
+  if (!me?.created_at) return 0;
+  const { count } = await db.from('ai_jobs').select('cache_key', { count: 'exact', head: true }).in('status', ['pending', 'running']).neq('cache_key', RUNNER_KEY).neq('cache_key', key).lt('created_at', me.created_at as string);
+  return count ?? 0;
 }
 
 async function runnerAlive(db: Admin): Promise<boolean> {

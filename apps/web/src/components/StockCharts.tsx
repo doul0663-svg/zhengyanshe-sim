@@ -21,6 +21,7 @@ import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a'; // 台股:紅漲
 const DOWN = '#168a5c'; // 綠跌
@@ -183,6 +184,7 @@ export function StockCharts({
           if (param.time && pickRef.current) pickRef.current(String(param.time));
         });
         chart.subscribeCrosshairMove((param) => setHoverDate(param.time ? String(param.time) : null));
+        cleanups.push(attachCloseTip(el, chart, data.bars.map((b) => ({ time: b.date, close: b.close }))));
 
         (['ma5', 'ma10', 'ma20', 'ma60'] as const).forEach((k) => {
           const s = chart.addSeries(LineSeries, { color: COLORS[k], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null });

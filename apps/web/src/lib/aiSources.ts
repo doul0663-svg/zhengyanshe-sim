@@ -9,6 +9,8 @@ interface Mops {
   name: string;
   date: string;
   subject: string;
+  /** 官方公告的「說明」全文(開放資料有提供) */
+  detail?: string;
 }
 
 async function getJson(url: string): Promise<Record<string, string>[]> {
@@ -32,11 +34,11 @@ export async function fetchAnnouncements(codes: string[]): Promise<Mops[]> {
   const out: Mops[] = [];
   for (const r of tse) {
     const code = (r['公司代號'] ?? '').trim();
-    if (want.has(code)) out.push({ code, name: r['公司名稱'] ?? '', date: rocToIso(r['發言日期'] ?? ''), subject: oneLine(r['主旨 '] ?? r['主旨'] ?? '') });
+    if (want.has(code)) out.push({ code, name: r['公司名稱'] ?? '', date: rocToIso(r['發言日期'] ?? ''), subject: oneLine(r['主旨 '] ?? r['主旨'] ?? ''), detail: (r['說明'] ?? '').trim() });
   }
   for (const r of otc) {
     const code = (r['SecuritiesCompanyCode'] ?? '').trim();
-    if (want.has(code)) out.push({ code, name: r['CompanyName'] ?? '', date: rocToIso(r['發言日期'] ?? ''), subject: oneLine(r['主旨'] ?? '') });
+    if (want.has(code)) out.push({ code, name: r['CompanyName'] ?? '', date: rocToIso(r['發言日期'] ?? ''), subject: oneLine(r['主旨'] ?? ''), detail: (r['說明'] ?? '').trim() });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
 }

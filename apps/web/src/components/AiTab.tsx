@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { REL_VERSION, US_INDICES, buildGlobalSection, buildRelativeSection, buildStockBrief, type Signal } from '@zys/shared';
+import { REL_SYSTEM_PROMPT, REL_VERSION, US_INDICES, buildGlobalSection, buildRelativeSection, buildStockBrief, type Signal } from '@zys/shared';
 import { fmtYmd } from '@/lib/format';
 import { supabase } from '@/lib/supabase/client';
 import type { ChartData } from '@/lib/useChartData';
@@ -23,16 +23,16 @@ interface Qa {
 }
 
 const sleep = (ms: number) => new Promise((res) => setTimeout(res, ms));
-type Wait = (status: string, runner: boolean | undefined) => void;
+type Wait = (status: string, runner: boolean | undefined, queue?: number) => void;
 
 /** 排進佇列,再每 3 秒問一次進度,直到分析程式(電腦上的 Claude Code)把結果寫回來 */
 async function callApi(payload: { key: string } & Record<string, unknown>, onWait: Wait, onUsage: (used: number, limit: number) => void): Promise<Result> {
   const res = await fetch('/api/ai-analysis', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
-  const j = (await res.json().catch(() => ({}))) as { status?: string; content?: string; cached?: boolean; message?: string; runner?: boolean; key?: string; used?: number; limit?: number };
+  const j = (await res.json().catch(() => ({}))) as { status?: string; content?: string; cached?: boolean; message?: string; runner?: boolean; key?: string; used?: number; limit?: number; queue?: number };
   if (!res.ok) throw new Error(j.message ?? `分析失敗(${res.status})`);
   if (typeof j.used === 'number' && typeof j.limit === 'number') onUsage(j.used, j.limit);
   if (j.status === 'done' && j.content) return { content: j.content, cached: Boolean(j.cached) };
-  onWait(j.status ?? 'pending', j.runner);
+  onWait(j.status ?? 'pending', j.runner, j.queue);
   const key = j.key ?? payload.key;
 
   const started = Date.now();
@@ -40,10 +40,10 @@ async function callApi(payload: { key: string } & Record<string, unknown>, onWai
     await sleep(3000);
     if (Date.now() - started > 8 * 60_000) throw new Error('等待超過 8 分鐘,分析程式可能沒有在執行。請確認管理員的電腦有開機並執行分析程式,稍後再按一次。');
     const r = await fetch(`/api/ai-analysis?key=${encodeURIComponent(key)}`);
-    const g = (await r.json().catch(() => ({}))) as { status?: string; content?: string; message?: string; runner?: boolean };
+    const g = (await r.json().catch(() => ({}))) as { status?: string; content?: string; message?: string; runner?: boolean; queue?: number };
     if (g.status === 'done' && g.content) return { content: g.content, cached: false };
     if (g.status === 'error') throw new Error(g.message ?? 'AI 處理失敗');
-    onWait(g.status ?? 'pending', g.runner);
+    onWait(g.status ?? 'pending', g.runner, g.queue);
   }
 }
 
@@ -105,17 +105,75 @@ async function loadExtras(code: string, chips: ChipData | null, lastClose: numbe
   };
 }
 
-function Rich({ text }: { text: string }) {
+interface NewsLink {
+  title: string;
+  link: string;
+}
+
+const norm = (s: string) => s.replace(/[\s「」『』()（）:：,，、.。\-—]/g, '');
+
+/** 依標題文字找出對應的新聞連結(AI 只寫標題與出處,連結由畫面補上,避免 AI 抄錯網址) */
+function findLink(line: string, links: NewsLink[]): NewsLink | null {
+  const title = norm(line.replace(/^[-*•]\s*/, '').split(/[(（]/)[0] ?? '');
+  if (title.length < 6) return null;
+  return links.find((l) => norm(l.title).includes(title.slice(0, 14)) || title.includes(norm(l.title).slice(0, 14))) ?? null;
+}
+
+/** 把「(資料)」「(推測)」這類每句都出現的依據標示,換成小標記;完整解釋只在文末寫一次 */
+function Marks({ text }: { text: string }) {
+  const parts = text.split(/([(（](?:資料|推測)[^)）]*[)）])/);
+  return (
+    <>
+      {parts.map((p, i) => {
+        const m = /^[(（](資料|推測)[^)）]*[)）]$/.exec(p);
+        if (!m) return <span key={i}>{p}</span>;
+        const data = m[1] === '資料';
+        return (
+          <sup key={i} title={p.slice(1, -1)} className={`mx-0.5 rounded px-1 text-[11px] font-medium ${data ? 'bg-slate-100 text-slate-500' : 'bg-amber-100 text-amber-700'}`}>
+            {data ? '資' : '推'}
+          </sup>
+        );
+      })}
+    </>
+  );
+}
+
+function Rich({ text, links = [] }: { text: string; links?: NewsLink[] }) {
   const blocks = text.split('\n');
+  const hasMarks = /[(（](資料|推測)/.test(text);
+  let inNews = false;
   return (
     <div className="space-y-3 text-[15px] leading-7">
       {blocks.map((line, i) => {
         const t = line.trim();
         if (!t) return null;
-        if (t.startsWith('## ')) return <h3 key={i} className="pt-3 text-lg font-bold text-ink">{t.slice(3)}</h3>;
-        if (/^[-*•]\s/.test(t) || /^\d+[.、]\s/.test(t)) return <p key={i} className="pl-4 text-ink">{t}</p>;
-        return <p key={i} className="text-ink">{t.replace(/\*\*/g, '')}</p>;
+        const h = /^#{1,4}\s+(.*)$/.exec(t);
+        if (h) {
+          inNews = /近期消息/.test(h[1] ?? '');
+          return <h3 key={i} className="border-b border-line/70 pb-1 pt-4 text-xl font-bold text-ink">{h[1]}</h3>;
+        }
+        if (/^[-*•]\s/.test(t) || /^\d+[.、]\s/.test(t)) {
+          const hit = inNews ? findLink(t, links) : null;
+          if (hit) {
+            const idx = t.search(/[(（]/);
+            const title = (idx > 0 ? t.slice(0, idx) : t).replace(/^[-*•]\s*/, '');
+            const rest = idx > 0 ? t.slice(idx) : '';
+            return (
+              <p key={i} className="pl-4 text-ink">
+                ・<a href={hit.link} target="_blank" rel="noopener noreferrer" className="text-brand underline-offset-2 hover:underline">{title}</a>
+                <span className="text-[13px] text-ink-faint">{rest}</span>
+              </p>
+            );
+          }
+          return <p key={i} className="pl-4 text-ink"><Marks text={t} /></p>;
+        }
+        return <p key={i} className="text-ink"><Marks text={t.replace(/\*\*/g, '')} /></p>;
       })}
+      {hasMarks && (
+        <p className="border-t border-line/70 pt-3 text-[13px] leading-6 text-ink-faint">
+          標記說明:<sup className="mx-0.5 rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-500">資</sup>= 依據程式算出的數據或官方資料;<sup className="mx-0.5 rounded bg-amber-100 px-1 text-[11px] font-medium text-amber-700">推</sup>= AI 的推論,可能有誤,請對照各分頁的數據(把游標移到標記上可看到原本的註記)。
+        </p>
+      )}
     </div>
   );
 }
@@ -129,9 +187,21 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
   const [result, setResult] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [wait, setWait] = useState<{ status: string; runner?: boolean } | null>(null);
+  const [wait, setWait] = useState<{ status: string; runner?: boolean; queue?: number } | null>(null);
   const [question, setQuestion] = useState('');
   const [source, setSource] = useState('');
+  // 近期消息的連結:AI 的分析文字只寫標題與出處,連結由畫面依標題補上
+  const [newsLinks, setNewsLinks] = useState<NewsLink[]>([]);
+  useEffect(() => {
+    let alive = true;
+    void fetch(`/api/stock-news?code=${encodeURIComponent(code)}&name=${encodeURIComponent(name)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ media: NewsLink[]; reports: NewsLink[] }>) : null))
+      .then((j) => alive && j && setNewsLinks([...j.reports, ...j.media]))
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [code, name]);
   const [usage, setUsage] = useState<{ used: number; limit: number; unlimited?: boolean } | null>(null);
   const [qa, setQa] = useState<Qa[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -187,17 +257,8 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
     };
   }, [lastDate, code]);
 
-  const run = async (force: boolean) => {
-    if (!chart || chart.bars.length < 30) {
-      setError('這檔的日 K 資料不足 30 個交易日,無法分析。');
-      return;
-    }
-    setError(null);
-    setResult(null);
-    setBusy(true);
-    const q = question.trim();
-    setAsked(q);
-    try {
+  /** 把這檔最新的資料整理成簡報文字(站內分析與「複製提示詞」共用) */
+  const prepare = async (chart: ChartData) => {
       const last = chart.bars.at(-1)!;
       const ex = await loadExtras(code, chips, last.close);
       const signals: Signal[] = [...chart.signals, ...(chips?.signals ?? []), ...(fund?.signals ?? [])];
@@ -225,18 +286,81 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
           : null,
       });
       const rel = buildRelativeSection({ code, name, bars: chart.bars, idxBars: ex.idxBars, capitalYi: ex.capitalYi, marketCapYi: ex.marketCapYi, holders: ex.holders, dayTrade: ex.dayTrade, sbl: ex.sbl, market: ex.market });
+      return { last, brief: [rel, ex.globalText, stockBrief].filter(Boolean).join('\n\n') };
+  };
+
+  // 用自己的 AI:把規則、最新資料、新聞標題與使用者的需求組成一段提示詞,複製後貼到自己的 Claude、ChatGPT 或 Gemini
+  const [copied, setCopied] = useState<'overview' | 'question' | null>(null);
+  const [copying, setCopying] = useState(false);
+  const copyPrompt = async (mode: 'overview' | 'question') => {
+    if (!chart || chart.bars.length < 30) {
+      setError('這檔的日 K 資料不足 30 個交易日,無法整理。');
+      return;
+    }
+    setError(null);
+    setCopying(true);
+    try {
+      const { brief } = await prepare(chart);
+      const q = question.trim();
+      const src = source.trim();
+      let titles = newsLinks;
+      if (titles.length === 0) {
+        // 新聞還沒載入完就點了複製:當場抓一次(最多等 12 秒,抓不到就不放新聞)
+        try {
+          const r = await fetch(`/api/stock-news?code=${encodeURIComponent(code)}&name=${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(12_000) });
+          if (r.ok) {
+            const j = (await r.json()) as { media: NewsLink[]; reports: NewsLink[] };
+            titles = [...j.reports, ...j.media];
+          }
+        } catch {
+          /* 沒有新聞就只放資料 */
+        }
+      }
+      const news = titles.slice(0, 10).map((n) => `- ${n.title}`).join('\n');
+      const task = mode === 'question' && q
+        ? `【我的疑問】\n${q}\n${src ? `【我的資訊來源】${src}\n` : ''}請對照上面的資料回答：資料支持、不支持或無法判斷，並說明理由；不要預測價格。`
+        : '請對這檔做整體統整，並給出你自己的看法。';
+      const text = [
+        `以下是你要遵守的角色與規則：\n${REL_SYSTEM_PROMPT}`,
+        `【這檔的資料（由網站程式算好）】\n${brief}`,
+        news ? `【近期新聞標題（只有標題）】\n${news}` : '',
+        `【我的需求】\n${task}`,
+        '回答之後我可能會繼續追問，請沿用同樣的規則。',
+      ].filter(Boolean).join('\n\n');
+      await navigator.clipboard.writeText(text);
+      setCopied(mode);
+      setTimeout(() => setCopied(null), 4000);
+    } catch (e) {
+      setError(e instanceof Error && e.name === 'NotAllowedError' ? '瀏覽器不允許自動複製，請改用電腦版 Chrome 或 Safari，或檢查瀏覽器的剪貼簿權限。' : '整理提示詞失敗，請稍後再試。');
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  const run = async (force: boolean) => {
+    if (!chart || chart.bars.length < 30) {
+      setError('這檔的日 K 資料不足 30 個交易日,無法分析。');
+      return;
+    }
+    setError(null);
+    setResult(null);
+    setBusy(true);
+    const q = question.trim();
+    setAsked(q);
+    try {
+      const { last, brief } = await prepare(chart);
       const r = await callApi(
         {
           layer: 'rel',
           key: `rel${REL_VERSION}:${last.date}:${code}`,
-          brief: [rel, ex.globalText, stockBrief].filter(Boolean).join('\n\n'),
+          brief,
           keywords: [name, code, ...(industry ? [industry] : [])],
           codes: [code],
           question: q || undefined,
           source: q ? source.trim() || undefined : undefined,
           force,
         },
-        (status, runner) => setWait({ status, runner }),
+        (status, runner, queue) => setWait({ status, runner, queue }),
         (used, limit) => setUsage((u) => ({ used, limit, unlimited: u?.unlimited })),
       );
       setResult(r);
@@ -281,7 +405,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
             onChange={(e) => setQuestion(e.target.value.slice(0, 200))}
             rows={3}
             disabled={busy}
-            placeholder="例如:我聽說這家公司明年有新合約,請對照資料看看目前的籌碼與估值是否支持這個說法。"
+            placeholder="例如：最近外資連續賣超，這是短期現象，還是趨勢轉變？請對照資料說明。"
             className="w-full rounded-md border border-line px-3 py-2 text-[15px] leading-7"
           />
           {question.trim() && (
@@ -298,20 +422,43 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
             </div>
           )}
           <p className="text-[13px] leading-5 text-ink-faint">
-            你提供的消息或看法,AI 會連同你標示的來源一起引用,並對照資料說明支持、不支持或無法判斷,不會預測價格。問題最多 200 字({question.length}/200),問過的問題與來源會匿名收進下方「大家問過的問題」,只保留一週。
+            你提供的消息或看法,AI 會連同你標示的來源一起引用,並對照資料說明支持、不支持或無法判斷,不會預測價格。問題最多 200 字({question.length}/200)。
+            {isAdmin ? '站內分析時，問過的問題與來源會匿名收進下方「大家問過的問題」，只保留一週。' : '用你自己的 AI 時，問題只會留在你的 AI 裡，不會存進站內。'}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button onClick={() => run(false)} disabled={busy || !chart} className="rounded-md bg-brand px-5 py-2 text-[15px] font-medium text-white disabled:opacity-50">
-            {busy ? '分析中…' : question.trim() ? '送出問題' : result ? '重新讀取' : '產生一般分析'}
-          </button>
-          {result && !busy && (
-            <button onClick={() => run(true)} className="rounded-md border border-line bg-white px-3 py-2 text-sm text-ink-soft hover:bg-paper" title="忽略今天的快取、重新請 AI 分析(會用掉一次額度)">
-              強制重寫
+        {isAdmin && (
+          <div className="flex flex-wrap items-center gap-3">
+            <button onClick={() => run(false)} disabled={busy || !chart} className="rounded-md bg-brand px-5 py-2 text-[15px] font-medium text-white disabled:opacity-50">
+              {busy ? '分析中…' : question.trim() ? '送出問題' : result ? '重新讀取' : '產生一般分析'}
             </button>
-          )}
-          {usage?.unlimited && <span className="text-[13px] text-ink-faint">管理員不限次數</span>}
-          {usage && !usage.unlimited && <span className="text-[13px] text-ink-faint">今天還有 <span className="num font-medium text-ink">{left}</span> / {usage.limit} 次(新產生才算;讀今天已有的結果不扣次數)</span>}
+            {result && !busy && (
+              <button onClick={() => run(true)} className="rounded-md border border-line bg-white px-3 py-2 text-sm text-ink-soft hover:bg-paper" title="忽略今天的快取、重新請 AI 分析">
+                強制重寫
+              </button>
+            )}
+            <span className="text-[13px] text-ink-faint">管理員專用：由你的電腦代跑，不限次數</span>
+          </div>
+        )}
+        <div className="space-y-3 rounded-md bg-paper p-4">
+          <p className="text-[15px] font-medium">用你自己的 AI（不消耗站內額度）</p>
+          <p className="text-[14px] leading-6 text-ink-soft">
+            按下按鈕，網站會把這檔最新的資料、分析規則和你的問題整理成一段提示詞並複製起來。到你自己的 AI（Claude、ChatGPT、Gemini 都可以）貼上，就能得到整體統整或疑問的解答，之後還可以接著追問。
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => copyPrompt('overview')} disabled={copying || !chart} className="rounded-md bg-brand px-4 py-2 text-[15px] font-medium text-white disabled:opacity-50">
+              {copying ? '整理中…' : '複製「整體統整」提示詞'}
+            </button>
+            <button onClick={() => copyPrompt('question')} disabled={copying || !chart || !question.trim()} title={question.trim() ? '' : '請先在上面寫下你的疑問'} className="rounded-md border border-line bg-white px-4 py-2 text-[15px] text-ink hover:bg-paper disabled:opacity-50">
+              複製「我的疑問」提示詞
+            </button>
+          </div>
+          <p className="text-[14px] leading-6 text-ink-soft">
+            開啟：
+            <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" className="mx-1 text-brand hover:underline">Claude</a>
+            <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" className="mx-1 text-brand hover:underline">ChatGPT</a>
+            <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" className="mx-1 text-brand hover:underline">Gemini</a>
+          </p>
+          {copied && <p role="status" className="text-[14px] text-down">已複製，請到你的 AI 貼上。</p>}
         </div>
       </section>
 
@@ -319,7 +466,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
 
       {busy && (
         <div className="space-y-1 text-sm text-ink-faint">
-          <p>{wait?.status === 'running' ? 'AI 正在整理(約 1 分鐘)…' : wait ? '已排隊,等待處理…' : '正在整理這檔與大盤的資料…'}</p>
+          <p>{wait?.status === 'running' ? 'AI 正在整理(約 1 分鐘)…' : wait ? (wait.queue ? `已排隊:前面還有 ${wait.queue} 個,預估約等 ${wait.queue + 1} 分鐘` : '已排隊,馬上輪到你…') : '正在整理這檔與大盤的資料…'}</p>
           {wait && wait.runner === false && <p className="text-amber-700">分析程式目前沒有在執行(管理員的電腦要開著並執行分析程式)。</p>}
         </div>
       )}
@@ -328,7 +475,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
         <>
           <section className="card p-5 sm:p-6">
             {asked && <p className="mb-3 rounded-md bg-paper px-3 py-2 text-[15px] leading-7">你的問題:{asked}</p>}
-            <Rich text={result.content} />
+            <Rich text={result.content} links={newsLinks} />
           </section>
           <p className="text-[13px] leading-5 text-ink-faint">
             {result.cached ? '本頁內容來自今天的快取。' : ''}本內容由 AI 依程式算出的數據與公開新聞標題整理,只供學習,不構成投資建議;AI 可能出錯或遺漏,請回頭對照各分頁的數據。「相對大盤」的計算只描述過去的關係,不預測未來。
@@ -366,7 +513,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
                                   <span className="mt-0.5 block text-[13px] text-ink-faint">資訊來源:{q.source || '未標示'}</span>
                                 </summary>
                                 <div className="mt-3 border-t border-line/60 pt-3">
-                                  <Rich text={q.answer} />
+                                  <Rich text={q.answer} links={q.code === code ? newsLinks : []} />
                                   {isAdmin && (
                                     <button onClick={() => hide(q.id)} className="mt-3 text-[13px] text-up hover:underline">
                                       隱藏這則(管理員)

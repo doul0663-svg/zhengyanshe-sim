@@ -8,7 +8,7 @@ import type { ChartData } from '@/lib/useChartData';
 
 const StockCharts = dynamic(() => import('./StockCharts').then((m) => m.StockCharts), {
   ssr: false,
-  loading: () => <div className="card h-80 animate-pulse bg-paper" />,
+  loading: () => <div className="card h-80 skeleton" />,
 });
 
 const DIR: Record<Signal['direction'], { bar: string; chip: string }> = {

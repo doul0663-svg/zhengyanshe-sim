@@ -8,13 +8,14 @@ import { fmtYmd, fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } fr
 import { isStale, useQuotes, type Quote } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useHeatmap } from '@/lib/useHeatmap';
+import { BIG_PRICE_CLASS, BigPrice, ChangeLine } from '@/components/PriceDisplay';
 import { useWatchlist } from '@/lib/useWatchlist';
 import { usePolling } from '@/lib/hooks';
 import { useIndexChart } from '@/lib/useIndexChart';
 
 const StockCharts = dynamic(() => import('@/components/StockCharts').then((m) => m.StockCharts), {
   ssr: false,
-  loading: () => <div className="h-64 animate-pulse rounded-md bg-paper" />,
+  loading: () => <div className="h-64 skeleton" />,
 });
 
 interface Base {
@@ -71,17 +72,16 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面(現貨、期貨、比較)→</Link>
+          <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面<span className="hidden sm:inline">(現貨、期貨、比較)</span>→</Link>
           {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-amber-700">報價更新延遲</span>}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
-          <p className={`num text-3xl font-medium ${trendColor(idxChange)}`}>{fmtPrice(price)}</p>
-          <p className={`num text-sm ${trendColor(idxChange)}`}>
-            {fmtSigned(idxChange)}
-            {idxChange !== null && prevClose ? `(${fmtPct((idxChange / prevClose) * 100)})` : ''}
+          <p className={`${BIG_PRICE_CLASS} !text-[2rem] sm:!text-[2.5rem] ${trendColor(idxChange)}`} style={{ letterSpacing: 0 }}>
+            <BigPrice value={price} />
           </p>
-          <p className="text-xs text-ink-faint">
-            {useLive ? `盤中即時 · 更新 ${live?.quote_time ?? '—'}` : official ? `${md(official.date)} 官方收盤(收盤後約 14:30 自動更新;盤中即時報價需開啟手機報價程式)` : '尚無資料'}
+          <ChangeLine change={idxChange} pct={idxChange !== null && prevClose ? (idxChange / prevClose) * 100 : null} />
+          <p className="w-full text-caption text-ink-mute sm:w-auto">
+            {useLive ? `盤中即時 · 更新 ${live?.quote_time ?? '—'}` : official ? <>{md(official.date)} 官方收盤<span className="hidden sm:inline">(收盤後約 14:30 自動更新;盤中即時報價需開啟手機報價程式)</span></> : '尚無資料'}
           </p>
         </div>
         {indexChart.data && (
@@ -158,7 +158,7 @@ function Rankings({ stocks, date, loading }: { stocks: HeatStock[] | undefined; 
     <section className="space-y-3">
       <h2 className="text-lg font-bold">
         市場排行
-        {date && <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {date} · 上市股,成交金額 1 億元以上</span>}
+        {date && <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {fmtYmd(date)} · 上市股,成交金額 1 億元以上</span>}
       </h2>
       {loading && <p className="text-sm text-ink-faint">載入中…</p>}
       {!loading && !lists && <p className="text-sm text-ink-soft">尚無排行資料(每個交易日收盤後更新)。</p>}

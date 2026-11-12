@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { CompanyBasic, CompanyProfileRow, CompanySubsidiary } from '@zys/shared';
 import { fmtPct, fmtPrice, trendColor } from '@/lib/format';
-import type { MarketInfo } from '@/lib/useCompanyProfile';
+import type { MarketInfo, ParentHolder } from '@/lib/useCompanyProfile';
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -39,12 +39,14 @@ export function CompanyProfileView({
   basic,
   profile,
   subs,
+  parents = [],
   market,
   knownCodes,
 }: {
   basic: CompanyBasic | null;
   profile: CompanyProfileRow | null;
   subs: CompanySubsidiary[];
+  parents?: ParentHolder[];
   market: Map<string, MarketInfo>;
   knownCodes?: Set<string>;
 }) {
@@ -109,12 +111,30 @@ export function CompanyProfileView({
         </Section>
       )}
 
-      {(profile || subs.length > 0) && (
+      {(profile || subs.length > 0 || parents.length > 0) && (
         <Section title="子公司與轉投資" hint={`只列在證交所、櫃買上市櫃的公司${subs[0] ? `;依 ${subs[0].source_year} 年度合併財報附註整理` : ''}`}>
           <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[7rem_1fr]">
             <dt className="label">所屬集團</dt>
             <dd>{profile?.group_name ?? <Empty>查無所屬特定集團</Empty>}</dd>
           </dl>
+          {parents.length > 0 && (
+            <div className="rounded-md bg-paper px-4 py-3">
+              <p className="label mb-1">母公司（持有本公司的上市櫃公司）</p>
+              <ul className="space-y-1">
+                {parents.map((p) => (
+                  <li key={p.parent_id}>
+                    {link(p.parent_id, p.name)}
+                    <span className="num ml-1.5 text-[13px] text-ink-faint">{p.parent_id}</span>
+                    <span className="ml-2 text-ink-soft">
+                      {p.relation ?? ''}
+                      {p.stake !== null ? `,持股 ${p.stake.toFixed(2)}%` : ''}
+                    </span>
+                    <span className="ml-2 text-[13px] text-ink-faint">依 {p.source_year} 年度財報</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {subs.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px]">

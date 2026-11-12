@@ -6,12 +6,13 @@ import { FlowsCard } from '@/components/FxFlowsSection';
 import { MarketMarginCard } from '@/components/MarketMarginCard';
 import { SeriesChart, type SeriesSpec } from '@/components/SeriesChart';
 import { StatusStrip } from '@/components/StatusPanel';
+import { BIG_PRICE_CLASS, BigPrice, ChangeLine } from '@/components/PriceDisplay';
 import { fmtPct, fmtPrice, fmtSigned, fmtYmd, trendColor } from '@/lib/format';
 import { INDEX_KIND_LABEL, useIndexChart, type IndexKind } from '@/lib/useIndexChart';
 
 const StockCharts = dynamic(() => import('@/components/StockCharts').then((m) => m.StockCharts), {
   ssr: false,
-  loading: () => <div className="card h-80 animate-pulse bg-paper" />,
+  loading: () => <div className="card h-80 skeleton" />,
 });
 
 type Mode = IndexKind | 'compare';
@@ -74,12 +75,14 @@ export default function TaiexPage() {
           <h1 className="text-3xl font-bold">{mode === 'compare' ? '台指:加權指數與台指期比較' : `台指:${INDEX_KIND_LABEL[kind]}`}</h1>
         </div>
         {mode !== 'compare' && last && (
-          <div className="text-right">
-            <p className={`num text-4xl font-medium ${trendColor(change)}`}>{fmtPrice(last.close)}</p>
-            <p className={`num text-sm ${trendColor(change)}`}>
-              {change !== null ? `${fmtSigned(change)}(${pct !== null ? fmtPct(pct) : ''})` : '—'}
-              <span className="ml-2 text-ink-faint">{fmtYmd(last.date)} 收盤</span>
+          <div className="text-left sm:text-right">
+            <p className={`${BIG_PRICE_CLASS} ${trendColor(change)}`} style={{ letterSpacing: 0 }}>
+              <BigPrice value={last.close} />
             </p>
+            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 sm:justify-end">
+              <ChangeLine change={change} pct={pct} />
+              <span className="text-caption text-ink-mute">{fmtYmd(last.date)} 收盤</span>
+            </div>
           </div>
         )}
       </header>
@@ -111,7 +114,7 @@ export default function TaiexPage() {
           </div>
         )
       ) : main.loading ? (
-        <div className="card h-96 animate-pulse bg-paper" />
+        <div className="card h-96 skeleton" />
       ) : main.error ? (
         <div className="card p-5 text-sm text-up">讀取失敗:{main.error}</div>
       ) : !main.data ? (

@@ -16,6 +16,7 @@ import type { Bar, ChartPattern } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a';
 const DOWN = '#168a5c';
@@ -59,11 +60,13 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
       }
     };
     el.addEventListener('wheel', guard, { capture: true, passive: false });
+    const detachTip = attachCloseTip(el, chart, bars.map((b) => ({ time: b.date, close: b.close })));
 
     chart.timeScale().setVisibleLogicalRange(defaultRange(bars.length));
     if (process.env.NODE_ENV !== 'production') (window as unknown as { __zysCharts?: IChartApi[] }).__zysCharts = [chart];
 
     return () => {
+      detachTip();
       el.removeEventListener('wheel', guard, true);
       api.current = null;
       chart.remove();

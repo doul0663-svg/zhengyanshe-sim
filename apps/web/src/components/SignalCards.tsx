@@ -1,10 +1,13 @@
 import type { Signal } from '@zys/shared';
+import { fmtYmd } from '@/lib/format';
 
 const DIR: Record<Signal['direction'], { bar: string; chip: string }> = {
-  偏多: { bar: 'bg-up', chip: 'bg-red-50 text-up' },
-  偏空: { bar: 'bg-down', chip: 'bg-green-50 text-down' },
-  中性: { bar: 'bg-ink-faint', chip: 'bg-paper text-ink-soft' },
+  偏多: { bar: 'bg-up', chip: 'chip-up' },
+  偏空: { bar: 'bg-down', chip: 'chip-down' },
+  中性: { bar: 'bg-ink-faint', chip: 'chip-neutral' },
 };
+/** 方向符號:紅綠之外再給一個形狀線索,色盲也能分辨 */
+const SYM: Record<Signal['direction'], string> = { 偏多: '▲', 偏空: '▼', 中性: '－' };
 
 /** 訊號卡片:方向色塊 + 強度 + 為什麼這樣判斷 + 這個訊號的限制。台股慣例:偏多紅、偏空綠。 */
 export function SignalCards({ signals, date, title = '技術面訊號' }: { signals: Signal[]; date: string | null; title?: string }) {
@@ -16,7 +19,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">{title}</h2>
         <p className="text-xs text-ink-faint">
-          {date ? `依 ${date} 收盤資料計算` : '尚無資料'} · 偏多 {count('偏多')} · 偏空 {count('偏空')} · 中性 {count('中性')}
+          {date ? `依 ${fmtYmd(date)} 收盤資料計算` : '尚無資料'} · 偏多 {count('偏多')} · 偏空 {count('偏空')} · 中性 {count('中性')}
         </p>
       </div>
 
@@ -32,7 +35,9 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
               <div className="min-w-0 flex-1 space-y-2 p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-sans text-sm font-bold">{s.name}</h3>
-                  <span className={`rounded px-1.5 py-0.5 text-xs ${DIR[s.direction].chip}`}>{s.direction}</span>
+                  <span className={DIR[s.direction].chip}>
+                    {SYM[s.direction]} {s.direction}
+                  </span>
                   <span className="ml-auto text-xs text-ink-faint" aria-label={`強度 ${s.strength} / 3`}>
                     強度 {'●'.repeat(s.strength)}
                     <span className="text-line">{'●'.repeat(3 - s.strength)}</span>

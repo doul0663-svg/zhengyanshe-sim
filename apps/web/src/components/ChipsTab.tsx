@@ -15,7 +15,7 @@ import { SignalCards } from './SignalCards';
 
 const ChipCharts = dynamic(() => import('./ChipCharts').then((m) => m.ChipCharts), {
   ssr: false,
-  loading: () => <div className="card h-80 animate-pulse bg-paper" />,
+  loading: () => <div className="card h-80 skeleton" />,
 });
 
 const md = (d: string) => fmtYmd(d);
@@ -108,7 +108,7 @@ function UpdateInfo({ kind, date }: { kind: keyof typeof KINDS; date: string }) 
   return (
     <p className="rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
       <b className="text-ink">{cfg.name}</b>
-      <span className="mx-2 text-line">|</span>資料日 <span className="num">{date}</span>
+      <span className="mx-2 text-line">|</span>資料日 <span className="num">{fmtYmd(date)}</span>
       <span className="mx-2 text-line">|</span>系統最後更新 <span className="num">{updated ?? '—'}</span>
       <span className="mx-2 text-line">|</span>下次更新 {next}
       <span className="text-ink-faint">({cfg.pub};遇休市日順延)</span>
