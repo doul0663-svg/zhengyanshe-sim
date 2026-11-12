@@ -71,7 +71,7 @@ export function CompanyProfileView({
                 <p className="num mt-0.5 text-lg font-medium">{self.close != null ? fmtPrice(self.close) : '—'}</p>
               </div>
               <div>
-                <p className="label">較前一交易日</p>
+                <p className="label">較前日</p>
                 <p className={`num mt-0.5 text-lg font-medium ${trendColor(self.pct)}`}>{self.pct != null ? fmtPct(self.pct) : '—'}</p>
               </div>
               <div>

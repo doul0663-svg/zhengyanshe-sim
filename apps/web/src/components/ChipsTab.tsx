@@ -106,12 +106,23 @@ function UpdateInfo({ kind, date }: { kind: keyof typeof KINDS; date: string }) 
   else if (!isWeekend(p)) next = '今天的資料還沒公布,系統每小時會再檢查,公布後自動更新';
   else next = `${dayLabel(nextWeekday(p.date))} 約 ${cfg.slotText}`;
   return (
-    <p className="rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
-      <b className="text-ink">{cfg.name}</b>
-      <span className="mx-2 text-line">|</span>資料日 <span className="num">{fmtYmd(date)}</span>
-      <span className="mx-2 text-line">|</span>系統最後更新 <span className="num">{updated ?? '—'}</span>
-      <span className="mx-2 text-line">|</span>下次更新 {next}
-      <span className="text-ink-faint">({cfg.pub};遇休市日順延)</span>
-    </p>
+    <div className="card-inset space-y-2 text-body-sm">
+      <p className="font-medium text-ink">{cfg.name}</p>
+      <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-3">
+        <div>
+          <dt className="label">資料日</dt>
+          <dd className="num text-ink">{fmtYmd(date)}</dd>
+        </div>
+        <div>
+          <dt className="label">系統最後更新</dt>
+          <dd className="num text-ink">{updated ?? '—'}</dd>
+        </div>
+        <div>
+          <dt className="label">下次更新</dt>
+          <dd className="text-ink">{next}</dd>
+        </div>
+      </dl>
+      <p className="text-caption text-ink-mute">（{cfg.pub}；遇休市日順延）</p>
+    </div>
   );
 }

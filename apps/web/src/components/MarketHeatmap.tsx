@@ -183,6 +183,12 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
     <div ref={wrap} className="relative w-full">
       {W > 0 && (
         <>
+          {/* 工具列在圖的上方(右邊留位置給「全螢幕」鈕),不再疊在方塊上 */}
+          <div className="mb-1.5 flex items-center justify-end gap-1 pr-24">
+            <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1.6); }} className="btn-icon !h-8 !min-h-0 !w-8 !min-w-0 !px-0 text-base leading-none" aria-label="放大">＋</button>
+            <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1 / 1.6); }} className="btn-icon !h-8 !min-h-0 !w-8 !min-w-0 !px-0 text-base leading-none" aria-label="縮小">－</button>
+            {zoomed && <button onClick={() => setVb(FULL_VB)} className="btn-icon !h-8 !min-h-0 !min-w-0 !px-2 text-caption">還原</button>}
+          </div>
           <svg
             width={wd}
             height={H}
@@ -244,11 +250,6 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
               );
             })}
           </svg>
-          <div className="absolute bottom-1 right-1 flex gap-1">
-            <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1.6); }} className="h-7 w-7 rounded border border-line bg-white/90 text-base leading-none" aria-label="放大">＋</button>
-            <button onClick={(e) => { const svg = e.currentTarget.closest('.relative')!.querySelector('svg')!; const r = svg.getBoundingClientRect(); zoomAt(svg, r.left + r.width / 2, r.top + r.height / 2, 1 / 1.6); }} className="h-7 w-7 rounded border border-line bg-white/90 text-base leading-none" aria-label="縮小">－</button>
-            {zoomed && <button onClick={() => setVb(FULL_VB)} className="rounded border border-line bg-white/90 px-2 text-xs">還原</button>}
-          </div>
         </>
       )}
     </div>
@@ -276,16 +277,20 @@ export function MarketHeatmap() {
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">資金流向熱力圖{data ? <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {fmtYmd(data.date)} · 更新於 {fmtUpdated(data.computedAt)}</span> : null}</h2>
-        <div className="segmented max-w-full overflow-x-auto" role="tablist" aria-label="熱力圖顯示方式">
+      <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
+        <div>
+          <h2 className="text-h2">資金流向熱力圖</h2>
+          {data && <p className="text-caption text-ink-mute">資料日 {fmtYmd(data.date)} · 更新於 {fmtUpdated(data.computedAt)}</p>}
+        </div>
+        {/* 手機:五個切換鈕等寬排滿一列;≥sm:靠右的鈕群 */}
+        <div className="segmented flex w-full sm:inline-flex sm:w-auto" role="tablist" aria-label="熱力圖顯示方式">
           {MODES.map((m) => (
             <button
               key={m.key}
               role="tab"
               aria-selected={mode === m.key}
               onClick={() => setMode(m.key)}
-              className="shrink-0 whitespace-nowrap"
+              className="flex-1 whitespace-nowrap !px-1 text-[13px] sm:flex-none sm:!px-3 sm:text-sm"
             >
               {m.label}
             </button>

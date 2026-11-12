@@ -69,7 +69,8 @@ export default function DashboardPage() {
   const md = (d: string) => fmtYmd(d);
 
   return (
-    <div className="space-y-6">
+    // 電腦版(≥lg):左邊大盤 K 線、右邊自選股,排行榜橫跨整列;手機與平板維持單欄
+    <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
       <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面<span className="hidden sm:inline">(現貨、期貨、比較)</span>→</Link>
@@ -96,7 +97,9 @@ export default function DashboardPage() {
 
       <WatchlistSection watch={watch} base={base} quotes={q} closedToday={closedToday} today={nowParts.date} />
 
-      <Rankings stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
+      <div className="lg:col-span-2">
+        <Rankings stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
+      </div>
     </div>
   );
 }

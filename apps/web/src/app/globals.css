@@ -51,7 +51,7 @@
     @apply btn bg-brand text-white hover:bg-brand-dark;
   }
   .btn-secondary {
-    @apply btn bg-brand-soft text-brand hover:bg-[#dbe7f5];
+    @apply btn border border-brand/25 bg-brand-soft text-brand-dark hover:bg-[#dbe7f5];
   }
   .btn-ghost {
     @apply btn border border-line-strong bg-surface text-ink hover:bg-paper;

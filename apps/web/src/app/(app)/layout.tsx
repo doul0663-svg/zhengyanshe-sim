@@ -29,7 +29,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     // 手機底部有固定分頁列(約 56px),所以整頁底部要留空間,頁尾才不會被蓋住
-    <div className="flex min-h-screen flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex min-h-screen flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {/* 鍵盤使用者:第一個 Tab 會出現「跳到主要內容」 */}
       <a href="#main" className="sr-only z-50 rounded-md bg-brand px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         跳到主要內容

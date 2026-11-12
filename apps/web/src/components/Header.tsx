@@ -128,14 +128,14 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
 
   return (
     <>
-      <header className="z-20 border-b border-line bg-white/95 backdrop-blur md:sticky md:top-0">
-        <div className="mx-auto flex max-w-6xl items-center gap-x-6 gap-y-2 px-4 py-2 md:flex-wrap md:py-2.5">
-          <Link href="/" className="font-serif text-lg font-bold text-brand md:order-1">
+      <header className="z-20 border-b border-line bg-white/95 backdrop-blur lg:sticky lg:top-0">
+        <div className="mx-auto flex max-w-6xl items-center gap-x-6 gap-y-2 px-4 py-2 lg:flex-wrap lg:py-2.5">
+          <Link href="/" className="font-serif text-lg font-bold text-brand lg:order-1">
             {APP_NAME}
           </Link>
 
           {/* 電腦版:橫向導覽與搜尋框 */}
-          <nav className="hidden gap-1 text-sm md:order-2 md:flex" aria-label="主要導覽">
+          <nav className="hidden gap-1 text-sm lg:order-2 lg:flex" aria-label="主要導覽">
             {links.map((n) => (
               <Link key={n.href} href={n.href} className={`shrink-0 rounded-md px-3 py-1.5 ${isActive(n.href) ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}>
                 {n.label}
@@ -143,7 +143,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             ))}
           </nav>
 
-          <div ref={boxRef} className="relative hidden w-72 md:order-3 md:ml-auto md:block">
+          <div ref={boxRef} className="relative hidden w-72 lg:order-3 lg:ml-auto lg:block">
             <input
               className="input !py-2"
               placeholder="搜尋股票代號或名稱"
@@ -162,11 +162,11 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             {open && q.trim() && <ul className="card absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-auto shadow-pop">{searchList(go)}</ul>}
           </div>
 
-          <div className="ml-auto flex items-center gap-2 text-sm md:order-4 md:ml-0 md:gap-3">
+          <div className="ml-auto flex items-center gap-2 text-sm lg:order-4 lg:ml-0 lg:gap-3">
             <InstallButton />
             <TextSizeControl />
             <span className="hidden text-ink-soft lg:inline">{displayName}</span>
-            <button onClick={logout} className="hidden text-ink-mute hover:text-ink md:inline">
+            <button onClick={logout} className="hidden text-ink-mute hover:text-ink lg:inline">
               登出
             </button>
           </div>
@@ -174,7 +174,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
       </header>
 
       {/* 手機:底部固定分頁列(拇指就能點) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur md:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur lg:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <ul className="mx-auto grid max-w-md grid-cols-5">
           {BOTTOM_TABS.map((t) => (
             <li key={t.href}>
@@ -200,7 +200,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
       </nav>
 
       {sheet && (
-        <div className="fixed inset-0 z-[25] md:hidden" role="dialog" aria-modal="true" aria-label={sheet === 'search' ? '搜尋股票' : '更多'}>
+        <div className="fixed inset-0 z-[25] lg:hidden" role="dialog" aria-modal="true" aria-label={sheet === 'search' ? '搜尋股票' : '更多'}>
           <button className="absolute inset-0 bg-brand-deep/40" onClick={() => setSheet(null)} aria-label="關閉" />
           <div className="absolute inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] max-h-[70vh] overflow-y-auto rounded-t-xl bg-surface p-4 shadow-pop animate-fade-up">
             {sheet === 'search' ? (

@@ -53,11 +53,11 @@ export default function LoginPage() {
 
   return (
     <div className="brand-bg min-h-screen text-white">
-      <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-8 px-5 py-10 md:flex-row md:items-center md:gap-16">
+      <main className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center gap-8 px-5 py-10 md:flex-row md:items-center md:gap-20">
         <section className="md:w-1/2">
-          <BrandMark width={150} className="mb-5" />
+          <BrandMark width={170} className="mb-6" />
           <p className="text-caption tracking-widest text-white/60">東吳大學證券研習社</p>
-          <h1 className="mt-1.5 text-4xl font-bold leading-tight tracking-wider md:text-5xl">{APP_NAME}</h1>
+          <h1 className="mt-1.5 text-4xl font-bold leading-tight tracking-wider md:text-6xl">{APP_NAME}</h1>
           <p className="mt-3 text-body text-white/80">看盤、學習、思考。</p>
           <ul className="mt-5 hidden space-y-2.5 text-body-sm text-white/80 md:block">
             {POINTS.map((p) => (
@@ -71,7 +71,7 @@ export default function LoginPage() {
         </section>
 
         <section className="md:w-1/2">
-          <form onSubmit={submit} className="mx-auto max-w-sm overflow-hidden rounded-xl bg-surface text-ink shadow-pop">
+          <form onSubmit={submit} className="mx-auto max-w-md overflow-hidden rounded-xl bg-surface text-ink shadow-pop">
             <div className="flex border-b border-line text-sm" role="tablist">
               {(['login', 'register'] as const).map((m) => (
                 <button
@@ -144,7 +144,7 @@ export default function LoginPage() {
               </button>
             </div>
           </form>
-          <p className="mx-auto mt-4 max-w-sm text-center text-caption text-white/55">資料僅供學習參考，不構成投資建議。</p>
+          <p className="mx-auto mt-4 max-w-md text-center text-caption text-white/55">資料僅供學習參考，不構成投資建議。</p>
         </section>
       </main>
     </div>

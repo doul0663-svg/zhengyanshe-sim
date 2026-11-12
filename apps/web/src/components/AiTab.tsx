@@ -448,7 +448,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
             <button onClick={() => copyPrompt('overview')} disabled={copying || !chart} className="rounded-md bg-brand px-4 py-2 text-[15px] font-medium text-white disabled:opacity-50">
               {copying ? '整理中…' : '複製「整體統整」提示詞'}
             </button>
-            <button onClick={() => copyPrompt('question')} disabled={copying || !chart || !question.trim()} title={question.trim() ? '' : '請先在上面寫下你的疑問'} className="rounded-md border border-line bg-white px-4 py-2 text-[15px] text-ink hover:bg-paper disabled:opacity-50">
+            <button onClick={() => copyPrompt('question')} disabled={copying || !chart || !question.trim()} title={question.trim() ? '' : '請先在上面寫下你的疑問'} className="btn-secondary">
               複製「我的疑問」提示詞
             </button>
           </div>
