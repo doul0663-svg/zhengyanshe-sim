@@ -72,10 +72,10 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
         <h2 className="text-lg font-bold">模型目標價（本益比河流圖法）</h2>
       </div>
       <div className="space-y-4 p-5">
-        {t.status === 'loss_making' && <p className="text-sm text-ink-soft">這檔近四季合計虧損，<b>虧損公司不適用本益比法</b>,因此不計算模型目標價。</p>}
+        {t.status === 'loss_making' && <p className="text-sm text-ink-soft">這檔近四季合計虧損，<b>虧損公司不適用本益比法</b>，因此不計算模型目標價。</p>}
         {t.status === 'insufficient_data' && (
           <p className="text-sm text-ink-soft">
-            <b>資料不足</b>:過去一年中有效的本益比只有 {t.points} 筆，需要至少 240 筆才能計算百分位，因此不硬算模型目標價。常見原因是新上市，或近一年有一段時間虧損（虧損時本益比沒有值）。
+            <b>資料不足</b>：過去一年中有效的本益比只有 {t.points} 筆，需要至少 240 筆才能計算百分位，因此不硬算模型目標價。常見原因是新上市，或近一年有一段時間虧損（虧損時本益比沒有值）。
           </p>
         )}
         {t.status === 'ok' && (
@@ -111,7 +111,7 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
         <p className="rounded-md bg-warn-soft px-3 py-2 text-sm font-medium leading-relaxed text-warn">{TARGET_PRICE_DISCLAIMER}</p>
         <p className="text-xs leading-relaxed text-ink-mute">
           限制：只和自己過去一年的本益比比較，沒有考慮產業與景氣循環的位置；獲利大幅轉變（轉盈、轉虧、一次性損益）時，近四季 EPS 會失真；一年的歷史很短，百分位會隨期間漂移。
-          這個數字說明「如果本益比回到自己過去的某個水準，價格會是多少」,不是預測。
+          這個數字說明「如果本益比回到自己過去的某個水準，價格會是多少」，不是預測。
         </p>
       </div>
     </section>

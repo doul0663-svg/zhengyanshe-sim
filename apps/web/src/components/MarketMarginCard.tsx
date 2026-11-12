@@ -92,7 +92,7 @@ export function MarketMarginCard() {
         {rows.length >= 2 && <SeriesChart bare title="融資金額餘額（億元）" series={view.series} height={240} tight />}
         {rows.length >= 2 && <SeriesChart bare title="券資比（%）" series={view.ratioSeries} height={240} tight />}
       </div>
-      <p className="text-body-sm leading-5 text-ink-mute">來源：證交所信用交易統計（上市市場，盤後約 21:30 公布）;上櫃市場另有統計，本站目前未納入。</p>
+      <p className="text-body-sm leading-5 text-ink-mute">來源：證交所信用交易統計（上市市場，盤後約 21:30 公布）；上櫃市場另有統計，本站目前未納入。</p>
     </section>
   );
 }

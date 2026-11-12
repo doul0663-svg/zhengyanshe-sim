@@ -51,7 +51,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
         </div>
         <p className="mt-2 text-sm text-ink-soft">
           {statuses.length} 項指標中：
-          <b className="mx-1 text-up">{s.bull} 項偏多</b>、<b className="mx-1 text-down">{s.bear} 項偏空</b>、{s.neutral} 項中性。
+          <b className="text-up">{s.bull} 項偏多</b>、<b className="text-down">{s.bear} 項偏空</b>、{s.neutral} 項中性。
           綜合來看{' '}
           <b className={OVERALL_CLS[s.overall]}>{s.overall === '訊號分歧' ? '各指標訊號分歧，沒有一致方向' : `指標傾向${s.overall}`}</b>。
         </p>
@@ -71,7 +71,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
               <p className="num text-xs text-ink-soft">{x.reading}</p>
               <p className="text-sm leading-relaxed">{x.explanation}</p>
               <p className="text-xs leading-relaxed text-ink-mute">
-                <span className="font-medium text-stamp">限制：</span>
+                <span className="font-medium text-warn">限制：</span>
                 {x.limitation}
               </p>
             </div>

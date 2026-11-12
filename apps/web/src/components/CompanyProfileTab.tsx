@@ -17,7 +17,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
     return (
       <div className="card p-6 text-body leading-7 text-ink-soft">
         <h2 className="mb-2 text-lg font-bold text-ink">這家公司的基本資料還沒有同步</h2>
-        公司基本資料每週由證交所、櫃買中心的公開資料自動同步，這檔可能是新上市櫃或不屬於一般公司（例如 ETF）,所以沒有資料。
+        公司基本資料每週由證交所、櫃買中心的公開資料自動同步，這檔可能是新上市櫃或不屬於一般公司（例如 ETF），所以沒有資料。
       </div>
     );
   }
@@ -31,7 +31,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
       {!profile && (
         <div className="card p-6 text-body leading-7 text-ink-soft">
           <h2 className="mb-2 text-lg font-bold text-ink">詳細資料尚未建立</h2>
-          這家公司還沒有「子公司與轉投資、產業地位與核心產品」的整理。按下「申請建立」,我們會依申請人數排序，每週處理。
+          這家公司還沒有「子公司與轉投資、產業地位與核心產品」的整理。按下「申請建立」，我們會依申請人數排序，每週處理。
           <div className="mt-3">
             <button onClick={request} disabled={requested} className="btn-primary disabled:opacity-60">
               {requested ? '已送出申請' : '申請建立'}
@@ -58,7 +58,7 @@ function DataNotice({ status }: { status?: string | null }) {
       {status === 'draft' && <p className="mt-2 text-body-sm">以下「子公司與轉投資、產業地位與核心產品」由 AI 依官方年報與財報整理，可能有誤或過時，請以公司公告與財報為準。</p>}
       <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm">
         <li>
-          <b>資料來源：</b>公司基本資料取自證交所、櫃買中心的公開資料（每週日自動更新一次）;子公司、轉投資、產業地位與核心產品整理自公開資訊觀測站的最新年報與合併財報（通常一年更新一次）;股價與市值取自最近一個交易日的收盤價（每個交易日收盤後更新）。
+          <b>資料來源：</b>公司基本資料取自證交所、櫃買中心的公開資料（每週日自動更新一次）；子公司、轉投資、產業地位與核心產品整理自公開資訊觀測站的最新年報與合併財報（通常一年更新一次）；股價與市值取自最近一個交易日的收盤價（每個交易日收盤後更新）。
         </li>
         <li>
           <b>不是即時資料：</b>這一頁的內容可能是歷史數據，不代表公司目前的狀態。公司的董事長、持股、營收、子公司、市場地位隨時可能已經改變。

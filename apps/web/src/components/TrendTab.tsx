@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
 import { regressionChannel, supportResistance, zigzag } from '@zys/shared';
-import { fmtPct, fmtPrice, trendColor } from '@/lib/format';
+import { fmtPct, fmtPrice, fmtYmd, trendColor } from '@/lib/format';
 import type { ChartData } from '@/lib/useChartData';
 
 const TrendChart = dynamic(() => import('./TrendChart').then((m) => m.TrendChart), {
@@ -85,7 +85,7 @@ export function TrendTab({ data }: { data: ChartData }) {
           </div>
         </div>
         <p className="text-xs text-ink-mute">
-          敏感度是「價格從上一個極值反向走多少才算一個轉折」:數字越小，轉折越多、越細；數字越大，只留下大波段。沒有哪個設定是唯一正確的，多切換看看差異。
+          敏感度是「價格從上一個極值反向走多少才算一個轉折」：數字越小，轉折越多、越細；數字越大，只留下大波段。沒有哪個設定是唯一正確的，多切換看看差異。
         </p>
       </section>
 
@@ -93,7 +93,7 @@ export function TrendTab({ data }: { data: ChartData }) {
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="card space-y-2 p-5">
-          <h3 className="font-bold">趨勢通道(近 {Math.min(windowN, bars.length)} 日)</h3>
+          <h3 className="font-bold">趨勢通道（近 {Math.min(windowN, bars.length)} 日）</h3>
           {channel ? (
             <dl className="grid grid-cols-[7rem_1fr] gap-y-1.5 text-sm">
               <dt className="label">每日斜率</dt>
@@ -109,7 +109,7 @@ export function TrendTab({ data }: { data: ChartData }) {
             <p className="text-sm text-ink-soft">資料不足，無法計算。</p>
           )}
           <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-            <span className="font-medium text-stamp">限制：</span>
+            <span className="font-medium text-warn">限制：</span>
             通道是過去價格的統計描述，不是未來的邊界。價格不是直線，R² 低時通道的意義很小；不同的天數會得到很不同的通道。價格跌出下軌或衝出上軌，不代表一定反轉或延續。
           </p>
         </section>
@@ -141,7 +141,7 @@ export function TrendTab({ data }: { data: ChartData }) {
             </table>
           )}
           <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-            <span className="font-medium text-stamp">限制：</span>
+            <span className="font-medium text-warn">限制：</span>
             價位是把已確認的轉折高低點依價格相近（1.5% 內）歸納而來，是一個區間而不是精確的一點；價格突破後，原本的壓力有時會變成支撐，反之亦然。碰觸次數受選取的期間影響很大。
           </p>
         </section>
@@ -155,7 +155,7 @@ export function TrendTab({ data }: { data: ChartData }) {
           <ul className="flex flex-wrap gap-2 text-sm">
             {[...pivots].reverse().slice(0, 6).map((p) => (
               <li key={p.index} className="rounded-md border border-line px-3 py-1.5">
-                <span className="num text-ink-soft">{p.date}</span>
+                <span className="num text-ink-soft">{fmtYmd(p.date)}</span>
                 <span className={`ml-2 font-medium ${p.type === 'high' ? 'text-up' : 'text-down'}`}>{p.type === 'high' ? '高點' : '低點'}</span>
                 <span className="num ml-2">{fmtPrice(p.price)}</span>
                 {!p.confirmed && <span className="ml-2 text-xs text-warn">未確認</span>}
@@ -164,8 +164,8 @@ export function TrendTab({ data }: { data: ChartData }) {
           </ul>
         )}
         <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-          <span className="font-medium text-stamp">限制：</span>
-          轉折點要等價格反向走超過門檻之後才能確認，所以只能事後看見，不能拿來即時預測；最後一個轉折「未確認」,會隨新價格改變位置。
+          <span className="font-medium text-warn">限制：</span>
+          轉折點要等價格反向走超過門檻之後才能確認，所以只能事後看見，不能拿來即時預測；最後一個轉折「未確認」，會隨新價格改變位置。
         </p>
       </section>
 

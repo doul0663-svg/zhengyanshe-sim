@@ -45,7 +45,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
                 </div>
                 <p className="text-sm leading-relaxed text-ink-soft">{s.explanation}</p>
                 <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-                  <span className="font-medium text-stamp">限制：</span>
+                  <span className="font-medium text-warn">限制：</span>
                   {s.limitation}
                 </p>
               </div>

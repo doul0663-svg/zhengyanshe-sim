@@ -34,7 +34,7 @@ export function FxCard() {
             <span className={`num text-2xl font-medium ${trendColor(change)}`}>{last ? last.close.toFixed(3) : '—'}</span>
             <span className={`num text-sm ${trendColor(change)}`}>{change !== null && prev ? `${change >= 0 ? '+' : '−'}${Math.abs(change).toFixed(3)}(${change >= 0 ? '+' : '−'}${Math.abs((change / prev.close) * 100).toFixed(2)}%)${change > 0 ? ' 新台幣貶值' : change < 0 ? ' 新台幣升值' : ''}` : ''}</span>
           </div>
-          {spec ? <><SeriesChart bare tight title="美元兌新台幣" series={[spec]} height={360} />{chg && <SeriesChart bare tight title="每日變動" series={[chg]} height={200} />}{hi !== null && lo !== null && <p className="mt-2 text-xs text-ink-mute">近 {recent.length} 個交易日區間 {lo.toFixed(2)}–{hi.toFixed(2)},高低差 {(hi - lo).toFixed(2)} 元(約 {(((hi - lo) / lo) * 100).toFixed(1)}%)。匯率本來就是低波動商品，單日變動多在幾分錢，所以下方另畫每日變動，放大看漲跌。</p>}</> : <p className="text-sm text-ink-mute">尚無資料</p>}
+          {spec ? <><SeriesChart bare tight title="美元兌新台幣" series={[spec]} height={360} />{chg && <SeriesChart bare tight title="每日變動" series={[chg]} height={200} />}{hi !== null && lo !== null && <p className="mt-2 text-xs text-ink-mute">近 {recent.length} 個交易日區間 {lo.toFixed(2)}–{hi.toFixed(2)}，高低差 {(hi - lo).toFixed(2)} 元（約 {(((hi - lo) / lo) * 100).toFixed(1)}%）。匯率本來就是低波動商品，單日變動多在幾分錢，所以下方另畫每日變動，放大看漲跌。</p>}</> : <p className="text-sm text-ink-mute">尚無資料</p>}
         </>
       )}
     </DataCard>

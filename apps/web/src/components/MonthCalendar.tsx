@@ -278,15 +278,14 @@ export function MonthCalendar() {
               </li>
             ))}
             <li className="flex items-center gap-1.5">
-              <span className="num inline-block rounded-full bg-brand px-1.5 text-white" aria-hidden="true">今</span>
-              今天
+              <span className="inline-block rounded-full bg-brand px-2 text-white">今天</span>
             </li>
           </ul>
         </section>
       </div>
 
       <section className="card p-4">
-        <h2 className="mb-2 text-base font-bold">{day.slice(0, 4)} {day.slice(5, 7)}/{day.slice(8, 10)}(週{WD[new Date(`${day}T00:00:00Z`).getUTCDay()]})</h2>
+        <h2 className="mb-2 text-base font-bold">{day.slice(0, 4)} {day.slice(5, 7)}/{day.slice(8, 10)}（週{WD[new Date(`${day}T00:00:00Z`).getUTCDay()]}）</h2>
         {picked.length === 0 ? (
           <p className="text-sm text-ink-soft">這天沒有勾選項目的事件。</p>
         ) : (
@@ -306,7 +305,7 @@ export function MonthCalendar() {
           </ul>
         )}
         <p className="mt-3 text-xs leading-relaxed text-ink-mute">
-          ★ 是高重要性。時間為台北時間，美國夏令與冬令時間切換時會差 1 小時。美國經濟數據的日期來自美國勞工統計局（非農、CPI）、經濟分析局（GDP、PCE）與聯準會（FOMC）公布的時程；PPI 的官方時程來源擋掉自動讀取，暫未列入。財報日期來自 Nasdaq 財報日曆（第三方，非官方）,公司可能更改日期，請以公司公告為準。「台股」是法規訂的月營收申報截止日，不是各公司實際公布日。詳細清單每一行的「加到 Google 行事曆」可以把那一筆加進你的行事曆。
+          ★ 是高重要性。時間為台北時間，美國夏令與冬令時間切換時會差 1 小時。美國經濟數據的日期來自美國勞工統計局（非農、CPI）、經濟分析局（GDP、PCE）與聯準會（FOMC）公布的時程；PPI 的官方時程來源擋掉自動讀取，暫未列入。財報日期來自 Nasdaq 財報日曆（第三方，非官方），公司可能更改日期，請以公司公告為準。「台股」是法規訂的月營收申報截止日，不是各公司實際公布日。詳細清單每一行的「加到 Google 行事曆」可以把那一筆加進你的行事曆。
         </p>
       </section>
     </div>

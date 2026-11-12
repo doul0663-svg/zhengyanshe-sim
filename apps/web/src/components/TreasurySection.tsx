@@ -60,7 +60,7 @@ export function TreasurySection() {
           })}
           <DataCard title="10 年期減 2 年期利差" fold="closed" foldId="ty-spread" summary={spread?.at(-1) ? <b className={`num text-body font-medium ${trendColor(spread.at(-1)!.bp)}`}>{spread.at(-1)!.bp >= 0 ? "+" : "−"}{Math.abs(spread.at(-1)!.bp)} bp</b> : undefined} dataDate={spread?.at(-1)?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsBondDate()} source={SRC} note={TREASURY_SPREAD_NOTE}>
             <p className="mb-2 rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
-              <b className="text-ink">代表性：</b>殖利率曲線的形狀。長天期減短天期，正值代表曲線向上（正常）,負值代表倒掛。
+              <b className="text-ink">代表性：</b>殖利率曲線的形狀。長天期減短天期，正值代表曲線向上（正常），負值代表倒掛。
             </p>
             <div className="mb-2 flex items-baseline gap-3">
               <span className={`num text-2xl font-medium ${trendColor(spread?.at(-1)?.bp)}`}>{spread?.at(-1) ? `${spread.at(-1)!.bp >= 0 ? '+' : '−'}${Math.abs(spread.at(-1)!.bp)} bp` : '—'}</span>

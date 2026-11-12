@@ -60,7 +60,7 @@ export function InstallButton({ className = '' }: { className?: string }) {
         <span role="dialog" className="absolute right-0 top-full z-30 mt-2 block w-64 rounded-md border border-line bg-surface p-3 text-left text-xs leading-relaxed text-ink-soft shadow-lg">
           {samsung
             ? '三星瀏覽器安裝的 APP 容易被手機的 Google Play 安全防護擋下（會顯示「已封鎖不安全的應用程式」）。請改用 Chrome 開啟本站，再點右上角「⋮」選「安裝應用程式」。不想安裝的話，直接在瀏覽器裡使用網頁也一樣。'
-            : '目前瀏覽器沒有提供一鍵安裝（通常是已經安裝過，或剛打開網站）。如果桌面已有圖示，直接點圖示開啟即可。要安裝請點瀏覽器右上角的「⋮」選單，選「安裝應用程式」（或「加到主畫面」）,再按「安裝」。完成後桌面會出現圖示，之後直接點圖示就能開啟，不用再開瀏覽器。'}
+            : '目前瀏覽器沒有提供一鍵安裝（通常是已經安裝過，或剛打開網站）。如果桌面已有圖示，直接點圖示開啟即可。要安裝請點瀏覽器右上角的「⋮」選單，選「安裝應用程式」（或「加到主畫面」），再按「安裝」。完成後桌面會出現圖示，之後直接點圖示就能開啟，不用再開瀏覽器。'}
           <button onClick={() => setHelp(false)} className="mt-2 block text-brand">
             知道了
           </button>

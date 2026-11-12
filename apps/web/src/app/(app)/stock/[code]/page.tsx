@@ -63,7 +63,24 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
   const choose = (t: string) => {
     lastInGroup.current[groupOf(t).key] = t;
     setTab(t);
+    // 把分頁寫進網址(不新增瀏覽紀錄),分享連結時對方會直接看到同一頁
+    try {
+      const u = new URL(window.location.href);
+      if (t === '報價') u.searchParams.delete('tab');
+      else u.searchParams.set('tab', t);
+      window.history.replaceState(null, '', u);
+    } catch {
+      /* 不影響使用 */
+    }
   };
+  // 開啟時若網址帶了 ?tab=,就直接顯示那一頁
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t && GROUPS.some((g) => g.tabs.includes(t))) {
+      lastInGroup.current[groupOf(t).key] = t;
+      setTab(t);
+    }
+  }, []);
   // 切換後把作用中的分頁捲到可見處,才看得出自己在哪一頁
   const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -151,7 +168,28 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {tab !== '報價' && (
+        // 非報價分頁:名稱與價格縮成一列,內容更早出現
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="min-w-0 text-xl font-bold">
+            {info.name} <span className="num text-body font-normal text-ink-mute">{info.code}</span>
+            <button
+              onClick={() => watch.toggle(code)}
+              disabled={watch.codes === null}
+              title={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
+              aria-label={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
+              className={`ml-2 align-middle text-xl ${watch.codes?.includes(code) ? 'text-amber-500' : 'text-ink-mute hover:text-amber-500'}`}
+            >
+              {watch.codes?.includes(code) ? '★' : '☆'}
+            </button>
+          </h1>
+          <div className="flex shrink-0 items-baseline gap-2">
+            <span className={`num text-xl font-medium ${trendColor(change)}`}>{fmtPrice(price)}</span>
+            <span className={`num text-body-sm ${trendColor(change)}`}>{change === null || pct === null ? '' : `${change > 0 ? '▲' : change < 0 ? '▼' : ''}${Math.abs(pct).toFixed(2)}%`}</span>
+          </div>
+        </div>
+      )}
+      <div className={`flex flex-wrap items-end justify-between gap-3 ${tab !== '報價' ? 'hidden' : ''}`}>
         <div>
           <p className="label">
             {info.market === 'tse' ? '上市' : '上櫃'}

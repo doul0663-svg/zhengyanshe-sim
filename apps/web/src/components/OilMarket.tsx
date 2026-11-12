@@ -78,7 +78,7 @@ export function OilMarket() {
               <p className="mb-2 text-sm text-ink-soft">
                 {c.common ? (
                   <>
-                    {c.common} 期貨 <span className="num text-ink">{num(c.fut!)}</span>、現貨 <span className="num text-ink">{num(c.spot!)}</span>,基差（期貨 − 現貨）{' '}
+                    {c.common} 期貨 <span className="num text-ink">{num(c.fut!)}</span>、現貨 <span className="num text-ink">{num(c.spot!)}</span>，基差（期貨 − 現貨）{' '}
                     <span className={`num ${trendColor(c.basis)}`}>{signed(c.basis!)}</span> 美元/桶
                   </>
                 ) : (

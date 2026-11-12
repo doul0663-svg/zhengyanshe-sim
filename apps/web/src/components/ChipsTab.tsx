@@ -44,7 +44,7 @@ export function ChipsTab({ data, code }: { data: ChipData; code: string }) {
       <ChipCharts rows={data.rows} />
       <SignalCards title="籌碼面訊號" signals={data.signals} date={s.date} />
       <p className="text-xs text-ink-mute">
-        資料日依公布時間而不同：法人買賣超約 17:00 後、融資融券約 21:00 後才有當天資料，公布前顯示的是前一個交易日。資料來源為證交所公開資料（三大法人買賣超、融資融券餘額）,單位為張。買超、賣超只反映資金流向，不等於看多或看空。目前僅涵蓋上市股票。
+        資料日依公布時間而不同：法人買賣超約 17:00 後、融資融券約 21:00 後才有當天資料，公布前顯示的是前一個交易日。資料來源為證交所公開資料（三大法人買賣超、融資融券餘額），單位為張。買超、賣超只反映資金流向，不等於看多或看空。目前僅涵蓋上市股票。
       </p>
     </div>
   );
@@ -63,7 +63,7 @@ function MarginCards({ s }: { s: ChipSummary }) {
         融資融券
         <span className="text-xs font-normal text-ink-mute">
           {' '}
-          {s.date}
+          {fmtYmd(s.date)}
           <StaleBadge date={s.date} publishHour={21} />
         </span>
       </h2>
@@ -87,7 +87,7 @@ const nextWeekday = (d: string) => {
   while (weekendDate(x)) x = shiftDate(x, 1);
   return x;
 };
-const dayLabel = (d: string) => `${fmtYmd(d)}(${WD[new Date(`${d}T00:00:00Z`).getUTCDay()]})`;
+const dayLabel = (d: string) => `${fmtYmd(d)}（週${WD[new Date(`${d}T00:00:00Z`).getUTCDay()]}）`;
 
 const KINDS = {
   institutional: { name: '三大法人買賣超', job: 'chips_institutional', slot: 16 * 60 + 40, slotText: '16:40', pub: '官方約 16:00–17:00 公布' },
@@ -102,27 +102,13 @@ function UpdateInfo({ kind, date }: { kind: keyof typeof KINDS; date: string }) 
   const p = taipeiParts();
   let next: string;
   if (date >= p.date) next = `${dayLabel(nextWeekday(p.date))} 約 ${cfg.slotText}`;
-  else if (!isWeekend(p) && p.minutesOfDay < cfg.slot) next = `今天(${dayLabel(p.date)}) 約 ${cfg.slotText}`;
+  else if (!isWeekend(p) && p.minutesOfDay < cfg.slot) next = `今天約 ${cfg.slotText}`;
   else if (!isWeekend(p)) next = '今天的資料還沒公布，系統每小時會再檢查，公布後自動更新';
   else next = `${dayLabel(nextWeekday(p.date))} 約 ${cfg.slotText}`;
   return (
-    <div className="card-inset space-y-2 text-body-sm">
-      <p className="font-medium text-ink">{cfg.name}</p>
-      <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-3">
-        <div>
-          <dt className="label">資料日</dt>
-          <dd className="num text-ink">{fmtYmd(date)}</dd>
-        </div>
-        <div>
-          <dt className="label">系統最後更新</dt>
-          <dd className="num text-ink">{updated ?? '—'}</dd>
-        </div>
-        <div>
-          <dt className="label">下次更新</dt>
-          <dd className="text-ink">{next}</dd>
-        </div>
-      </dl>
-      <p className="text-caption text-ink-mute">（{cfg.pub}；遇休市日順延）</p>
-    </div>
+    <p className="card-inset text-body-sm leading-6 text-ink-soft">
+      <b className="text-ink">{cfg.name}</b>・資料日 <span className="num text-ink">{fmtYmd(date)}</span>・系統更新 <span className="num text-ink">{updated ?? '—'}</span>・下次 <span className="text-ink">{next}</span>
+      <span className="text-ink-mute">（{cfg.pub}；遇休市日順延）</span>
+    </p>
   );
 }

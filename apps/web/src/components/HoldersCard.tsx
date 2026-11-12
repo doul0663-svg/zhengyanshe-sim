@@ -14,7 +14,7 @@ export function HoldersCard({ code }: { code: string }) {
     return (
       <section className="card space-y-2 p-5 sm:p-6">
         <h2 className="text-xl font-bold">大戶與散戶持股</h2>
-        <p className="text-body leading-7 text-ink-soft">這檔還沒有集保股權分散資料。系統每週同步一次（集保每週五公布）,同步後這裡會出現，歷史從第一次同步開始累積。</p>
+        <p className="text-body leading-7 text-ink-soft">這檔還沒有集保股權分散資料。系統每週同步一次（集保每週五公布），同步後這裡會出現，歷史從第一次同步開始累積。</p>
       </section>
     );
   }
@@ -51,7 +51,7 @@ export function HoldersCard({ code }: { code: string }) {
       </div>
       <p className="text-body leading-7 text-ink-soft">
         持有人數 <span className="num font-medium text-ink">{fmtInt(last.holders)}</span> 人
-        {prev ? `(較上週 ${fmtSigned(last.holders - prev.holders, 0)} 人)` : ''}。大戶比例上升、散戶比例下降，代表持股往大額集中；反之代表分散。這只描述持股結構，不是買賣建議。
+        {prev ? `（較上週 ${fmtSigned(last.holders - prev.holders, 0)} 人）` : ''}。大戶比例上升、散戶比例下降，代表持股往大額集中；反之代表分散。這只描述持股結構，不是買賣建議。
       </p>
       {series.length > 0 ? <SeriesChart bare title="大戶與散戶持股比例（週）" series={series} height={260} tight /> : <p className="rounded-md bg-paper px-3 py-2 text-body-sm leading-5 text-ink-soft">目前只有一週的資料，走勢圖要累積到第二週才會出現。</p>}
       <p className="text-body-sm leading-5 text-ink-mute">{HOLDER_NOTE}{rows.some((r) => r.retail === null) ? ' 較早幾週的資料是一次性從「神秘金字塔」網站（第三方整理，原始來源同為集保）補入，只有大戶比例與人數，沒有散戶比例；之後每週由集保官方資料累積。' : ''}</p>

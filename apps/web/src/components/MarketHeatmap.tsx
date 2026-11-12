@@ -325,10 +325,10 @@ export function MarketHeatmap() {
             </span>
             <span>▲ 為{mode === 'change' ? '上漲' : '買超'}、▼ 為{mode === 'change' ? '下跌' : '賣超'}（紅漲綠跌）</span>
             <span>{mode === 'change' ? `顏色最深 = 漲跌 ±${CHANGE_SAT}%` : `顏色最深 = 買賣超占成交金額 ±${FLOW_SAT * 100}%（產業標題色以 ±${FLOW_SAT * 50}% 為最深）`}</span>
-            <span>方塊大小 = 成交金額(全市場 {(totalValue / 1e8).toLocaleString('zh-TW', { maximumFractionDigits: 0 })} 億，{data.stocks.length} 檔)</span>
+            <span>方塊大小 = 成交金額（全市場 {(totalValue / 1e8).toLocaleString('zh-TW', { maximumFractionDigits: 0 })} 億，{data.stocks.length} 檔）</span>
           </div>
 
-          {mode !== 'change' && !hasInst && <p className="text-sm text-warn">這一天的三大法人買賣超還沒公布（約 16:00 後）,請先看「漲跌幅」,稍後再回來。</p>}
+          {mode !== 'change' && !hasInst && <p className="text-sm text-warn">這一天的三大法人買賣超還沒公布（約 16:00 後），請先看「漲跌幅」，稍後再回來。</p>}
 
           {ranking && (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -356,7 +356,7 @@ export function MarketHeatmap() {
           <details className="text-xs text-ink-mute">
             <summary className="cursor-pointer select-none">說明與來源</summary>
             <p className="mt-1">
-            資料來源：證交所（個股日成交資訊、上市公司產業別、三大法人買賣超）,只含上市股票。買賣超金額 = 買賣超張數 × 1,000 × 當日收盤價，是估計值，不是法人實際成交金額。熱力圖呈現的是已經發生的成交與買賣超，不預測後續走勢，也不構成買賣建議。把滑鼠移到方塊上（手機請長按）可以看個股細節。手機、平板可以兩指張開放大、單指拖曳移動；電腦按住 Ctrl 加滾輪放大，或用右上角的＋－,連點兩下還原。
+            資料來源：證交所（個股日成交資訊、上市公司產業別、三大法人買賣超），只含上市股票。買賣超金額 = 買賣超張數 × 1,000 × 當日收盤價，是估計值，不是法人實際成交金額。熱力圖呈現的是已經發生的成交與買賣超，不預測後續走勢，也不構成買賣建議。把滑鼠移到方塊上（手機請長按）可以看個股細節。手機、平板可以兩指張開放大、單指拖曳移動；電腦按住 Ctrl 加滾輪放大，或用右上角的＋－,連點兩下還原。
             </p>
           </details>
         </>

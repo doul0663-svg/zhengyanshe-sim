@@ -70,8 +70,8 @@ export default function DashboardPage() {
 
   return (
     // 電腦版(≥lg):左邊大盤 K 線、右邊自選股,排行榜橫跨整列;手機與平板維持單欄
-    <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
-      <section className="card p-5">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
+      <section className="card order-2 p-5 lg:order-none">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面<span className="hidden sm:inline">（現貨、期貨、比較）</span>→</Link>
           {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-warn">報價更新延遲</span>}
@@ -95,9 +95,11 @@ export default function DashboardPage() {
         )}
       </section>
 
-      <WatchlistSection watch={watch} base={base} quotes={q} closedToday={closedToday} today={nowParts.date} />
+      <div className="order-1 lg:order-none">
+        <WatchlistSection watch={watch} base={base} quotes={q} closedToday={closedToday} today={nowParts.date} />
+      </div>
 
-      <div className="lg:col-span-2">
+      <div className="order-3 lg:order-none lg:col-span-2">
         <Rankings stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
       </div>
     </div>
@@ -281,8 +283,12 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
         </div>
       ) : rows.length === 0 && watch.groups.length === 0 ? (
         <div className="empty">
-          <h3>還沒有自選股</h3>
-          <p>用搜尋找一檔股票，在個股頁標題旁點「☆」加入；也可以先新增一個分類。</p>
+          <h3>還沒有自選股，三步開始</h3>
+          <ol className="mx-auto mt-2 max-w-sm space-y-1 text-left text-body-sm text-ink-soft">
+            <li>1．用搜尋找一檔股票（手機點下方「搜尋」，例如 <Link href="/stock/2330" className="text-brand hover:underline">台積電 2330</Link>）。</li>
+            <li>2．在個股頁標題旁點「☆」加入自選股。</li>
+            <li>3．回到這裡看漲跌，也可以到個股頁的「AI 分析」問問題。</li>
+          </ol>
         </div>
       ) : (
         <div className="space-y-5">
@@ -305,7 +311,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                       </button>
                       <button
                         onClick={() => {
-                          if (window.confirm(`刪除分類「${sec.name}」?裡面的股票會移到「未分類」,不會從自選股移除。`)) watch.removeGroup(sec.name!);
+                          if (window.confirm(`刪除分類「${sec.name}」？裡面的股票會移到「未分類」，不會從自選股移除。`)) watch.removeGroup(sec.name!);
                         }}
                         className="text-xs text-ink-mute hover:text-up"
                       >

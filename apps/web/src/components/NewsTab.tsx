@@ -77,14 +77,14 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
                   <details>
                     <summary className="cursor-pointer font-medium text-brand hover:underline">
                       {a.subject}
-                      <span className="ml-2 whitespace-nowrap text-body-sm font-normal text-ink-mute">(公開資訊觀測站，{fmtYmd(a.date)})，點開看公告全文</span>
+                      <span className="ml-2 whitespace-nowrap text-body-sm font-normal text-ink-mute">（公開資訊觀測站，{fmtYmd(a.date)}），點開看公告全文</span>
                     </summary>
                     <p className="mt-2 whitespace-pre-wrap rounded-md bg-paper px-3 py-2 text-[14px] leading-6 text-ink-soft">{a.detail}</p>
                   </details>
                 ) : (
                   <>
                     {a.subject}
-                    <span className="ml-2 whitespace-nowrap text-body-sm text-ink-mute">(公開資訊觀測站，{fmtYmd(a.date)})</span>
+                    <span className="ml-2 whitespace-nowrap text-body-sm text-ink-mute">（公開資訊觀測站，{fmtYmd(a.date)}）</span>
                   </>
                 )}
               </li>
@@ -105,7 +105,7 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
       </section>
 
       <p className="text-body-sm leading-5 text-ink-mute">
-        媒體報導與目標價報導來自 Google 新聞彙整各家媒體（搜尋公司名稱與關鍵字）,以及經濟日報、工商時報的訂閱源，不保證完整；只整理標題與連結，內容與觀點由原發布者負責，不代表本站立場，也不構成投資建議。外資與法人的研究報告全文為付費或客戶專屬資料，本站取得不到。
+        媒體報導與目標價報導來自 Google 新聞彙整各家媒體（搜尋公司名稱與關鍵字），以及經濟日報、工商時報的訂閱源，不保證完整；只整理標題與連結，內容與觀點由原發布者負責，不代表本站立場，也不構成投資建議。外資與法人的研究報告全文為付費或客戶專屬資料，本站取得不到。
       </p>
     </div>
   );

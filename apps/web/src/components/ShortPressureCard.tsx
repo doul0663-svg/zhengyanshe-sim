@@ -33,7 +33,7 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
     return (
       <section className="card space-y-2 p-5 sm:p-6">
         <h2 className="text-xl font-bold">當沖與借券賣出</h2>
-        <p className="text-body leading-7 text-ink-soft">這檔目前沒有資料。可能是上櫃股票（這兩項目前只提供上市股）,或這檔近期沒有當沖與借券賣出。</p>
+        <p className="text-body leading-7 text-ink-soft">這檔目前沒有資料。可能是上櫃股票（這兩項目前只提供上市股），或這檔近期沒有當沖與借券賣出。</p>
       </section>
     );
   }

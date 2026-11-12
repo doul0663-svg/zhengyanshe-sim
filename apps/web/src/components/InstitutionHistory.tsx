@@ -39,7 +39,7 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
       </div>
 
       <div>
-        <p className="mb-2 text-body-sm leading-5 text-ink-mute">近 {recent.length} 個交易日累計（單位：張，紅為買超、綠為賣超）;占成交量 = 該法人累計買賣超 ÷ 同期成交量，看是誰在主導。</p>
+        <p className="mb-2 text-body-sm leading-5 text-ink-mute">近 {recent.length} 個交易日累計（單位：張，紅為買超、綠為賣超）；占成交量 = 該法人累計買賣超 ÷ 同期成交量，看是誰在主導。</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[...entities.map(([name, k]) => ({ name, n: sum(recent, k) })), { name: '三大法人合計', n: recent.reduce((a, r) => a + total(r), 0) }].map((e) => (
             <div key={e.name} className="rounded-md bg-paper px-4 py-3">

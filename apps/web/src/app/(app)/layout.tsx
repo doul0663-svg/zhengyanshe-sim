@@ -42,7 +42,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {calReady ? children : <div className="card h-64 skeleton" />}
       </main>
       <footer className="border-t border-line bg-surface px-4 py-3 text-center text-caption leading-5 text-ink-mute">
-        本平台為社團教學用看盤工具，所有分析與目標價均為程式依公開資料計算（AI 分析為解讀）,不構成任何投資建議。
+        本平台為社團教學用看盤工具，所有分析與目標價均為程式依公開資料計算（AI 分析為解讀），不構成任何投資建議。
       </footer>
     </div>
   );

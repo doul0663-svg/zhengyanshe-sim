@@ -8,7 +8,7 @@ import { supabase } from './supabase/client';
 /** 現貨 = 加權指數;期貨 = 台指期(TX)日盤或夜盤 */
 export type IndexKind = 'spot' | 'futures';
 
-export const INDEX_KIND_LABEL: Record<IndexKind, string> = { spot: '加權指數', futures: '台指期(日夜盤合併)' };
+export const INDEX_KIND_LABEL: Record<IndexKind, string> = { spot: '加權指數', futures: '台指期（日夜盤合併）' };
 
 const N = 300;
 

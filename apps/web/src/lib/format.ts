@@ -10,12 +10,12 @@ export const fmtInt = (n: number | null | undefined) =>
 export const fmtMoney = (n: number | null | undefined) => (n === null || n === undefined ? '—' : `NT$ ${fmtInt(n)}`);
 
 export const fmtPct = (n: number | null | undefined) =>
-  n === null || n === undefined ? '—' : `${n > 0 ? '+' : ''}${n.toFixed(2)}%`;
+  n === null || n === undefined ? '—' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}%`;
 
 export const fmtSigned = (n: number | null | undefined, digits = 2) =>
   n === null || n === undefined
     ? '—'
-    : `${n > 0 ? '+' : ''}${n.toLocaleString('zh-TW', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+    : `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString('zh-TW', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 
 /** 股數 → 「1,500 股(1.5 張)」 */
 export const fmtShares = (qty: number) => {

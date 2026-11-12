@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { detectPatterns, type Signal, type Bar } from '@zys/shared';
 import { supabase } from '@/lib/supabase/client';
 import type { ChartData } from '@/lib/useChartData';
+import { fmtYmd } from '@/lib/format';
 
 const StockCharts = dynamic(() => import('./StockCharts').then((m) => m.StockCharts), {
   ssr: false,
@@ -90,7 +91,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
           <b className="mx-1 text-up">{count('偏多')} 次偏多</b>、<b className="mx-1 text-down">{count('偏空')} 次偏空</b>、{count('中性')} 次中性。
           {latest ? (
             <>
-              {' '}最新一天（{lastDate}）出現：<b>{latest.signals.map((s) => s.name).join('、')}</b>。
+              {' '}最新一天（{lastDate ? fmtYmd(lastDate) : ""}）出現：<b>{latest.signals.map((s) => s.name).join('、')}</b>。
             </>
           ) : (
             ' 最新一天沒有出現任何型態。'
@@ -148,7 +149,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
                 onClick={() => setSelected(h.date)}
                 className="num flex w-full items-center justify-between border-b border-line bg-paper px-4 py-1.5 text-left text-xs text-ink-soft"
               >
-                <span>{h.date}</span>
+                <span>{fmtYmd(h.date)}</span>
                 <span className="text-ink-mute">收 {data.bars[h.index]?.close.toFixed(2)}</span>
               </button>
               <div className="divide-y divide-line">
@@ -166,7 +167,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
                       </div>
                       <p className="text-sm leading-relaxed text-ink-soft">{s.explanation}</p>
                       <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-                        <span className="font-medium text-stamp">限制：</span>
+                        <span className="font-medium text-warn">限制：</span>
                         {s.limitation}
                       </p>
                       {s.basis && (
@@ -205,11 +206,11 @@ function StatLine({ stat, baseline }: { stat: StatRow | undefined; baseline: Sta
   const few = stat.n < 30;
   return (
     <p className={`rounded px-2.5 py-1.5 text-xs leading-relaxed ${few ? 'bg-warn-soft text-warn' : 'bg-paper text-ink-soft'}`}>
-      <span className="font-medium text-ink">歷史統計（僅供參考）:</span>
-      過去約一年、{stat.stocks} 檔共出現 <b>{stat.n}</b> 次；出現後 {stat.horizon} 個交易日平均 <b>{pct(stat.avg_ret)}</b>,上漲比例{' '}
+      <span className="font-medium text-ink">歷史統計（僅供參考）：</span>
+      過去約一年、{stat.stocks} 檔共出現 <b>{stat.n}</b> 次；出現後 {stat.horizon} 個交易日平均 <b>{pct(stat.avg_ret)}</b>，上漲比例{' '}
       <b>{(stat.up_rate * 100).toFixed(0)}%</b>
       {baseline?.avg_ret != null && baseline.up_rate != null && (
-        <>(所有交易日平均 {pct(baseline.avg_ret)}、上漲 {(baseline.up_rate * 100).toFixed(0)}%)</>
+        <>（所有交易日平均 {pct(baseline.avg_ret)}、上漲 {(baseline.up_rate * 100).toFixed(0)}%）</>
       )}
       。{few && `樣本只有 ${stat.n} 次，參考價值很低。`}
     </p>
