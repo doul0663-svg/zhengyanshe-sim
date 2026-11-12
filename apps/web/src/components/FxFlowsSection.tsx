@@ -25,7 +25,7 @@ export function FxCard() {
   const hi = recent.length ? Math.max(...recent.map((b) => b.high ?? b.close)) : null;
   const lo = recent.length ? Math.min(...recent.map((b) => b.low ?? b.close)) : null;
   return (
-    <DataCard title="新台幣匯率(美元兌新台幣)" dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={undefined} source={FX_USDTWD.source} note={FX_USDTWD.note}>
+    <DataCard title="新台幣匯率(美元兌新台幣)" fold="closed" foldId="fx" summary={last ? <><b className="num text-body font-medium text-ink">{last.close.toFixed(2)}</b>{change !== null && change !== 0 && <span className={`num ${trendColor(change)}`}> {change > 0 ? "▲" : "▼"}{Math.abs(change).toFixed(2)}</span>}</> : undefined} dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={undefined} source={FX_USDTWD.source} note={FX_USDTWD.note}>
       {error ? (
         <p className="text-sm text-warn">匯率載入失敗:{error}</p>
       ) : (
@@ -69,7 +69,7 @@ export function FlowsCard() {
   }, [data]);
 
   return (
-    <DataCard title="外資與法人動向(全市場買賣超)" dataDate={view?.last ?? null} updatedAt={updatedAt} expectedDate={expectedTwDate(17)} source="臺灣證券交易所(三大法人買賣金額統計表)" note={FLOW_NOTE}>
+    <DataCard title="外資與法人動向(全市場買賣超)" fold="closed" foldId="flows" summary={view ? <>外資當日<br /><b className={`num text-body font-medium ${trendColor(view.row.foreign?.net)}`}>{view.row.foreign?.net === undefined ? "—" : yi(view.row.foreign.net)}</b></> : undefined} dataDate={view?.last ?? null} updatedAt={updatedAt} expectedDate={expectedTwDate(17)} source="臺灣證券交易所(三大法人買賣金額統計表)" note={FLOW_NOTE}>
       {error ? (
         <p className="text-sm text-warn">資料載入失敗:{error}(資料表可能尚未建立)</p>
       ) : !view ? (

@@ -43,17 +43,31 @@ interface StockInfo {
   is_active: boolean;
 }
 
-const TABS = ['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況', '新聞', 'AI 分析'];
-const ENABLED = new Set(['報價', '技術面', '型態', '價格形態', '轉折與通道', '籌碼面', '基本面', '公司概況', '新聞', 'AI 分析']);
+/** 個股的 10 個分頁分成 5 組:第一層是組(手機用較短的名字),有多個分頁的組在下面多一排小標籤 */
+const GROUPS: { key: string; short: string; tabs: string[] }[] = [
+  { key: '報價', short: '報價', tabs: ['報價'] },
+  { key: '圖表分析', short: '圖表', tabs: ['技術面', '型態', '價格形態', '轉折與通道'] },
+  { key: '籌碼與基本面', short: '籌碼財務', tabs: ['籌碼面', '基本面'] },
+  { key: '公司與消息', short: '公司消息', tabs: ['公司概況', '新聞'] },
+  { key: 'AI 分析', short: 'AI', tabs: ['AI 分析'] },
+];
+const groupOf = (tab: string) => GROUPS.find((g) => g.tabs.includes(tab)) ?? GROUPS[0]!;
 
 export default function StockPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
   const [info, setInfo] = useState<StockInfo | null | undefined>();
   const [tab, setTab] = useState('報價');
-  // 分頁多、手機放不下:切換後把作用中的分頁捲到可見處,才看得出自己在哪一頁
-  const tabsRef = useRef<HTMLElement>(null);
+  const group = groupOf(tab);
+  // 每一組記住上次看的分頁:切到別組再切回來,回到原本那一頁
+  const lastInGroup = useRef<Record<string, string>>({});
+  const choose = (t: string) => {
+    lastInGroup.current[groupOf(t).key] = t;
+    setTab(t);
+  };
+  // 切換後把作用中的分頁捲到可見處,才看得出自己在哪一頁
+  const tabsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    tabsRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    tabsRef.current?.querySelectorAll<HTMLElement>('[aria-current="page"]').forEach((el) => el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }));
   }, [tab]);
   const chart = useChartData(code);
   const chips = useChipData(code);
@@ -169,22 +183,34 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
         </div>
       </div>
 
-      <div className="relative">
-        <nav ref={tabsRef} className="tabs" aria-label="個股分頁">
-          {TABS.map((t) =>
-            ENABLED.has(t) ? (
-              <button key={t} onClick={() => setTab(t)} aria-current={tab === t ? 'page' : undefined} className="tab">
+      <div ref={tabsRef} className="space-y-2">
+        <div className="relative">
+          <nav className="tabs" aria-label="個股分頁">
+            {GROUPS.map((g) => (
+              <button key={g.key} onClick={() => choose(lastInGroup.current[g.key] ?? g.tabs[0]!)} aria-current={group.key === g.key ? 'page' : undefined} className="tab !px-2.5 sm:!px-3">
+                <span className="sm:hidden">{g.short}</span>
+                <span className="hidden sm:inline">{g.key}</span>
+              </button>
+            ))}
+          </nav>
+          {/* 右緣淡出:提示還有更多分頁可以左右滑(字級放大時才會出現) */}
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-paper to-transparent md:hidden" aria-hidden="true" />
+        </div>
+        {/* 第二層:這一組裡的分頁(只有一個分頁的組沒有這一排) */}
+        {group.tabs.length > 1 && (
+          <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5" aria-label={`${group.key}分頁`}>
+            {group.tabs.map((t) => (
+              <button
+                key={t}
+                onClick={() => choose(t)}
+                aria-current={tab === t ? 'page' : undefined}
+                className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-body-sm transition-colors ${tab === t ? 'border-brand bg-brand font-medium text-white' : 'border-line-strong bg-surface text-ink-soft hover:border-brand'}`}
+              >
                 {t}
               </button>
-            ) : (
-              <span key={t} title="之後的階段開放" className="tab cursor-not-allowed text-ink-faint/60 hover:text-ink-faint/60">
-                {t}
-              </span>
-            ),
-          )}
-        </nav>
-        {/* 右緣淡出:提示還有更多分頁可以左右滑 */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-paper to-transparent md:hidden" aria-hidden="true" />
+            ))}
+          </nav>
+        )}
       </div>
 
       <div>
@@ -213,7 +239,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           ) : (
           <>
           {chart.data && chart.data.bars.length > 0 && <StockCharts data={chart.data} panes={['price']} liveBar={liveBar} />}
-          {chart.data && <StatusStrip statuses={chart.data.statuses} onMore={() => setTab('技術面')} />}
+          {chart.data && <StatusStrip statuses={chart.data.statuses} onMore={() => choose('技術面')} />}
           {chart.data && chart.data.bars.length === 0 && !chart.loading && (
             <div className="card p-5 text-sm text-ink-soft">這檔還沒有歷史日 K,K 線圖需要先回補資料。</div>
           )}

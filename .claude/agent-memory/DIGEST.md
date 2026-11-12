@@ -58,3 +58,4 @@
 - 11/12 深夜模式已完成並部署：顏色全為 CSS 變數（globals.css 的 :root 與 [data-theme='dark']），lib/theme.ts 管理模式（淺色預設／深夜／跟隨系統，localStorage zys-theme），ThemeToggle（電腦頁首按鈕、手機「更多」三選一），圖表用 lib/chartTheme.ts，熱力圖與十字線標籤接同一主題；切換時 (app)/layout 以 key 重建頁面內容讓圖表重畫。新增 UI 一律用語意色（bg-surface、text-ink 等），不要再寫死 #ffffff 或 bg-white。
 - 美國公債「未更新」誤報已修：expectedUsBondDate 會排除美國聯邦假日（例如 11/11 退伍軍人節財政部不公布）。
 - 美編第四輪版面意見（proposals/010-layout-ia.md）：電腦版內容寬度與行長上限、首頁新手引導、個股 10 分頁分組、總經目錄等，尚待使用者拍板。
+- 11/12 使用者決定並完成（依 010 建議 3、4）：個股 10 分頁改兩層（第一層 報價／圖表分析／籌碼與基本面／公司與消息／AI 分析，手機用短名；有多頁的組在下面多一排小標籤；每組記住上次看的分頁）；總經頁卡片可折疊（DataCard 加 fold／foldId／summary；收合時一行顯示最新數字，圖表展開才載入；全部展開／收合、跳轉標籤、展開狀態記在 localStorage；熱力圖移到台股頁最前面）。使用者平板橫放（1180 寬，走電腦版）；電腦內容寬度已有上限 1296px，不需再收窄（美編 010 的 1750px 說法有誤）。

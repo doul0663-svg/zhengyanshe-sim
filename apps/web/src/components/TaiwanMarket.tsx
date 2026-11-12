@@ -32,12 +32,12 @@ export function TaiwanMarket() {
   return (
     <div className="space-y-4">
       {err && <p className="text-sm text-warn">資料載入失敗:{err}</p>}
+      <MarketHeatmap />
       <FuturesCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <PcrCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <InstCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <FlowsCard />
       <FxCard />
-      <MarketHeatmap />
     </div>
   );
 }
@@ -66,7 +66,7 @@ function FuturesCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="台指期(近月)日夜盤" expectedDate={expectedTwDate()} dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="夜盤的日期歸屬為開盤當天(例如 10/16 夜盤在 10/17 凌晨收盤)。">
+    <DataCard title="台指期(近月)日夜盤" fold="open" foldId="fut" summary={(() => { const d = ov?.futures.find((r) => r.trade_date === latest && r.session === "day"); const n = ov?.futures.find((r) => r.trade_date === latest && r.session === "night"); return d?.close != null ? <>日盤 <b className="num text-body font-medium text-ink">{fmtInt(d.close)}</b>{n?.close != null && <><br />夜盤 <b className="num text-body font-medium text-ink">{fmtInt(n.close)}</b></>}</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="夜盤的日期歸屬為開盤當天(例如 10/16 夜盤在 10/17 凌晨收盤)。">
       {!ov ? <Loading /> : <FuturesBody futures={ov.futures} latest={latest} days={days} series={series} />}
     </DataCard>
   );
@@ -121,7 +121,7 @@ function PcrCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="選擇權 Put/Call Ratio" expectedDate={expectedTwDate()} dataDate={last?.trade_date ?? null} updatedAt={updatedAt} source={TAIFEX} note={PCR_NOTE}>
+    <DataCard title="選擇權 Put/Call Ratio" fold="closed" foldId="pcr" summary={last ? <><b className="num text-body font-medium text-ink">{last.pcr_volume != null ? last.pcr_volume.toFixed(2) : "—"}</b><br />未平倉比 {last.pcr_oi != null ? last.pcr_oi.toFixed(2) : "—"}</> : undefined} expectedDate={expectedTwDate()} dataDate={last?.trade_date ?? null} updatedAt={updatedAt} source={TAIFEX} note={PCR_NOTE}>
       {!ov ? (
         <Loading />
       ) : (
@@ -169,7 +169,7 @@ function InstCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="三大法人 台指期未平倉淨部位(口)" expectedDate={expectedTwDate()} dataDate={instDate} updatedAt={updatedAt} source={TAIFEX} note="淨部位 = 多方未平倉 − 空方未平倉,正數是淨多、負數是淨空;只是部位描述,不是進出場訊號。">
+    <DataCard title="三大法人 台指期未平倉淨部位(口)" fold="closed" foldId="inst" summary={(() => { const f = inst.find((r) => r.investor === "foreign"); return f && f.net_oi != null ? <>外資<br /><b className={`num text-body font-medium ${trendColor(f.net_oi)}`}>{fmtSigned(f.net_oi, 0)}</b> 口</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={instDate} updatedAt={updatedAt} source={TAIFEX} note="淨部位 = 多方未平倉 − 空方未平倉,正數是淨多、負數是淨空;只是部位描述,不是進出場訊號。">
       {!ov ? (
         <Loading />
       ) : (

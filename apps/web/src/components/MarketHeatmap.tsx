@@ -281,7 +281,7 @@ export function MarketHeatmap() {
   const totalValue = industries.reduce((a, i) => a + i.value, 0);
 
   return (
-    <section className="space-y-3">
+    <section id="heat" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
         <div>
           <h2 className="text-h2">資金流向熱力圖</h2>

@@ -25,7 +25,7 @@ export function TreasurySection() {
   }, [data]);
 
   return (
-    <section className="space-y-3">
+    <section id="treasury" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <h2 className="text-lg font-bold">美國公債殖利率</h2>
         <span className="text-xs text-ink-mute">殖利率 = 持有公債到期的年化報酬;價格漲則殖利率降</span>
@@ -41,7 +41,7 @@ export function TreasurySection() {
             const prev = pts.at(-2);
             const bp = last && prev ? Math.round((last.value - prev.value) * 100) : null;
             return (
-              <DataCard key={t.key} title={`${t.name}公債殖利率`} dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsBondDate()} source={SRC}>
+              <DataCard key={t.key} title={`${t.name}公債殖利率`} fold="closed" foldId={`ty-${t.key}`} summary={last ? <><b className="num text-body font-medium text-ink">{last.value.toFixed(2)}%</b>{bp !== null && bp !== 0 && <span className={`num ${trendColor(bp)}`}> {bp > 0 ? "▲" : "▼"}{Math.abs(bp)} bp</span>}</> : undefined} dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsBondDate()} source={SRC}>
                 <p className="mb-2 rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
                   <b className="text-ink">代表性:</b>
                   {t.role}
@@ -58,7 +58,7 @@ export function TreasurySection() {
               </DataCard>
             );
           })}
-          <DataCard title="10 年期減 2 年期利差" dataDate={spread?.at(-1)?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsBondDate()} source={SRC} note={TREASURY_SPREAD_NOTE}>
+          <DataCard title="10 年期減 2 年期利差" fold="closed" foldId="ty-spread" summary={spread?.at(-1) ? <b className={`num text-body font-medium ${trendColor(spread.at(-1)!.bp)}`}>{spread.at(-1)!.bp >= 0 ? "+" : "−"}{Math.abs(spread.at(-1)!.bp)} bp</b> : undefined} dataDate={spread?.at(-1)?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsBondDate()} source={SRC} note={TREASURY_SPREAD_NOTE}>
             <p className="mb-2 rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
               <b className="text-ink">代表性:</b>殖利率曲線的形狀。長天期減短天期,正值代表曲線向上(正常),負值代表倒掛。
             </p>

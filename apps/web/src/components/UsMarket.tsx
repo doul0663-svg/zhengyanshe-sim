@@ -52,7 +52,7 @@ function UsIndexSection() {
   }, [data]);
 
   return (
-    <section className="space-y-3">
+    <section id="us-idx" className="scroll-mt-20 space-y-3">
       <h2 className="text-lg font-bold">美股指數</h2>
       {error && <p className="text-sm text-warn">美股指數載入失敗:{error}</p>}
       {!view ? (
@@ -74,7 +74,7 @@ function UsIndexSection() {
               </DataCard>
             ))}
           </div>
-          <DataCard title="四大美股指數相對表現(起點 = 100)" expectedDate={expectedUsDate()} dataDate={view.latestDate} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)" note="把四個指數的起點都換算成 100,方便比較同一段期間誰漲得多、誰跌得多;只呈現歷史走勢。">
+          <DataCard title="四大美股指數相對表現(起點 = 100)" fold="closed" foldId="us-rel" expectedDate={expectedUsDate()} dataDate={view.latestDate} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)" note="把四個指數的起點都換算成 100,方便比較同一段期間誰漲得多、誰跌得多;只呈現歷史走勢。">
             <SeriesChart bare title="四大美股指數相對表現" series={view.rel} height={230} />
           </DataCard>
           <details className="text-xs text-ink-mute">
@@ -106,7 +106,7 @@ function EconSection() {
   const err = ov.error ?? ms.error;
 
   return (
-    <section className="space-y-3">
+    <section id="econ" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <h2 className="text-lg font-bold">美國重大經濟數據</h2>
         <span className="text-xs text-ink-mute">公布時間為台北時間</span>

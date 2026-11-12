@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { TaiwanMarket } from '@/components/TaiwanMarket';
 import { OilMarket } from '@/components/OilMarket';
 import { UsMarket } from '@/components/UsMarket';
+import { FOLD_ALL_EVENT, FOLD_OPEN_EVENT } from '@/components/DataCard';
 
 type Tab = 'tw' | 'us' | 'oil';
 const TABS: { key: Tab; label: string }[] = [
@@ -12,6 +13,19 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'oil', label: '原油' },
 ];
 const STORE = 'zys-macro-tab';
+
+/** 各分頁的快速跳轉標籤:[顯示文字, 卡片代號] */
+const JUMPS: Record<Tab, [string, string][]> = {
+  tw: [['熱力圖', 'heat'], ['台指期', 'fut'], ['選擇權', 'pcr'], ['法人期貨', 'inst'], ['外資動向', 'flows'], ['匯率', 'fx']],
+  us: [['美股指數', 'us-idx'], ['相對表現', 'us-rel'], ['公債殖利率', 'treasury'], ['經濟數據', 'econ']],
+  oil: [],
+};
+/** 收合的卡由卡片自己展開並捲過去;不是可折疊的區塊就直接捲過去 */
+function jump(id: string) {
+  const el = document.getElementById(id);
+  if (el?.dataset.fold) window.dispatchEvent(new CustomEvent(FOLD_OPEN_EVENT, { detail: id }));
+  else el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 export default function MacroPage() {
   const [tab, setTab] = useState<Tab>('tw');
@@ -54,12 +68,30 @@ export default function MacroPage() {
             </button>
           ))}
         </div>
-        <details className="text-caption text-ink-mute">
-          <summary className="cursor-pointer select-none">
-            資料說明{checkedAt ? ` · ${checkedAt} 已重新讀取` : ''}
-          </summary>
-          <p className="mt-1 leading-5">卡片上的「資料日」是最新一筆的日期；標示「尚未更新」代表來源還沒公布，系統會在公布後自動抓取。</p>
-        </details>
+        {/* 跳轉標籤:點一下跳到那張卡(收合的會自動展開) */}
+        {JUMPS[tab].length > 0 && (
+          <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="快速跳轉">
+            {JUMPS[tab].map(([label, id]) => (
+              <button key={id} type="button" onClick={() => jump(id)} className="chip-info shrink-0 whitespace-nowrap hover:bg-brand/20">
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <details className="text-caption text-ink-mute">
+            <summary className="cursor-pointer select-none">資料說明{checkedAt ? ` · ${checkedAt} 已重新讀取` : ''}</summary>
+            <p className="mt-1 leading-5">卡片上的「資料日」是最新一筆的日期；標示「尚未更新」代表來源還沒公布，系統會在公布後自動抓取。收合的卡片點標題列就會展開，圖表到展開時才載入。</p>
+          </details>
+          <div className="flex gap-4 text-body-sm font-medium text-brand">
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(FOLD_ALL_EVENT, { detail: true }))}>
+              全部展開
+            </button>
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(FOLD_ALL_EVENT, { detail: false }))}>
+              全部收合
+            </button>
+          </div>
+        </div>
       </div>
 
       {tab === 'tw' ? <TaiwanMarket key={`tw${round}`} /> : tab === 'us' ? <UsMarket key={`us${round}`} /> : <OilMarket key={`oil${round}`} />}

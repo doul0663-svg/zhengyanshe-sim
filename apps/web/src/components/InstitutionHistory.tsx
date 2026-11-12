@@ -44,7 +44,7 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
           {[...entities.map(([name, k]) => ({ name, n: sum(recent, k) })), { name: '三大法人合計', n: recent.reduce((a, r) => a + total(r), 0) }].map((e) => (
             <div key={e.name} className="rounded-md bg-paper px-4 py-3">
               <p className="label">{e.name}</p>
-              <p className={`num mt-1 text-lg font-medium ${trendColor(e.n)}`}>{e.n > 0 ? "▲ " : e.n < 0 ? "▼ " : ""}{fmtSigned(e.n, 0)}</p>
+              <p className={`num mt-1 text-lg font-medium ${trendColor(e.n)}`}><span className="mr-1 align-middle text-[0.6em]">{e.n > 0 ? "▲" : e.n < 0 ? "▼" : ""}</span>{fmtSigned(e.n, 0)}</p>
               <p className={`num text-body-sm ${trendColor(e.n)}`}>占成交量 {share(e.n)}</p>
             </div>
           ))}
