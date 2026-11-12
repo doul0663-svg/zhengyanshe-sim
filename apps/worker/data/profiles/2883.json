@@ -6,7 +6,89 @@
   "sources": [
     "2025 年度股東會年報(中文版)致股東報告書與營運概況(各子公司經營成果與市占率說明),公開資訊觀測站電子資料查詢作業,檔案 2025_2883 年報 F04.pdf",
     "2025 年度合併財務報告(中文版),公開資訊觀測站,檔案 202504_2883_AI1.pdf;主要子公司(凱基人壽、凱基銀行、凱基證券等)皆未在證交所或櫃買上市櫃,財報中出現的上市櫃公司股票僅是以公允價值衡量的金融資產,不屬子公司或轉投資,所以不列",
-    "說明:年報沒有列出具名的競爭對手,所以不列;排名與市占率為公司自述數字"
+    "說明:年報沒有列出具名的競爭對手,所以不列;排名與市占率為公司自述數字",
+    "說明:持股另含財報「持有有價證券明細」中以公允價值衡量或採權益法的上市櫃股票(金融資產投資),部分由子公司或其投資公司持有,比率為財報該列所示;不含債券、基金、特別股與信用連結債。2026 10/23 依使用者要求補列。"
   ],
-  "subsidiaries": []
+  "subsidiaries": [
+    {
+      "sub_name": "昶昕實業股份有限公司",
+      "sub_stock_id": "8438",
+      "stake": 4.29,
+      "consolidated": false,
+      "business": "綠能環保",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "聯合再生能源股份有限公司",
+      "sub_stock_id": "3576",
+      "stake": 0.13,
+      "consolidated": false,
+      "business": "光電業",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "皇家可口股份有限公司",
+      "sub_stock_id": "7791",
+      "stake": 1.13,
+      "consolidated": false,
+      "business": "食品工業",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "富田電機股份有限公司",
+      "sub_stock_id": "4590",
+      "stake": 4.07,
+      "consolidated": false,
+      "business": "電機機械",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "稜研科技股份有限公司",
+      "sub_stock_id": "7812",
+      "stake": 0.83,
+      "consolidated": false,
+      "business": "通信網路業",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "中美矽晶製品股份有限公司",
+      "sub_stock_id": "5483",
+      "stake": 0.37,
+      "consolidated": false,
+      "business": "半導體業",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "民盛應用企業股份有限公司",
+      "sub_stock_id": "7811",
+      "stake": 0.99,
+      "consolidated": false,
+      "business": "運動休閒",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "網路家庭國際資訊股份有限公司",
+      "sub_stock_id": "8044",
+      "stake": 0.91,
+      "consolidated": false,
+      "business": "數位雲端",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "億而得微電子股份有限公司",
+      "sub_stock_id": "6423",
+      "stake": 0.68,
+      "consolidated": false,
+      "business": "半導體業",
+      "relation": "金融資產投資"
+    },
+    {
+      "sub_name": "築間餐飲事業股份有限公司",
+      "sub_stock_id": "7723",
+      "stake": 0.29,
+      "consolidated": false,
+      "business": "觀光餐旅",
+      "relation": "金融資產投資"
+    }
+  ]
 }

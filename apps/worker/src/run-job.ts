@@ -6,6 +6,7 @@ import { runCommoditiesUpdate, runTreasuryUpdate } from './commodities-treasury'
 import { runCompanyBasicSync } from './company-basic';
 import { runEarningsCalendar } from './earnings-calendar';
 import { runDayTradeSblUpdate } from './daytrade-sbl';
+import { runDividendsUpdate } from './dividends';
 import { runMarketMarginUpdate } from './market-margin';
 import { runHoldersDrip } from './holders-drip';
 import { runTdccUpdate } from './tdcc';
@@ -16,6 +17,7 @@ import { runHeatmapUpdate } from './heatmap-daily';
 import { runIndexUpdate } from './index-daily';
 import { runFomcRates, runFuturesUpdate, runMacroActuals, runMacroSeries, seedMacroEvents } from './market-overview';
 import { runUsIndexUpdate } from './us-index';
+import { detectClosure, ensureCalendar } from './trading-calendar';
 
 /**
  * 單次執行一項「收盤後」工作(給 GitHub Actions 排程用,電腦不用開機)。
@@ -144,6 +146,15 @@ const JOBS: Record<string, Job> = {
       return { ready: true, message: `${r.events} 筆` };
     },
   },
+  dividends: {
+    log: 'dividends',
+    tradingDayOnly: true,
+    run: async () => {
+      const r = await runDividendsUpdate();
+      const ok = r.dividends > 0 || r.notices > 0;
+      return { ready: ok, message: `股利 ${r.dividends} 筆、除權息預告 ${r.notices} 筆${r.errors.length ? `(部分失敗:${r.errors.join(';').slice(0, 120)})` : ''}` };
+    },
+  },
   'market-margin': {
     log: 'market_margin',
     tradingDayOnly: true,
@@ -244,6 +255,7 @@ const JOBS: Record<string, Job> = {
 };
 
 async function isTradingDay(date: string): Promise<boolean> {
+  await ensureCalendar();
   const { data } = await db.from('trading_calendar').select('is_open').eq('date', date).maybeSingle();
   if (data) return Boolean(data.is_open);
   const wd = new Date(`${date}T00:00:00Z`).getUTCDay(); // 以「要處理的那一天」判斷是不是週末,不是以現在
@@ -292,6 +304,12 @@ async function main(): Promise<number> {
     }
     if (job.partial && r.message && !r.message.startsWith('0 ')) await logJob(job.log, 'success', tagJobMessage(date, r.message)); // 部分完成(例如熱力圖先存價量),留下紀錄
     if (final) {
+      // 颱風假等臨時休市:官方資料確認當天沒有交易 → 記為休市,不算失敗
+      if (job.tradingDayOnly && (await detectClosure(date))) {
+        await logJob(job.log, 'success', tagJobMessage(date, '當天休市(無交易),略過'));
+        console.log(`📴 ${date} 休市,略過`);
+        return 0;
+      }
       const msg = `今天最後一次嘗試仍然沒有取得資料(${r.message})`;
       await logJob(job.log, 'failed', tagJobMessage(date, msg));
       console.error(`❌ ${msg}`);

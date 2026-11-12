@@ -6,8 +6,8 @@
 /** 'YYYY-MM-DD' 的前一天 */
 export const previousDate = (d: string): string => new Date(new Date(`${d}T00:00:00Z`).getTime() - 86_400_000).toISOString().slice(0, 10);
 
-/** 凌晨(台北時間 06:00 之前)執行的收盤後工作,處理的是前一天;其餘時間處理當天。 */
-export const AFTER_CLOSE_CUTOFF_MIN = 6 * 60;
+/** 台北時間 13:30(收盤)之前執行的收盤後工作,處理的是前一天(當天的資料還不存在);13:30 之後處理當天。GitHub 排程可能拖到隔天早上甚至中午才執行,不能把「今天」當處理日。 */
+export const AFTER_CLOSE_CUTOFF_MIN = 13 * 60 + 30;
 export const afterCloseDate = (p: { date: string; minutesOfDay: number }): string => (p.minutesOfDay < AFTER_CLOSE_CUTOFF_MIN ? previousDate(p.date) : p.date);
 
 /** 工作紀錄訊息開頭的「[處理日期]」標記 */

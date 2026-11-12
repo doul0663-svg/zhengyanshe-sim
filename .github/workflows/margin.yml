@@ -22,6 +22,6 @@ jobs:
   run:
     uses: ./.github/workflows/_job.yml
     with:
-      jobs: chips-margin daytrade-sbl market-margin
+      jobs: chips-margin daytrade-sbl market-margin dividends
       final: ${{ github.event.schedule == '5 15 * * 1-5' && 'chips-margin daytrade-sbl market-margin' || '' }}
     secrets: inherit

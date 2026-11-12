@@ -39,3 +39,4 @@ export * from './tdcc';
 export * from './daytrade-sbl';
 export * from './rel-brief';
 export * from './script-check';
+export * from './dividends';

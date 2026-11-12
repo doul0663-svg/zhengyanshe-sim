@@ -16,3 +16,8 @@ apps/phone/app/build
 apps/phone/local.properties
 apps/phone/.kotlin
 apps/worker/.progress
+
+# 小幫手的美編截圖（工作過程檔案，不進倉庫）
+.claude/agent-memory/design/shots/
+# 編譯暫存檔（自動產生）
+*.tsbuildinfo

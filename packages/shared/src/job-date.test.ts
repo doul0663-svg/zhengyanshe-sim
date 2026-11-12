@@ -14,11 +14,13 @@ describe('afterCloseDate(收盤後工作處理哪一天)', () => {
   it('白天與晚上處理當天', () => {
     expect(afterCloseDate({ date: '2026-10-19', minutesOfDay: 14 * 60 })).toBe('2026-10-19');
     expect(afterCloseDate({ date: '2026-10-19', minutesOfDay: 23 * 60 + 59 })).toBe('2026-10-19');
-    expect(afterCloseDate({ date: '2026-10-19', minutesOfDay: 6 * 60 })).toBe('2026-10-19');
+    expect(afterCloseDate({ date: '2026-10-19', minutesOfDay: 13 * 60 + 30 })).toBe('2026-10-19');
   });
-  it('延遲到隔天凌晨(06:00 前)處理前一天', () => {
+  it('延遲到隔天早上(13:30 前)處理前一天', () => {
     expect(afterCloseDate({ date: '2026-10-20', minutesOfDay: 35 })).toBe('2026-10-19'); // 週二 00:35 → 週一
     expect(afterCloseDate({ date: '2026-10-20', minutesOfDay: 5 * 60 + 59 })).toBe('2026-10-19');
+    expect(afterCloseDate({ date: '2026-10-20', minutesOfDay: 6 * 60 + 49 })).toBe('2026-10-19'); // 11/12 06:49 的誤報就是這種情形
+    expect(afterCloseDate({ date: '2026-10-20', minutesOfDay: 13 * 60 + 29 })).toBe('2026-10-19');
     expect(afterCloseDate({ date: '2026-10-17', minutesOfDay: 35 })).toBe('2026-10-16'); // 週六 00:35 → 週五
   });
 });
