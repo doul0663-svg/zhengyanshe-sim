@@ -43,12 +43,12 @@ export function MarketMarginCard() {
     const prev = rows.length > 1 ? rows[rows.length - 2]! : null;
     const ratio = (r: Row) => (r.marginLots > 0 ? (r.shortLots / r.marginLots) * 100 : 0);
     const amountPos = position(rows.map((r) => r.marginAmountK), last.marginAmountK);
-    const series: SeriesSpec[] = [{ id: 'amt', kind: 'line', label: '融資金額(億元)', color: '#c2410c', data: rows.map((r) => ({ time: r.date, value: Math.round(r.marginAmountK / 1e5) })) }];
+    const series: SeriesSpec[] = [{ id: 'amt', kind: 'line', label: '融資金額（億元）', color: '#c2410c', data: rows.map((r) => ({ time: r.date, value: Math.round(r.marginAmountK / 1e5) })) }];
     const ratioSeries: SeriesSpec[] = [{ id: 'ratio', kind: 'line', label: '券資比 %', color: '#2f7fc1', data: rows.map((r) => ({ time: r.date, value: Math.round(ratio(r) * 100) / 100 })) }];
     return { last, prev, ratio: ratio(last), amountPos, series, ratioSeries, n: rows.length };
   }, [rows]);
 
-  if (error) return <section className="card p-5 text-sm text-warn">整體市場融資融券載入失敗:{error}</section>;
+  if (error) return <section className="card p-5 text-sm text-warn">整體市場融資融券載入失敗：{error}</section>;
   if (rows === null) return <div className="card h-40 skeleton" />;
   if (!view) return <section className="card p-5 text-body leading-7 text-ink-soft">整體市場融資融券資料尚未建立。</section>;
 
@@ -61,7 +61,7 @@ export function MarketMarginCard() {
   return (
     <section className="card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-bold">整體市場融資融券(上市)</h2>
+        <h2 className="text-xl font-bold">整體市場融資融券（上市）</h2>
         <p className="text-body-sm text-ink-mute">資料日 {fmtYmd(last.date)}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -72,12 +72,12 @@ export function MarketMarginCard() {
           {tag && <p className="mt-1"><span className={`rounded px-1.5 py-0.5 text-xs ${tag[1]}`}>{tag[0]}</span> <span className="text-body-sm text-ink-mute">近 {view.n} 日第 {view.amountPos} 百分位</span></p>}
         </div>
         <div className="rounded-md bg-paper px-4 py-3">
-          <p className="label">融資餘額(張)</p>
+          <p className="label">融資餘額（張）</p>
           <p className="num mt-1 text-xl font-medium">{fmtInt(last.marginLots)}</p>
           <p className={`num text-body-sm ${trendColor(dLots)}`}>{dLots === null ? '' : `較前日 ${fmtSigned(dLots, 0)} 張`}</p>
         </div>
         <div className="rounded-md bg-paper px-4 py-3">
-          <p className="label">融券餘額(張)</p>
+          <p className="label">融券餘額（張）</p>
           <p className="num mt-1 text-xl font-medium">{fmtInt(last.shortLots)}</p>
           <p className={`num text-body-sm ${trendColor(dShort)}`}>{dShort === null ? '' : `較前日 ${fmtSigned(dShort, 0)} 張`}</p>
         </div>
@@ -87,12 +87,12 @@ export function MarketMarginCard() {
           <p className="text-body-sm text-ink-mute">融券餘額 ÷ 融資餘額</p>
         </div>
       </div>
-      <p className="text-body leading-7 text-ink-soft">融資是借錢買股票,融資金額高代表散戶槓桿多、市場偏熱;融券是借股票賣出,券資比越高代表放空相對融資越多。這只描述市場的槓桿與放空現況,位置百分位只是相對近一年的高低,不是買賣訊號。</p>
+      <p className="text-body leading-7 text-ink-soft">融資是借錢買股票，融資金額高代表散戶槓桿多、市場偏熱；融券是借股票賣出，券資比越高代表放空相對融資越多。這只描述市場的槓桿與放空現況，位置百分位只是相對近一年的高低，不是買賣訊號。</p>
       <div className="grid gap-4 lg:grid-cols-2">
-        {rows.length >= 2 && <SeriesChart bare title="融資金額餘額(億元)" series={view.series} height={240} tight />}
-        {rows.length >= 2 && <SeriesChart bare title="券資比(%)" series={view.ratioSeries} height={240} tight />}
+        {rows.length >= 2 && <SeriesChart bare title="融資金額餘額（億元）" series={view.series} height={240} tight />}
+        {rows.length >= 2 && <SeriesChart bare title="券資比（%）" series={view.ratioSeries} height={240} tight />}
       </div>
-      <p className="text-body-sm leading-5 text-ink-mute">來源:證交所信用交易統計(上市市場,盤後約 21:30 公布);上櫃市場另有統計,本站目前未納入。</p>
+      <p className="text-body-sm leading-5 text-ink-mute">來源：證交所信用交易統計（上市市場，盤後約 21:30 公布）;上櫃市場另有統計，本站目前未納入。</p>
     </section>
   );
 }

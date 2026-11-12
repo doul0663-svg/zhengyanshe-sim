@@ -20,7 +20,7 @@ export function MemberList() {
     let alive = true;
     fetch('/api/admin/members')
       .then(async (r) => {
-        if (!r.ok) throw new Error(r.status === 403 ? '只有管理員能看' : `讀取失敗(${r.status})`);
+        if (!r.ok) throw new Error(r.status === 403 ? '只有管理員能看' : `讀取失敗（${r.status}）`);
         return (await r.json()) as { members: Member[] };
       })
       .then((j) => alive && setMembers(j.members))
@@ -56,7 +56,7 @@ export function MemberList() {
                   <td className="num pr-3">{m.studentId ?? <span className="text-ink-mute">未填</span>}</td>
                   <td className="pr-3 text-ink-soft">{m.email}</td>
                   <td className="num pr-3 text-ink-soft">{fmtDateTime(m.createdAt)}</td>
-                  <td>{m.role === 'admin' ? '管理員' : '會員'}{m.active ? '' : '(已停用)'}</td>
+                  <td>{m.role === 'admin' ? '管理員' : '會員'}{m.active ? '' : '（已停用）'}</td>
                 </tr>
               ))}
             </tbody>

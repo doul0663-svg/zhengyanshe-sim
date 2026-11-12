@@ -16,7 +16,7 @@ export function FundamentalsTab({ data, industry }: { data: FundamentalData; ind
     <div className="space-y-5">
       {industry === '金融保險' && (
         <p className="rounded-md bg-warn-soft px-3 py-2 text-sm leading-relaxed text-warn">
-          金融保險業的「營收」包含投資損益、保費收入等,單月波動很大,年增率和年減率的參考性比一般產業低;金融股也通常用股價淨值比而不是本益比來評價。
+          金融保險業的「營收」包含投資損益、保費收入等，單月波動很大，年增率和年減率的參考性比一般產業低；金融股也通常用股價淨值比而不是本益比來評價。
         </p>
       )}
       <ValuationCards data={data} industry={industry} />
@@ -26,7 +26,7 @@ export function FundamentalsTab({ data, industry }: { data: FundamentalData; ind
       <EpsSection data={data} />
       <SignalCards title="基本面訊號" signals={data.signals} date={data.latest?.date ?? null} />
       <p className="text-xs text-ink-mute">
-        資料來源為證交所與公開資訊觀測站的公開資料。目前僅涵蓋上市股票;ETF 沒有營收與 EPS。基本面訊號只描述財務數字的狀態,不是買賣建議。
+        資料來源為證交所與公開資訊觀測站的公開資料。目前僅涵蓋上市股票；ETF 沒有營收與 EPS。基本面訊號只描述財務數字的狀態，不是買賣建議。
       </p>
     </div>
   );
@@ -52,10 +52,10 @@ function ValuationCards({ data, industry }: { data: FundamentalData; industry: s
         <p className="text-xs text-ink-mute">{l ? `${fmtYmd(l.date)} 收盤` : '尚無資料'}{industry ? ` · ${industry}` : ''}</p>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
-        <Cell k="本益比(倍)" v={l?.pe == null ? '— 虧損或無資料' : l.pe.toFixed(2)} />
-        <Cell k="股價淨值比(倍)" v={l?.pb == null ? '—' : l.pb.toFixed(2)} />
+        <Cell k="本益比（倍）" v={l?.pe == null ? '— 虧損或無資料' : l.pe.toFixed(2)} />
+        <Cell k="股價淨值比（倍）" v={l?.pb == null ? '—' : l.pb.toFixed(2)} />
         <Cell k="殖利率" v={l?.dividendYield == null ? '—' : `${l.dividendYield.toFixed(2)}%`} />
-        <Cell k="近四季 EPS(元)" v={eps === null ? '—' : fmtPrice(eps)} sub="由收盤價 ÷ 本益比反推" />
+        <Cell k="近四季 EPS（元）" v={eps === null ? '—' : fmtPrice(eps)} sub="由收盤價 ÷ 本益比反推" />
       </div>
     </section>
   );
@@ -69,13 +69,13 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
   return (
     <section className="card overflow-hidden">
       <div className="border-b border-line bg-paper px-5 py-3">
-        <h2 className="text-lg font-bold">模型目標價(本益比河流圖法)</h2>
+        <h2 className="text-lg font-bold">模型目標價（本益比河流圖法）</h2>
       </div>
       <div className="space-y-4 p-5">
-        {t.status === 'loss_making' && <p className="text-sm text-ink-soft">這檔近四季合計虧損,<b>虧損公司不適用本益比法</b>,因此不計算模型目標價。</p>}
+        {t.status === 'loss_making' && <p className="text-sm text-ink-soft">這檔近四季合計虧損，<b>虧損公司不適用本益比法</b>,因此不計算模型目標價。</p>}
         {t.status === 'insufficient_data' && (
           <p className="text-sm text-ink-soft">
-            <b>資料不足</b>:過去一年中有效的本益比只有 {t.points} 筆,需要至少 240 筆才能計算百分位,因此不硬算模型目標價。常見原因是新上市,或近一年有一段時間虧損(虧損時本益比沒有值)。
+            <b>資料不足</b>:過去一年中有效的本益比只有 {t.points} 筆，需要至少 240 筆才能計算百分位，因此不硬算模型目標價。常見原因是新上市，或近一年有一段時間虧損（虧損時本益比沒有值）。
           </p>
         )}
         {t.status === 'ok' && (
@@ -103,15 +103,15 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
               ))}
             </div>
             <p className="text-sm leading-relaxed text-ink-soft">
-              算法:近四季 EPS <b className="num">{fmtPrice(t.epsTtm)}</b> 元,乘上這檔股票<b>過去一年自己的本益比</b>的 20%、50%、80% 百分位。目前本益比 <b className="num">{t.currentPe?.toFixed(2)}</b> 倍,
-              落在自己過去一年的第 <b className="num">{Math.round((t.peRank ?? 0) * 100)}</b> 百分位(越低代表比歷史便宜)。
+              算法：近四季 EPS <b className="num">{fmtPrice(t.epsTtm)}</b> 元，乘上這檔股票<b>過去一年自己的本益比</b>的 20%、50%、80% 百分位。目前本益比 <b className="num">{t.currentPe?.toFixed(2)}</b> 倍，
+              落在自己過去一年的第 <b className="num">{Math.round((t.peRank ?? 0) * 100)}</b> 百分位（越低代表比歷史便宜）。
             </p>
           </>
         )}
         <p className="rounded-md bg-warn-soft px-3 py-2 text-sm font-medium leading-relaxed text-warn">{TARGET_PRICE_DISCLAIMER}</p>
         <p className="text-xs leading-relaxed text-ink-mute">
-          限制:只和自己過去一年的本益比比較,沒有考慮產業與景氣循環的位置;獲利大幅轉變(轉盈、轉虧、一次性損益)時,近四季 EPS 會失真;一年的歷史很短,百分位會隨期間漂移。
-          這個數字說明「如果本益比回到自己過去的某個水準,價格會是多少」,不是預測。
+          限制：只和自己過去一年的本益比比較，沒有考慮產業與景氣循環的位置；獲利大幅轉變（轉盈、轉虧、一次性損益）時，近四季 EPS 會失真；一年的歷史很短，百分位會隨期間漂移。
+          這個數字說明「如果本益比回到自己過去的某個水準，價格會是多少」,不是預測。
         </p>
       </div>
     </section>
@@ -124,7 +124,7 @@ function RevenueSection({ data }: { data: FundamentalData }) {
     return (
       <section className="card p-5 text-sm text-ink-soft">
         <h2 className="mb-2 text-lg font-bold">月營收</h2>
-        這檔沒有月營收資料(ETF 與金融業不公布一般產業的月營收)。
+        這檔沒有月營收資料（ETF 與金融業不公布一般產業的月營收）。
       </section>
     );
   const oku = (v: number) => (v / 100_000).toLocaleString('zh-TW', { maximumFractionDigits: 1 });
@@ -137,7 +137,7 @@ function RevenueSection({ data }: { data: FundamentalData }) {
           <thead>
             <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">月份</th>
-              <th className="text-right font-normal">營收(億元)</th>
+              <th className="text-right font-normal">營收（億元）</th>
               <th className="text-right font-normal">年增率</th>
               <th className="text-right font-normal">月增率</th>
             </tr>
@@ -168,7 +168,7 @@ function EpsSection({ data }: { data: FundamentalData }) {
           <thead>
             <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">財報</th>
-              <th className="text-right font-normal">累計 EPS(年初至該季)</th>
+              <th className="text-right font-normal">累計 EPS（年初至該季）</th>
               <th className="text-right font-normal">單季 EPS</th>
             </tr>
           </thead>
@@ -177,13 +177,13 @@ function EpsSection({ data }: { data: FundamentalData }) {
               <tr key={e.yearQuarter} className="border-b border-line/60">
                 <td className="num py-2">{e.yearQuarter}</td>
                 <td className="num text-right">{e.epsYtd === null ? '—' : fmtPrice(e.epsYtd)}</td>
-                <td className="num text-right">{e.eps === null ? '—(缺上一季資料)' : fmtPrice(e.eps)}</td>
+                <td className="num text-right">{e.eps === null ? '—（缺上一季資料）' : fmtPrice(e.eps)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-ink-mute">證交所的損益表給的是累計 EPS;單季 EPS = 本季累計 − 上一季累計,需要累積到上一季的資料才算得出來。</p>
+      <p className="mt-2 text-xs text-ink-mute">證交所的損益表給的是累計 EPS;單季 EPS = 本季累計 − 上一季累計，需要累積到上一季的資料才算得出來。</p>
     </section>
   );
 }

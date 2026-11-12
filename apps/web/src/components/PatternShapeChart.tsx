@@ -133,7 +133,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
             {n}
           </span>
         ))}
-        <span className="text-ink-mute">頸線為黃色,三角形邊線為藍色</span>
+        <span className="text-ink-mute">頸線為黃色，三角形邊線為藍色</span>
       </div>
       <div ref={ref} style={{ height: full ? 'calc(100vh - 130px)' : 520 }} />
     </div>

@@ -31,7 +31,7 @@ export function TaiwanMarket() {
 
   return (
     <div className="space-y-4">
-      {err && <p className="text-sm text-warn">資料載入失敗:{err}</p>}
+      {err && <p className="text-sm text-warn">資料載入失敗：{err}</p>}
       <MarketHeatmap />
       <FuturesCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <PcrCard ov={ov.data} hist={hist.data} updatedAt={updated} />
@@ -60,13 +60,13 @@ function FuturesCard({ ov, hist, updatedAt }: Props) {
     const night = hist.futures.filter((r) => r.session === 'night' && r.close != null);
     if (day.length === 0) return null;
     return [
-      { id: 'day', kind: 'candle', label: '日盤 K 線(紅漲綠跌)', data: day.map((r) => ({ time: r.trade_date, open: r.open!, high: r.high!, low: r.low!, close: r.close! })) },
+      { id: 'day', kind: 'candle', label: '日盤 K 線（紅漲綠跌）', data: day.map((r) => ({ time: r.trade_date, open: r.open!, high: r.high!, low: r.low!, close: r.close! })) },
       { id: 'night', kind: 'line', label: '夜盤收盤', color: COLORS.night, data: night.map((r) => ({ time: r.trade_date, value: r.close })) },
     ];
   }, [hist]);
 
   return (
-    <DataCard title="台指期(近月)日夜盤" fold="open" foldId="fut" summary={(() => { const d = ov?.futures.find((r) => r.trade_date === latest && r.session === "day"); const n = ov?.futures.find((r) => r.trade_date === latest && r.session === "night"); return d?.close != null ? <>日盤 <b className="num text-body font-medium text-ink">{fmtInt(d.close)}</b>{n?.close != null && <><br />夜盤 <b className="num text-body font-medium text-ink">{fmtInt(n.close)}</b></>}</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="夜盤的日期歸屬為開盤當天(例如 10/16 夜盤在 10/17 凌晨收盤)。">
+    <DataCard title="台指期（近月）日夜盤" fold="open" foldId="fut" summary={(() => { const d = ov?.futures.find((r) => r.trade_date === latest && r.session === "day"); const n = ov?.futures.find((r) => r.trade_date === latest && r.session === "night"); return d?.close != null ? <>日盤 <b className="num text-body font-medium text-ink">{fmtInt(d.close)}</b>{n?.close != null && <><br />夜盤 <b className="num text-body font-medium text-ink">{fmtInt(n.close)}</b></>}</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="夜盤的日期歸屬為開盤當天（例如 10/16 夜盤在 10/17 凌晨收盤）。">
       {!ov ? <Loading /> : <FuturesBody futures={ov.futures} latest={latest} days={days} series={series} />}
     </DataCard>
   );
@@ -169,7 +169,7 @@ function InstCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="三大法人 台指期未平倉淨部位(口)" fold="closed" foldId="inst" summary={(() => { const f = inst.find((r) => r.investor === "foreign"); return f && f.net_oi != null ? <>外資<br /><b className={`num text-body font-medium ${trendColor(f.net_oi)}`}>{fmtSigned(f.net_oi, 0)}</b> 口</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={instDate} updatedAt={updatedAt} source={TAIFEX} note="淨部位 = 多方未平倉 − 空方未平倉,正數是淨多、負數是淨空;只是部位描述,不是進出場訊號。">
+    <DataCard title="三大法人 台指期未平倉淨部位（口）" fold="closed" foldId="inst" summary={(() => { const f = inst.find((r) => r.investor === "foreign"); return f && f.net_oi != null ? <>外資<br /><b className={`num text-body font-medium ${trendColor(f.net_oi)}`}>{fmtSigned(f.net_oi, 0)}</b> 口</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={instDate} updatedAt={updatedAt} source={TAIFEX} note="淨部位 = 多方未平倉 − 空方未平倉，正數是淨多、負數是淨空；只是部位描述，不是進出場訊號。">
       {!ov ? (
         <Loading />
       ) : (
@@ -186,7 +186,7 @@ function InstCard({ ov, hist, updatedAt }: Props) {
               );
             })}
           </dl>
-          {series ? <SeriesChart bare title="三大法人 台指期未平倉淨部位(口)" series={series} refLines={REF_ZERO} height={230} /> : <p className="text-sm text-ink-mute">尚無歷史資料</p>}
+          {series ? <SeriesChart bare title="三大法人 台指期未平倉淨部位（口）" series={series} refLines={REF_ZERO} height={230} /> : <p className="text-sm text-ink-mute">尚無歷史資料</p>}
         </div>
       )}
     </DataCard>

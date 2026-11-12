@@ -23,10 +23,10 @@ export function OrderBook({ quote }: { quote: Quote }) {
     <div className="card overflow-hidden">
       <div className="flex justify-between border-b border-line bg-paper px-3 py-1.5 text-xs text-ink-mute">
         <span>價格</span>
-        <span>委託量(張)</span>
+        <span>委託量（張）</span>
       </div>
       {asks.length === 0 && bids.length === 0 ? (
-        <p className="px-3 py-6 text-center text-sm text-ink-mute">目前沒有五檔掛單(非盤中或尚未開盤)</p>
+        <p className="px-3 py-6 text-center text-sm text-ink-mute">目前沒有五檔掛單（非盤中或尚未開盤）</p>
       ) : (
         <>
           <p className="px-3 pt-1.5 text-xs text-down">委賣</p>

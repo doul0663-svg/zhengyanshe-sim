@@ -28,14 +28,14 @@ const COMPANIES: [string, string][] = [
   ['TSM', '台積電 ADR'], ['ASML', '艾司摩爾'], ['SPCX', 'SpaceX'],
 ];
 const ECON: { id: string; label: string; hint: string }[] = [
-  { id: 'jobs', label: '就業(非農、失業率)', hint: '每月第一個週五左右' },
+  { id: 'jobs', label: '就業（非農、失業率）', hint: '每月第一個週五左右' },
   { id: 'cpi', label: '通膨 CPI / 核心 CPI', hint: '每月中旬' },
-  { id: 'pce', label: 'PCE 物價(個人所得與支出)', hint: '聯準會最重視的通膨指標,每月月底' },
-  { id: 'gdp', label: 'GDP(初估、二次、三次估值)', hint: '每季一次,各分三次公布' },
+  { id: 'pce', label: 'PCE 物價（個人所得與支出）', hint: '聯準會最重視的通膨指標，每月月底' },
+  { id: 'gdp', label: 'GDP（初估、二次、三次估值）', hint: '每季一次，各分三次公布' },
   { id: 'fomc', label: 'FOMC 利率決策', hint: '聯準會每年 8 次' },
 ];
 const TW: { id: string; label: string; hint: string }[] = [
-  { id: 'tw_rev', label: '月營收申報截止日', hint: '每月 10 日前,法定期限' },
+  { id: 'tw_rev', label: '月營收申報截止日', hint: '每月 10 日前，法定期限' },
 ];
 const DEFAULT_SEL = ['jobs', 'cpi', 'pce', 'gdp', 'fomc', 'tw_rev'];
 const STORE = 'zys-cal-sel';
@@ -60,7 +60,7 @@ function classify(e: Ev): { date: string; item: Item } | null {
   const k = e.key;
   const t = tpe(e.at);
   const star = e.importance >= 3;
-  const mk = (cat: string, chip: string, tone: Item['tone']): { date: string; item: Item } => ({ date: t.date, item: { cat, chip, tone, time: `${t.time}(台北)`, at: e.at, title: e.title, star } });
+  const mk = (cat: string, chip: string, tone: Item['tone']): { date: string; item: Item } => ({ date: t.date, item: { cat, chip, tone, time: `${t.time}（台北）`, at: e.at, title: e.title, star } });
   if (k.startsWith('us_nfp:')) return mk('jobs', '非農', 'econ');
   if (k.startsWith('us_unrate:')) return mk('jobs', '失業率', 'econ');
   if (k.startsWith('us_cpi_yoy:')) return mk('cpi', 'CPI', 'econ');
@@ -87,7 +87,7 @@ function twDeadlines(from: Date, to: Date): { date: string; item: Item }[] {
     const md = d.slice(5);
     if (md.endsWith('-10')) {
       const prev = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 2, 1)).getUTCMonth() + 1;
-      out.push({ date: d, item: { cat: 'tw_rev', chip: '月營收截止', tone: 'tw', time: '全天', at: null, title: `上市櫃公司 ${prev} 月營收申報截止(法定期限,各公司實際公布日可能更早)`, star: false } });
+      out.push({ date: d, item: { cat: 'tw_rev', chip: '月營收截止', tone: 'tw', time: '全天', at: null, title: `上市櫃公司 ${prev} 月營收申報截止（法定期限，各公司實際公布日可能更早）`, star: false } });
     }
   }
   return out;
@@ -99,7 +99,7 @@ const addDay = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) +
 /** Google 行事曆「新增事件」連結(單一事件) */
 function googleLink(date: string, it: Item): string {
   const dates = it.at ? `${stamp(it.at)}/${stamp(new Date(Date.parse(it.at) + 30 * 60_000).toISOString())}` : `${ymd(date)}/${ymd(addDay(date, 1))}`;
-  const q = new URLSearchParams({ action: 'TEMPLATE', text: it.title, dates, details: '來自 K 線氣象台的數據行事曆(時間以官方公告為準)' });
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: it.title, dates, details: '來自 K 線氣象台的數據行事曆（時間以官方公告為準）' });
   return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 /** 月曆版數據行事曆:勾選想看的項目,月曆上就只出現那些。 */
@@ -235,11 +235,11 @@ export function MonthCalendar() {
             <p className="mb-1 text-sm font-bold">台股</p>
             {TW.map((c) => box(c.id, c.label, c.hint))}
           </div>
-          <p className="text-xs leading-relaxed text-ink-mute">勾選的項目才會出現在月曆上,選擇會記在這台裝置。</p>
+          <p className="text-xs leading-relaxed text-ink-mute">勾選的項目才會出現在月曆上，選擇會記在這台裝置。</p>
         </aside>
 
         <section className="card p-3">
-          {error ? <p className="p-3 text-sm text-warn">行事曆讀取失敗:{error}</p> : null}
+          {error ? <p className="p-3 text-sm text-warn">行事曆讀取失敗：{error}</p> : null}
           <div className="grid grid-cols-7 border-b border-line text-center text-xs text-ink-soft">
             {WD.map((w) => <div key={w} className="py-1">{w}</div>)}
           </div>
@@ -306,7 +306,7 @@ export function MonthCalendar() {
           </ul>
         )}
         <p className="mt-3 text-xs leading-relaxed text-ink-mute">
-          ★ 是高重要性。時間為台北時間,美國夏令與冬令時間切換時會差 1 小時。美國經濟數據的日期來自美國勞工統計局(非農、CPI)、經濟分析局(GDP、PCE)與聯準會(FOMC)公布的時程;PPI 的官方時程來源擋掉自動讀取,暫未列入。財報日期來自 Nasdaq 財報日曆(第三方,非官方),公司可能更改日期,請以公司公告為準。「台股」是法規訂的月營收申報截止日,不是各公司實際公布日。詳細清單每一行的「加到 Google 行事曆」可以把那一筆加進你的行事曆。
+          ★ 是高重要性。時間為台北時間，美國夏令與冬令時間切換時會差 1 小時。美國經濟數據的日期來自美國勞工統計局（非農、CPI）、經濟分析局（GDP、PCE）與聯準會（FOMC）公布的時程；PPI 的官方時程來源擋掉自動讀取，暫未列入。財報日期來自 Nasdaq 財報日曆（第三方，非官方）,公司可能更改日期，請以公司公告為準。「台股」是法規訂的月營收申報截止日，不是各公司實際公布日。詳細清單每一行的「加到 Google 行事曆」可以把那一筆加進你的行事曆。
         </p>
       </section>
     </div>

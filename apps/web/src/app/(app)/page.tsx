@@ -73,7 +73,7 @@ export default function DashboardPage() {
     <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
       <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面<span className="hidden sm:inline">(現貨、期貨、比較)</span>→</Link>
+          <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面<span className="hidden sm:inline">（現貨、期貨、比較）</span>→</Link>
           {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-warn">報價更新延遲</span>}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
@@ -82,14 +82,14 @@ export default function DashboardPage() {
           </p>
           <ChangeLine change={idxChange} pct={idxChange !== null && prevClose ? (idxChange / prevClose) * 100 : null} />
           <p className="w-full text-caption text-ink-mute sm:w-auto">
-            {useLive ? `盤中即時 · 更新 ${live?.quote_time ?? '—'}` : official ? <>{md(official.date)} 官方收盤<span className="hidden sm:inline">(收盤後約 14:30 自動更新;盤中即時報價需開啟手機報價程式)</span></> : '尚無資料'}
+            {useLive ? `盤中即時 · 更新 ${live?.quote_time ?? '—'}` : official ? <>{md(official.date)} 官方收盤<span className="hidden sm:inline">（收盤後約 14:30 自動更新；盤中即時報價需開啟手機報價程式）</span></> : '尚無資料'}
           </p>
         </div>
         {indexChart.data && (
           <div className="mt-3">
             <StockCharts data={indexChart.data} panes={['price']} />
             <p className="mt-2 text-right text-body-sm">
-              <Link href="/taiex" className="text-brand hover:underline">看台指完整頁面:技術指標、期貨日夜盤、期現貨基差 →</Link>
+              <Link href="/taiex" className="text-brand hover:underline">看台指完整頁面：技術指標、期貨日夜盤、期現貨基差 →</Link>
             </p>
           </div>
         )}
@@ -161,7 +161,7 @@ function Rankings({ stocks, date, loading }: { stocks: HeatStock[] | undefined; 
     <section className="space-y-3">
       <h2 className="text-lg font-bold">
         市場排行
-        {date && <span className="ml-2 text-sm font-normal text-ink-mute">資料日 {fmtYmd(date)} · 上市股,成交金額 1 億元以上</span>}
+        {date && <span className="ml-2 text-sm font-normal text-ink-mute">資料日 {fmtYmd(date)} · 上市股，成交金額 1 億元以上</span>}
       </h2>
       {loading && (
         <div className="grid gap-3 lg:grid-cols-3" role="status" aria-label="載入中">
@@ -175,7 +175,7 @@ function Rankings({ stocks, date, loading }: { stocks: HeatStock[] | undefined; 
           ))}
         </div>
       )}
-      {!loading && !lists && <p className="text-sm text-ink-soft">尚無排行資料(每個交易日收盤後更新)。</p>}
+      {!loading && !lists && <p className="text-sm text-ink-soft">尚無排行資料（每個交易日收盤後更新）。</p>}
       {lists && (
         <div className="grid gap-3 lg:grid-cols-3">
           <RankCard title="漲幅前 10" rows={lists.up} />
@@ -255,7 +255,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                 if (e.key === 'Escape') setAdding(false);
               }}
               maxLength={30}
-              placeholder="分類名稱,例如 AI 概念股"
+              placeholder="分類名稱，例如 AI 概念股"
               className="w-48 rounded-md border border-line px-2 py-1 text-sm"
             />
             <button onClick={submit} className="rounded-md bg-brand px-3 py-1 text-sm text-white">
@@ -316,7 +316,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                 </div>
               )}
               {sec.codes.length === 0 ? (
-                <p className="rounded-md bg-paper px-3 py-2 text-xs text-ink-mute">這個分類還沒有股票。在其他分類的股票右邊,用下拉選單把它換到這裡。</p>
+                <p className="rounded-md bg-paper px-3 py-2 text-xs text-ink-mute">這個分類還沒有股票。在其他分類的股票右邊，用下拉選單把它換到這裡。</p>
               ) : (
                 <div className="scroll-x">
                   <table className="w-full min-w-[640px] text-sm">
@@ -326,7 +326,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                         <th className="text-right font-normal">現價</th>
                         <th className="text-right font-normal">漲跌</th>
                         <th className="text-right font-normal">漲跌幅</th>
-                        <th className="text-right font-normal">成交量(張)</th>
+                        <th className="text-right font-normal">成交量（張）</th>
                         <th className="pl-3 font-normal">分類</th>
                         <th className="w-8" />
                       </tr>
@@ -384,7 +384,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
           ))}
         </div>
       )}
-      <p className="mt-3 text-xs text-ink-mute">盤中有手機報價程式在跑時顯示即時價;其他時間顯示最近一個交易日的收盤資料。</p>
+      <p className="mt-3 text-xs text-ink-mute">盤中有手機報價程式在跑時顯示即時價；其他時間顯示最近一個交易日的收盤資料。</p>
     </section>
   );
 }

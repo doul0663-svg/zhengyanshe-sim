@@ -39,7 +39,7 @@ export function StatusStrip({ statuses, onMore }: { statuses: IndicatorStatus[];
 /** 各指標目前狀態的完整面板:每個指標一列,標出偏多/偏空/中性、目前數值、判斷原因與限制。 */
 export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; date: string | null }) {
   if (statuses.length === 0) {
-    return <div className="card p-5 text-sm text-ink-soft">歷史資料還不夠長,暫時無法判讀各指標(至少需要約 60 個交易日)。</div>;
+    return <div className="card p-5 text-sm text-ink-soft">歷史資料還不夠長，暫時無法判讀各指標（至少需要約 60 個交易日）。</div>;
   }
   const s = summarizeStatuses(statuses);
   return (
@@ -50,10 +50,10 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
           {date && <p className="text-xs text-ink-mute">依 {fmtYmd(date)} 收盤資料</p>}
         </div>
         <p className="mt-2 text-sm text-ink-soft">
-          {statuses.length} 項指標中:
+          {statuses.length} 項指標中：
           <b className="mx-1 text-up">{s.bull} 項偏多</b>、<b className="mx-1 text-down">{s.bear} 項偏空</b>、{s.neutral} 項中性。
           綜合來看{' '}
-          <b className={OVERALL_CLS[s.overall]}>{s.overall === '訊號分歧' ? '各指標訊號分歧,沒有一致方向' : `指標傾向${s.overall}`}</b>。
+          <b className={OVERALL_CLS[s.overall]}>{s.overall === '訊號分歧' ? '各指標訊號分歧，沒有一致方向' : `指標傾向${s.overall}`}</b>。
         </p>
       </div>
 
@@ -71,7 +71,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
               <p className="num text-xs text-ink-soft">{x.reading}</p>
               <p className="text-sm leading-relaxed">{x.explanation}</p>
               <p className="text-xs leading-relaxed text-ink-mute">
-                <span className="font-medium text-stamp">限制:</span>
+                <span className="font-medium text-stamp">限制：</span>
                 {x.limitation}
               </p>
             </div>
@@ -79,7 +79,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
         ))}
       </ul>
       <p className="text-xs text-ink-mute">
-        偏多、偏空只描述各指標目前站在哪一邊,不是買賣建議。指標彼此矛盾時要特別小心,多看幾個面向再下判斷。
+        偏多、偏空只描述各指標目前站在哪一邊，不是買賣建議。指標彼此矛盾時要特別小心，多看幾個面向再下判斷。
       </p>
     </section>
   );

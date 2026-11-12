@@ -60,7 +60,7 @@ const HEIGHT: Record<Pane, number> = { price: 500, rel: 190, macd: 210, kd: 190,
 const FULL_HEIGHT: Record<Pane, string> = { price: 'max(420px, 52vh)', rel: 'max(140px, 15vh)', macd: 'max(150px, 16vh)', kd: 'max(140px, 15vh)', rsi: 'max(140px, 15vh)' };
 const TITLE: Record<Pane, string> = {
   price: '',
-  rel: '相對大盤:個股 ÷ 加權指數(起點 = 100,線往上代表比大盤強)',
+  rel: '相對大盤：個股 ÷ 加權指數（起點 = 100,線往上代表比大盤強）',
   macd: 'MACD (12, 26, 9)',
   kd: 'KD (9, 3, 3)',
   rsi: 'RSI (14)',
@@ -365,13 +365,13 @@ export function StockCharts({
         <div key={p} className={i > 0 ? 'border-t border-line' : ''}>
           {p === 'price' && <OhlcBar bars={liveDate && liveBar ? [...data.bars, liveBar] : data.bars} date={hoverDate} />}
           {p === 'price' ? (
-            <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數(左側刻度)', chartTheme().slate]] as [string, string][]) : [])]} />
+            <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數（左側刻度）', chartTheme().slate]] as [string, string][]) : [])]} />
           ) : (
             <p className="flex items-center gap-2 px-3 pt-2 text-xs text-ink-mute">
               {TITLE[p]}
               {p !== 'rel' && <DirBadge dir={dirOf(p === 'macd' ? 'macd' : p === 'kd' ? 'kd' : 'rsi')} />}
               {p === 'kd' && blunt.state && (
-                <span className="rounded bg-warn-soft px-1.5 py-0.5 text-warn" title="K 值連續 3 日以上停在極端區,此時超買/超賣訊號失效">
+                <span className="rounded bg-warn-soft px-1.5 py-0.5 text-warn" title="K 值連續 3 日以上停在極端區，此時超買/超賣訊號失效">
                   {blunt.state} {blunt.days} 日
                 </span>
               )}

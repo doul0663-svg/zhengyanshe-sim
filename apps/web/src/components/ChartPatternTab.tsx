@@ -55,8 +55,8 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
       <section className="card space-y-2 p-5">
         <h2 className="text-lg font-bold">價格形態</h2>
         <p className="text-sm leading-relaxed text-ink-soft">
-          由程式依規則自動辨識近 {CP.maxAge} 個交易日內的 W 底、M 頭、頭肩頂、頭肩底與三角收斂,並畫出頸線與邊線。點下方的形態卡片可以切換圖上顯示的形態。
-          這些形態的名稱來自教科書,但<b>教科書沒有公定的數字門檻</b>,辨識的條件是本專案的設定(每張卡片都寫了),不同的人畫出來的形態常常不同。
+          由程式依規則自動辨識近 {CP.maxAge} 個交易日內的 W 底、M 頭、頭肩頂、頭肩底與三角收斂，並畫出頸線與邊線。點下方的形態卡片可以切換圖上顯示的形態。
+          這些形態的名稱來自教科書，但<b>教科書沒有公定的數字門檻</b>,辨識的條件是本專案的設定（每張卡片都寫了）,不同的人畫出來的形態常常不同。
         </p>
       </section>
 
@@ -64,7 +64,7 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
 
       {patterns.length === 0 ? (
         <div className="card p-5 text-sm text-ink-soft">
-          近 {CP.maxAge} 個交易日內沒有出現符合條件的價格形態。這些形態的條件很嚴格,沒有出現是常態;完整的條件請看下方「辨識參數」。
+          近 {CP.maxAge} 個交易日內沒有出現符合條件的價格形態。這些形態的條件很嚴格，沒有出現是常態；完整的條件請看下方「辨識參數」。
         </div>
       ) : (
         <ul className="space-y-3">
@@ -78,7 +78,7 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
                   <span className="font-bold">{p.name}</span>
                   <span className={`rounded px-1.5 py-0.5 text-xs ${DIR[p.direction].chip}`}>{p.direction}</span>
                   <span className={`rounded px-1.5 py-0.5 text-xs ${p.status === '已突破' ? 'bg-brand-soft text-brand' : 'bg-warn-soft text-warn'}`}>
-                    {p.status === '已突破' ? `${p.direction === '偏空' ? '已跌破' : '已突破'} ${bars[p.breakoutIndex!]!.date}` : '形成中(尚未突破)'}
+                    {p.status === '已突破' ? `${p.direction === '偏空' ? '已跌破' : '已突破'} ${bars[p.breakoutIndex!]!.date}` : '形成中（尚未突破）'}
                   </span>
                   <span className="num ml-auto text-xs text-ink-mute">{dates}</span>
                 </button>
@@ -94,7 +94,7 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
                       ))}
                     </ul>
                     <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-                      <span className="font-medium text-stamp">限制:</span>
+                      <span className="font-medium text-stamp">限制：</span>
                       {t.limitation}
                     </p>
                     <details className="text-xs leading-relaxed text-ink-mute">
@@ -112,25 +112,25 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
 
       {baseline && (
         <p className="rounded-md bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn">
-          歷史統計怎麼讀:以形態「突破(跌破)當天」為事件,看之後 {baseline.horizon} 個交易日。樣本只有約一年、{baseline.stocks} 檔大型股,且多數形態只出現幾次到十幾次,次數很少時數字沒有參考價值。
-          這段期間任何一天持有 {baseline.horizon} 個交易日,平均就有 {pct(baseline.avg_ret ?? 0)}、{pctInt(baseline.up_rate ?? 0)} 的機率上漲,所以要跟這個基準比,不能只看正負。這些數字描述過去,不能當成預測依據。
+          歷史統計怎麼讀：以形態「突破（跌破）當天」為事件，看之後 {baseline.horizon} 個交易日。樣本只有約一年、{baseline.stocks} 檔大型股，且多數形態只出現幾次到十幾次，次數很少時數字沒有參考價值。
+          這段期間任何一天持有 {baseline.horizon} 個交易日，平均就有 {pct(baseline.avg_ret ?? 0)}、{pctInt(baseline.up_rate ?? 0)} 的機率上漲，所以要跟這個基準比，不能只看正負。這些數字描述過去，不能當成預測依據。
         </p>
       )}
 
       <details className="card p-5 text-sm">
-        <summary className="cursor-pointer font-bold">辨識參數(本專案的設定,沒有公定標準)</summary>
+        <summary className="cursor-pointer font-bold">辨識參數（本專案的設定，沒有公定標準）</summary>
         <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-xs sm:grid-cols-[14rem_1fr]">
-          <Param k="轉折點(ZigZag)門檻" v={`價格反向走 ${pctInt(CP.zigzagThreshold)} 才確認一個轉折`} />
+          <Param k="轉折點（ZigZag）門檻" v={`價格反向走 ${pctInt(CP.zigzagThreshold)} 才確認一個轉折`} />
           <Param k="雙重底/頂" v={`價差 ≤ ${pctInt(CP.doubleTolerance)};中間反彈/回檔 ≥ ${pctInt(CP.doubleMinDepth)};相隔 ${CP.doubleMinSpacing}–${CP.doubleMaxSpacing} 根`} />
           <Param k="頭肩頂/底" v={`頭部超出兩肩 ≥ ${pctInt(CP.headMargin)};兩肩差 ≤ ${pctInt(CP.shoulderTolerance)};頸線兩點差 ≤ ${pctInt(CP.neckTolerance)};跨度 ≥ ${CP.hsMinSpan} 根`} />
-          <Param k="三角形" v={`水平邊誤差 ≤ ${pctInt(CP.flatTolerance)};斜邊變動 ≥ ${pctInt(CP.slopeMinChange)};跨度 ≥ ${CP.triMinSpan} 根;最後轉折距今 ≤ ${CP.triMaxAge} 根`} />
-          <Param k="突破的定義" v="收盤價超出頸線或邊線(用收盤,不用盤中高低點)" />
+          <Param k="三角形" v={`水平邊誤差 ≤ ${pctInt(CP.flatTolerance)};斜邊變動 ≥ ${pctInt(CP.slopeMinChange)};跨度 ≥ ${CP.triMinSpan} 根；最後轉折距今 ≤ ${CP.triMaxAge} 根`} />
+          <Param k="突破的定義" v="收盤價超出頸線或邊線（用收盤，不用盤中高低點）" />
           <Param k="回報範圍" v={`最後一個關鍵轉折在最近 ${CP.maxAge} 根 K 線以內`} />
         </dl>
-        <p className="mt-3 text-xs text-ink-mute">辨識只使用已確認的轉折點,偵測時不會偷看未來;但最後一個轉折要等價格反向走完門檻才確認,所以形態永遠是事後才看得出來。</p>
+        <p className="mt-3 text-xs text-ink-mute">辨識只使用已確認的轉折點，偵測時不會偷看未來；但最後一個轉折要等價格反向走完門檻才確認，所以形態永遠是事後才看得出來。</p>
       </details>
 
-      <p className="text-xs text-ink-mute">價格形態只描述價格的形狀與傳統解讀,不是買賣建議。同樣的形態出現在不同位置、不同成交量下,意義會很不同。</p>
+      <p className="text-xs text-ink-mute">價格形態只描述價格的形狀與傳統解讀，不是買賣建議。同樣的形態出現在不同位置、不同成交量下，意義會很不同。</p>
     </div>
   );
 }
@@ -163,17 +163,17 @@ function StatLines({ p, stats, baseline }: { p: ChartPattern; stats: Map<string,
         if (!row || row.avg_ret === null || row.up_rate === null) {
           return (
             <p key={label} className="rounded bg-paper px-2.5 py-1.5 text-xs text-ink-soft">
-              <span className="font-medium text-ink">歷史統計({label}):</span>過去一年在這批股票中沒有出現過。
+              <span className="font-medium text-ink">歷史統計（{label}）:</span>過去一年在這批股票中沒有出現過。
             </p>
           );
         }
         const few = row.n < 30;
         return (
           <p key={label} className={`rounded px-2.5 py-1.5 text-xs leading-relaxed ${few ? 'bg-warn-soft text-warn' : 'bg-paper text-ink-soft'}`}>
-            <span className="font-medium text-ink">歷史統計({label},僅供參考):</span>
-            過去約一年、{row.stocks} 檔共出現 <b>{row.n}</b> 次;之後 {row.horizon} 個交易日平均 <b>{pct(row.avg_ret)}</b>,上漲比例 <b>{pctInt(row.up_rate)}</b>
+            <span className="font-medium text-ink">歷史統計（{label},僅供參考）:</span>
+            過去約一年、{row.stocks} 檔共出現 <b>{row.n}</b> 次；之後 {row.horizon} 個交易日平均 <b>{pct(row.avg_ret)}</b>,上漲比例 <b>{pctInt(row.up_rate)}</b>
             {baseline?.avg_ret != null && baseline.up_rate != null && <>(所有交易日平均 {pct(baseline.avg_ret)}、上漲 {pctInt(baseline.up_rate)})</>}。
-            {few && `樣本只有 ${row.n} 次,參考價值很低。`}
+            {few && `樣本只有 ${row.n} 次，參考價值很低。`}
           </p>
         );
       })}

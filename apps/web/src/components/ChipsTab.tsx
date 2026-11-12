@@ -23,7 +23,7 @@ const md = (d: string) => fmtYmd(d);
 /** 資料日比現在應有的最新交易日舊時,顯示「尚未公布,目前是 M/D 的資料」,不拿舊值冒充今天 */
 function StaleBadge({ date, publishHour }: { date: string; publishHour: number }) {
   if (date >= expectedTwDate(publishHour)) return null;
-  return <span className="ml-2 rounded bg-warn-soft px-1.5 py-0.5 font-medium text-warn">尚未公布:目前是 {md(date)} 的資料</span>;
+  return <span className="ml-2 rounded bg-warn-soft px-1.5 py-0.5 font-medium text-warn">尚未公布：目前是 {md(date)} 的資料</span>;
 }
 
 const streakText = (n: number) => (n === 0 ? '—' : n > 0 ? `連買 ${n} 日` : `連賣 ${-n} 日`);
@@ -44,7 +44,7 @@ export function ChipsTab({ data, code }: { data: ChipData; code: string }) {
       <ChipCharts rows={data.rows} />
       <SignalCards title="籌碼面訊號" signals={data.signals} date={s.date} />
       <p className="text-xs text-ink-mute">
-        資料日依公布時間而不同:法人買賣超約 17:00 後、融資融券約 21:00 後才有當天資料,公布前顯示的是前一個交易日。資料來源為證交所公開資料(三大法人買賣超、融資融券餘額),單位為張。買超、賣超只反映資金流向,不等於看多或看空。目前僅涵蓋上市股票。
+        資料日依公布時間而不同：法人買賣超約 17:00 後、融資融券約 21:00 後才有當天資料，公布前顯示的是前一個交易日。資料來源為證交所公開資料（三大法人買賣超、融資融券餘額）,單位為張。買超、賣超只反映資金流向，不等於看多或看空。目前僅涵蓋上市股票。
       </p>
     </div>
   );
@@ -68,10 +68,10 @@ function MarginCards({ s }: { s: ChipSummary }) {
         </span>
       </h2>
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
-        {item('融資餘額(張)', s.margin.balance === null ? '—' : fmtInt(s.margin.balance))}
+        {item('融資餘額（張）', s.margin.balance === null ? '—' : fmtInt(s.margin.balance))}
         {item('融資今日增減', s.margin.change1 === null ? '—' : fmtSigned(s.margin.change1, 0), trendColor(s.margin.change1))}
         {item('融資近 5 日增減', s.margin.change5Pct === null ? '—' : `${fmtSigned(s.margin.change5Pct, 1)}%`, trendColor(s.margin.change5Pct))}
-        {item('融券餘額(張)', s.short.balance === null ? '—' : fmtInt(s.short.balance))}
+        {item('融券餘額（張）', s.short.balance === null ? '—' : fmtInt(s.short.balance))}
         {item('融券今日增減', s.short.change1 === null ? '—' : fmtSigned(s.short.change1, 0), trendColor(s.short.change1))}
         {item('券資比', s.shortRatio === null ? '—' : `${s.shortRatio.toFixed(1)}%`)}
       </div>
@@ -103,7 +103,7 @@ function UpdateInfo({ kind, date }: { kind: keyof typeof KINDS; date: string }) 
   let next: string;
   if (date >= p.date) next = `${dayLabel(nextWeekday(p.date))} 約 ${cfg.slotText}`;
   else if (!isWeekend(p) && p.minutesOfDay < cfg.slot) next = `今天(${dayLabel(p.date)}) 約 ${cfg.slotText}`;
-  else if (!isWeekend(p)) next = '今天的資料還沒公布,系統每小時會再檢查,公布後自動更新';
+  else if (!isWeekend(p)) next = '今天的資料還沒公布，系統每小時會再檢查，公布後自動更新';
   else next = `${dayLabel(nextWeekday(p.date))} 約 ${cfg.slotText}`;
   return (
     <div className="card-inset space-y-2 text-body-sm">

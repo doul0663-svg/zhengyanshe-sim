@@ -63,7 +63,7 @@ export function CompanyProfileView({
   return (
     <div className="space-y-5">
       {basic && (
-        <Section title="公司基本資料" hint="證交所、櫃買中心公開資料,每週同步">
+        <Section title="公司基本資料" hint="證交所、櫃買中心公開資料，每週同步">
           {self && (
             <div className="grid grid-cols-3 gap-4 rounded-md bg-paper px-4 py-3">
               <div>
@@ -166,7 +166,7 @@ export function CompanyProfileView({
             </div>
           ) : (
             <p>
-              <Empty>沒有可確認為上市櫃的子公司或轉投資(財報列出的台灣被投資公司,和證交所、櫃買的上市櫃名單比對後,都不在名單內)</Empty>
+              <Empty>沒有可確認為上市櫃的子公司或轉投資（財報列出的台灣被投資公司，和證交所、櫃買的上市櫃名單比對後，都不在名單內）</Empty>
             </p>
           )}
         </Section>

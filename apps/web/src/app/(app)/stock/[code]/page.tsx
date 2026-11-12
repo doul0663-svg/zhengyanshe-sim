@@ -245,13 +245,13 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           )}
           {!quote && !official ? (
             <div className="card p-6 text-sm text-ink-soft">
-              尚無這檔股票的報價。盤中(09:00–13:30)開啟本頁後,約幾秒內會開始更新;非盤中時間可能沒有資料。
+              尚無這檔股票的報價。盤中（09:00–13:30）開啟本頁後，約幾秒內會開始更新；非盤中時間可能沒有資料。
             </div>
           ) : (
             <>
               {!official && quote && isStale(quote) && (
                 <p className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn">
-                  報價更新延遲:最後更新 {quote.quote_time ?? '—'}。若現在是盤中,請稍候或重新整理;收盤後會改顯示收盤價。
+                  報價更新延遲：最後更新 {quote.quote_time ?? '—'}。若現在是盤中，請稍候或重新整理；收盤後會改顯示收盤價。
                 </p>
               )}
               <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">
@@ -259,7 +259,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
                 <Cell k="最高" v={fmtPrice(official?.high ?? quote?.high)} cls="text-up" />
                 <Cell k="最低" v={fmtPrice(official?.low ?? quote?.low)} cls="text-down" />
                 <Cell k="昨收" v={fmtPrice(prevClose)} />
-                <Cell k="成交量(張)" v={fmtInt(official?.volume ?? quote?.volume)} />
+                <Cell k="成交量（張）" v={fmtInt(official?.volume ?? quote?.volume)} />
                 <Cell k="漲停" v={fmtPrice(quote?.limit_up)} cls="text-up" />
                 <Cell k="跌停" v={fmtPrice(quote?.limit_down)} cls="text-down" />
                 <Cell k={official ? '資料' : '報價時間'} v={official ? `${fmtYmd(official.date)} 收盤` : (quote?.quote_time ?? '—')} />
@@ -286,7 +286,7 @@ function Cell({ k, v, cls = '' }: { k: string; v: string; cls?: string }) {
 
 function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; liveBar: ReturnType<typeof buildLiveBar> }) {
   if (chart.loading) return <div className="card h-80 skeleton" />;
-  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
+  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗：{chart.error}</div>;
   if (!chart.data || chart.data.bars.length === 0)
     return <div className="card p-5 text-sm text-ink-soft">這檔還沒有歷史日 K,無法計算技術指標。請先回補資料。</div>;
 
@@ -316,19 +316,19 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
 
 function PatternTabBody({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; liveBar: ReturnType<typeof buildLiveBar> }) {
   if (chart.loading) return <div className="card h-80 skeleton" />;
-  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
+  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗：{chart.error}</div>;
   if (!chart.data || chart.data.bars.length < 30)
-    return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足,無法判斷型態(至少需要約 30 個交易日)。</div>;
+    return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足，無法判斷型態（至少需要約 30 個交易日）。</div>;
   return <PatternTab data={chart.data} liveBar={liveBar} />;
 }
 
 function ChipsTabBody({ chips, code }: { chips: ReturnType<typeof useChipData>; code: string }) {
   if (chips.loading) return <div className="card h-80 skeleton" />;
-  if (chips.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chips.error}</div>;
+  if (chips.error) return <div className="card p-5 text-sm text-up">讀取失敗：{chips.error}</div>;
   if (!chips.data || !chips.data.summary)
     return (
       <div className="card p-5 text-sm text-ink-soft">
-        這檔還沒有籌碼資料。三大法人約在收盤後 16:00 公布、融資融券約 21:30 公布,公布後會自動更新;上櫃股票目前尚未支援。
+        這檔還沒有籌碼資料。三大法人約在收盤後 16:00 公布、融資融券約 21:30 公布，公布後會自動更新；上櫃股票目前尚未支援。
       </div>
     );
   return <ChipsTab data={chips.data} code={code} />;
@@ -336,11 +336,11 @@ function ChipsTabBody({ chips, code }: { chips: ReturnType<typeof useChipData>; 
 
 function FundamentalsTabBody({ fund, industry }: { fund: ReturnType<typeof useFundamentalData>; industry: string | null }) {
   if (fund.loading) return <div className="card h-80 skeleton" />;
-  if (fund.error) return <div className="card p-5 text-sm text-up">讀取失敗:{fund.error}</div>;
+  if (fund.error) return <div className="card p-5 text-sm text-up">讀取失敗：{fund.error}</div>;
   if (!fund.data || (fund.data.series.length === 0 && fund.data.revenue.length === 0))
     return (
       <div className="card p-5 text-sm text-ink-soft">
-        這檔還沒有基本面資料。本益比約在收盤後 17:30 公布、月營收每月 10 日前後公布,公布後會自動更新;上櫃股票目前尚未支援。
+        這檔還沒有基本面資料。本益比約在收盤後 17:30 公布、月營收每月 10 日前後公布，公布後會自動更新；上櫃股票目前尚未支援。
       </div>
     );
   return <FundamentalsTab data={fund.data} industry={industry} />;
@@ -348,16 +348,16 @@ function FundamentalsTabBody({ fund, industry }: { fund: ReturnType<typeof useFu
 
 function TrendTabBody({ chart }: { chart: ReturnType<typeof useChartData> }) {
   if (chart.loading) return <div className="card h-80 skeleton" />;
-  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
+  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗：{chart.error}</div>;
   if (!chart.data || chart.data.bars.length < 30)
-    return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足,無法計算轉折與通道(至少需要約 30 個交易日)。</div>;
+    return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足，無法計算轉折與通道（至少需要約 30 個交易日）。</div>;
   return <TrendTab data={chart.data} />;
 }
 
 function ChartPatternTabBody({ chart }: { chart: ReturnType<typeof useChartData> }) {
   if (chart.loading) return <div className="card h-80 skeleton" />;
-  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗:{chart.error}</div>;
+  if (chart.error) return <div className="card p-5 text-sm text-up">讀取失敗：{chart.error}</div>;
   if (!chart.data || chart.data.bars.length < 60)
-    return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足,無法辨識價格形態(至少需要約 60 個交易日)。</div>;
+    return <div className="card p-5 text-sm text-ink-soft">這檔的歷史日 K 不足，無法辨識價格形態（至少需要約 60 個交易日）。</div>;
   return <ChartPatternTab data={chart.data} />;
 }

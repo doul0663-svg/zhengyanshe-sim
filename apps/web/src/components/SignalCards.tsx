@@ -25,7 +25,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
 
       {sorted.length === 0 ? (
         <div className="card p-5 text-sm text-ink-soft">
-          {date ? '這一天沒有觸發任何訊號,代表各項指標都沒有出現明確的穿越或極端值。' : '還沒有計算結果,收盤後會自動更新。'}
+          {date ? '這一天沒有觸發任何訊號，代表各項指標都沒有出現明確的穿越或極端值。' : '還沒有計算結果，收盤後會自動更新。'}
         </div>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2">
@@ -45,7 +45,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
                 </div>
                 <p className="text-sm leading-relaxed text-ink-soft">{s.explanation}</p>
                 <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-                  <span className="font-medium text-stamp">限制:</span>
+                  <span className="font-medium text-stamp">限制：</span>
                   {s.limitation}
                 </p>
               </div>
@@ -54,7 +54,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
         </ul>
       )}
       <p className="text-xs text-ink-mute">
-        訊號只描述指標目前的狀態,不是買賣建議。單一指標容易出現誤判,請搭配趨勢、成交量與其他面向一起判斷。
+        訊號只描述指標目前的狀態，不是買賣建議。單一指標容易出現誤判，請搭配趨勢、成交量與其他面向一起判斷。
       </p>
     </section>
   );

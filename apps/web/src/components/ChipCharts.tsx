@@ -20,8 +20,8 @@ const DOWN = '#168a5c'; // 賣超(綠)
 
 type Pane = 'margin' | 'short';
 const PANES: { key: Pane; title: string; kind: 'bar' | 'line'; color?: string }[] = [
-  { key: 'margin', title: '融資餘額(張)', kind: 'line', color: '#2f7fc1' },
-  { key: 'short', title: '融券餘額(張)', kind: 'line', color: '#8e44ad' },
+  { key: 'margin', title: '融資餘額（張）', kind: 'line', color: '#2f7fc1' },
+  { key: 'short', title: '融券餘額（張）', kind: 'line', color: '#8e44ad' },
 ];
 const HEIGHT = 120;
 const FULL_HEIGHT = 'max(150px, 19vh)';
@@ -134,7 +134,7 @@ export function ChipCharts({ rows }: { rows: ChipRow[] }) {
                   <span className={`rounded px-1.5 py-0.5 font-medium ${cls}`}>{pos.label}</span>
                   <span>
                     目前 <span className="num text-ink">{pos.cur.toLocaleString('en-US')}</span> 位於近 {pos.n} 個交易日的第 <span className="num text-ink">{pos.pct}</span> 百分位
-                    <span className="ml-2">(虛線:紅 = 80% 分界、綠 = 20% 分界;只描述相對位置,不是買賣訊號)</span>
+                    <span className="ml-2">（虛線：紅 = 80% 分界、綠 = 20% 分界；只描述相對位置，不是買賣訊號）</span>
                   </span>
                 </>
               );

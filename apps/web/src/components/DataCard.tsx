@@ -105,7 +105,7 @@ export function DataCard({
       <p className="mt-1">
         {note}
         {note && source ? ' ' : ''}
-        {source && <span>資料來源:{source}</span>}
+        {source && <span>資料來源：{source}</span>}
       </p>
     </details>
   );

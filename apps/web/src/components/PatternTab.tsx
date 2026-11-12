@@ -86,11 +86,11 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
           <p className="text-xs text-ink-mute">近 {LOOKBACK} 個交易日 · 點圖上的記號可看說明</p>
         </div>
         <p className="mt-2 text-sm text-ink-soft">
-          共出現 <b>{all.length}</b> 次型態:
+          共出現 <b>{all.length}</b> 次型態：
           <b className="mx-1 text-up">{count('偏多')} 次偏多</b>、<b className="mx-1 text-down">{count('偏空')} 次偏空</b>、{count('中性')} 次中性。
           {latest ? (
             <>
-              {' '}最新一天({lastDate})出現:<b>{latest.signals.map((s) => s.name).join('、')}</b>。
+              {' '}最新一天（{lastDate}）出現：<b>{latest.signals.map((s) => s.name).join('、')}</b>。
             </>
           ) : (
             ' 最新一天沒有出現任何型態。'
@@ -125,7 +125,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
           </div>
           <p className="text-xs text-ink-mute">
             <span className="text-up">▲ 紅色向上箭頭</span>=偏多、<span className="text-down">▼ 綠色向下箭頭</span>=偏空、● 灰點=中性。
-            長紅、長黑、十字線出現得很頻繁,圖上只畫記號、不寫字:點一下記號會跳到下方對應的卡片,或用上面的標籤把不想看的型態關掉。
+            長紅、長黑、十字線出現得很頻繁，圖上只畫記號、不寫字：點一下記號會跳到下方對應的卡片，或用上面的標籤把不想看的型態關掉。
           </p>
         </div>
       )}
@@ -134,7 +134,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
 
       {visibleHits.length === 0 ? (
         <div className="card p-5 text-sm text-ink-soft">
-          {hits.length === 0 ? `近 ${LOOKBACK} 個交易日沒有出現符合定義的型態。型態的條件很嚴格,沒有出現是常態。` : '目前的篩選沒有留下任何型態,請在上方標籤重新開啟。'}
+          {hits.length === 0 ? `近 ${LOOKBACK} 個交易日沒有出現符合定義的型態。型態的條件很嚴格，沒有出現是常態。` : '目前的篩選沒有留下任何型態，請在上方標籤重新開啟。'}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -166,12 +166,12 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
                       </div>
                       <p className="text-sm leading-relaxed text-ink-soft">{s.explanation}</p>
                       <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
-                        <span className="font-medium text-stamp">限制:</span>
+                        <span className="font-medium text-stamp">限制：</span>
                         {s.limitation}
                       </p>
                       {s.basis && (
                         <p className="text-xs leading-relaxed text-ink-mute">
-                          <span className="font-medium text-brand">判斷依據:</span>
+                          <span className="font-medium text-brand">判斷依據：</span>
                           {s.basis}
                         </p>
                       )}
@@ -187,13 +187,13 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
 
       {baseline && (
         <p className="rounded-md bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn">
-          歷史統計怎麼讀:樣本只有約一年、{baseline.stocks} 檔,而且是目前市值最大的股票(本來就偏強,有倖存者偏誤)。
-          這段期間任何一天買進、持有 {baseline.horizon} 個交易日,平均就有 {pct(baseline.avg_ret ?? 0)}、{((baseline.up_rate ?? 0) * 100).toFixed(0)}% 的機率上漲,
-          所以型態之後的表現要跟這個基準比,不能只看數字是正是負。這些數字描述過去,不能當成預測依據。
+          歷史統計怎麼讀：樣本只有約一年、{baseline.stocks} 檔，而且是目前市值最大的股票（本來就偏強，有倖存者偏誤）。
+          這段期間任何一天買進、持有 {baseline.horizon} 個交易日，平均就有 {pct(baseline.avg_ret ?? 0)}、{((baseline.up_rate ?? 0) * 100).toFixed(0)}% 的機率上漲，
+          所以型態之後的表現要跟這個基準比，不能只看數字是正是負。這些數字描述過去，不能當成預測依據。
         </p>
       )}
       <p className="text-xs text-ink-mute">
-        型態只描述 K 線的形狀與傳統解讀,不是買賣建議。同一種型態出現在不同趨勢位置,意義會完全不同;請搭配成交量與其他面向一起判斷。
+        型態只描述 K 線的形狀與傳統解讀，不是買賣建議。同一種型態出現在不同趨勢位置，意義會完全不同；請搭配成交量與其他面向一起判斷。
       </p>
     </div>
   );
@@ -205,13 +205,13 @@ function StatLine({ stat, baseline }: { stat: StatRow | undefined; baseline: Sta
   const few = stat.n < 30;
   return (
     <p className={`rounded px-2.5 py-1.5 text-xs leading-relaxed ${few ? 'bg-warn-soft text-warn' : 'bg-paper text-ink-soft'}`}>
-      <span className="font-medium text-ink">歷史統計(僅供參考):</span>
-      過去約一年、{stat.stocks} 檔共出現 <b>{stat.n}</b> 次;出現後 {stat.horizon} 個交易日平均 <b>{pct(stat.avg_ret)}</b>,上漲比例{' '}
+      <span className="font-medium text-ink">歷史統計（僅供參考）:</span>
+      過去約一年、{stat.stocks} 檔共出現 <b>{stat.n}</b> 次；出現後 {stat.horizon} 個交易日平均 <b>{pct(stat.avg_ret)}</b>,上漲比例{' '}
       <b>{(stat.up_rate * 100).toFixed(0)}%</b>
       {baseline?.avg_ret != null && baseline.up_rate != null && (
         <>(所有交易日平均 {pct(baseline.avg_ret)}、上漲 {(baseline.up_rate * 100).toFixed(0)}%)</>
       )}
-      。{few && `樣本只有 ${stat.n} 次,參考價值很低。`}
+      。{few && `樣本只有 ${stat.n} 次，參考價值很低。`}
     </p>
   );
 }

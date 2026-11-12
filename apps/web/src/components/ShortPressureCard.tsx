@@ -27,13 +27,13 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
     return { ratio, sbl: data.sbl };
   }, [data, volume]);
 
-  if (error) return <section className="card p-5 text-sm text-warn">當沖與借券資料載入失敗:{error}</section>;
+  if (error) return <section className="card p-5 text-sm text-warn">當沖與借券資料載入失敗：{error}</section>;
   if (!view) return <div className="card h-40 skeleton" />;
   if (view.ratio.length === 0 && view.sbl.length === 0) {
     return (
       <section className="card space-y-2 p-5 sm:p-6">
         <h2 className="text-xl font-bold">當沖與借券賣出</h2>
-        <p className="text-body leading-7 text-ink-soft">這檔目前沒有資料。可能是上櫃股票(這兩項目前只提供上市股),或這檔近期沒有當沖與借券賣出。</p>
+        <p className="text-body leading-7 text-ink-soft">這檔目前沒有資料。可能是上櫃股票（這兩項目前只提供上市股）,或這檔近期沒有當沖與借券賣出。</p>
       </section>
     );
   }
@@ -46,7 +46,7 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
   const lots = (shares: number) => Math.round(shares / 1000);
 
   const ratioSeries: SeriesSpec[] = view.ratio.length >= 2 ? [{ id: 'dt', kind: 'line', label: '當沖比率 %', color: '#c2410c', data: view.ratio.map((r) => ({ time: r.date, value: Math.round(r.pct * 100) / 100 })) }] : [];
-  const sblSeries: SeriesSpec[] = view.sbl.length >= 2 ? [{ id: 'sbl', kind: 'line', label: '借券賣出餘額(張)', color: '#2f7fc1', data: view.sbl.map((r) => ({ time: r.date, value: lots(r.balance) })) }] : [];
+  const sblSeries: SeriesSpec[] = view.sbl.length >= 2 ? [{ id: 'sbl', kind: 'line', label: '借券賣出餘額（張）', color: '#2f7fc1', data: view.sbl.map((r) => ({ time: r.date, value: lots(r.balance) })) }] : [];
 
   return (
     <section className="card space-y-4 p-5 sm:p-6">
@@ -56,7 +56,7 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-md bg-paper px-4 py-3">
-          <p className="label">當沖比率(最新)</p>
+          <p className="label">當沖比率（最新）</p>
           <p className="num mt-1 text-xl font-medium">{lastR ? `${lastR.pct.toFixed(1)}%` : '—'}</p>
           <p className="text-body-sm text-ink-mute">{lastR ? `當沖 ${fmtInt(lastR.lots)} 張` : ''}</p>
         </div>
@@ -77,10 +77,10 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
         </div>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        {ratioSeries.length > 0 && <SeriesChart bare title="當沖比率(近 60 日)" series={ratioSeries} height={240} tight />}
-        {sblSeries.length > 0 && <SeriesChart bare title="借券賣出餘額(近 60 日)" series={sblSeries} height={240} tight />}
+        {ratioSeries.length > 0 && <SeriesChart bare title="當沖比率（近 60 日）" series={ratioSeries} height={240} tight />}
+        {sblSeries.length > 0 && <SeriesChart bare title="借券賣出餘額（近 60 日）" series={sblSeries} height={240} tight />}
       </div>
-      <p className="text-body-sm leading-5 text-ink-mute">來源:證交所當日沖銷交易統計與借券賣出彙總,盤後公布。當沖比率 = 當沖成交股數 ÷ 當日總成交股數。借券賣出是放空的一種,餘額高代表放空部位累積,但也可能是法人避險,不等於看壞。這些只描述現況,不是買賣建議。</p>
+      <p className="text-body-sm leading-5 text-ink-mute">來源：證交所當日沖銷交易統計與借券賣出彙總，盤後公布。當沖比率 = 當沖成交股數 ÷ 當日總成交股數。借券賣出是放空的一種，餘額高代表放空部位累積，但也可能是法人避險，不等於看壞。這些只描述現況，不是買賣建議。</p>
     </section>
   );
 }

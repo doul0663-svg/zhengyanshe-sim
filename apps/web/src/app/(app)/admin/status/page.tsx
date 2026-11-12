@@ -30,8 +30,8 @@ const JOB_LABEL: Record<string, string> = {
   chips_institutional: '三大法人',
   chips_margin: '融資融券',
   valuation_daily: '本益比等估值',
-  monthly_fundamentals: '月營收與 EPS(每月)',
-  company_basic: '公司基本資料(每週)',
+  monthly_fundamentals: '月營收與 EPS（每月）',
+  company_basic: '公司基本資料（每週）',
   market_heatmap: '市場熱力圖',
   earnings_calendar: '財報與營收行事曆',
   treasury_daily: '美國公債殖利率',
@@ -40,7 +40,7 @@ const JOB_LABEL: Record<string, string> = {
   extended_compute: '擴充層每晚計算',
   clear_live: '清除過期即時報價',
   holders_history: '集保歷史補資料',
-  tdcc_holders: '集保股權分散(每週)',
+  tdcc_holders: '集保股權分散（每週）',
   us_index_daily: '美股指數',
   market_margin: '整體融資融券餘額',
   daytrade_sbl: '當沖與借券',
@@ -98,9 +98,9 @@ export default function StatusPage() {
         { label: '三大法人與融資融券', value: chips, ageDays: chips ? daysBetween(chips) : null, note: '法人約 16:00 後、融資券約 21:30 後公布' },
         { label: '本益比等估值', value: val, ageDays: val ? daysBetween(val) : null, note: '約 17:30 後公布' },
         { label: '每日訊號', value: sig, ageDays: sig ? daysBetween(sig) : null, note: '隨以上資料更新後重算' },
-        { label: '月營收(最新月份)', value: rev, ageDays: revAge === null ? null : revAge * 30, note: '每月 10 日前後公布,落後 1–2 個月屬正常' },
+        { label: '月營收（最新月份）', value: rev, ageDays: revAge === null ? null : revAge * 30, note: '每月 10 日前後公布，落後 1–2 個月屬正常' },
         { label: '歷史統計', value: stats ? stats.slice(0, 10) : null, ageDays: stats ? daysBetween(stats) : null, note: '日 K 更新後重算' },
-        { label: '最後一次即時報價', value: quoteAt ? fmtDateTime(quoteAt) : null, ageDays: quoteAt ? daysBetween(quoteAt) : null, note: '只有盤中有人在看或有委託時才會更新,週末與盤後停在上次是正常的' },
+        { label: '最後一次即時報價', value: quoteAt ? fmtDateTime(quoteAt) : null, ageDays: quoteAt ? daysBetween(quoteAt) : null, note: '只有盤中有人在看或有委託時才會更新，週末與盤後停在上次是正常的' },
       ]);
     })();
   }, []);
@@ -116,7 +116,7 @@ export default function StatusPage() {
     if (j.status === 'failed' && !e.fail) e.fail = j;
     byJob.set(j.job, e);
   }
-  const problems = fresh.filter((f) => f.label !== '最後一次即時報價' && f.label !== '月營收(最新月份)' && (f.ageDays === null || f.ageDays > 5));
+  const problems = fresh.filter((f) => f.label !== '最後一次即時報價' && f.label !== '月營收（最新月份）' && (f.ageDays === null || f.ageDays > 5));
   const failedRecent = [...byJob.entries()].filter(([, e]) => e.fail && (!e.ok || e.fail.started_at > e.ok.started_at));
 
   return (
@@ -127,15 +127,15 @@ export default function StatusPage() {
         if (left > 14) return null;
         return (
           <p className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn">
-            {left > 0 ? `GitHub 觸發金鑰將在 ${left} 天後(${GITHUB_TOKEN_EXPIRES})到期。` : `GitHub 觸發金鑰已在 ${GITHUB_TOKEN_EXPIRES} 到期。`}到期後定時工作會失敗,請到 GitHub 重新產生金鑰、更新 .env 的 GITHUB_DISPATCH_TOKEN 與 cron-job.org 的各個工作。
+            {left > 0 ? `GitHub 觸發金鑰將在 ${left} 天後（${GITHUB_TOKEN_EXPIRES}）到期。` : `GitHub 觸發金鑰已在 ${GITHUB_TOKEN_EXPIRES} 到期。`}到期後定時工作會失敗，請到 GitHub 重新產生金鑰、更新 .env 的 GITHUB_DISPATCH_TOKEN 與 cron-job.org 的各個工作。
           </p>
         );
       })()}
 
       <div className={`rounded-md px-4 py-3 text-sm ${problems.length === 0 && failedRecent.length === 0 ? 'bg-down-soft text-down' : 'bg-danger-soft text-up'}`}>
         {problems.length === 0 && failedRecent.length === 0
-          ? '自動更新看起來正常:各項資料都在最近幾天內。'
-          : `有 ${problems.length + failedRecent.length} 項需要留意:${[...problems.map((p) => p.label), ...failedRecent.map(([j]) => JOB_LABEL[j] ?? j)].join('、')}。請確認 Worker 有在執行。`}
+          ? '自動更新看起來正常：各項資料都在最近幾天內。'
+          : `有 ${problems.length + failedRecent.length} 項需要留意：${[...problems.map((p) => p.label), ...failedRecent.map(([j]) => JOB_LABEL[j] ?? j)].join('、')}。請確認 Worker 有在執行。`}
       </div>
 
       <RunnerStatus />
@@ -171,14 +171,14 @@ export default function StatusPage() {
             })}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-ink-mute">🟢 正常(週末資料會自然落後 2–3 天)· 🟡 偏舊 · 🔴 停了或沒有資料</p>
+        <p className="mt-2 text-xs text-ink-mute">🟢 正常（週末資料會自然落後 2–3 天）· 🟡 偏舊 · 🔴 停了或沒有資料</p>
       </section>
 
       <section className="card p-5">
         <h2 className="mb-3 text-lg font-bold">Worker 工作紀錄</h2>
         {error && <p className="mb-2 text-sm text-up">{error}</p>}
         {byJob.size === 0 ? (
-          <p className="text-sm text-ink-soft">還沒有任何執行紀錄。Worker 在盤後完成更新時才會寫入;如果一直是空的,代表 Worker 沒有在跑。</p>
+          <p className="text-sm text-ink-soft">還沒有任何執行紀錄。Worker 在盤後完成更新時才會寫入；如果一直是空的，代表 Worker 沒有在跑。</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
@@ -230,7 +230,7 @@ function ProfileRequests() {
   return (
     <section className="card p-5">
       <h2 className="mb-1 text-lg font-bold">待處理的公司簡介申請</h2>
-      <p className="mb-3 text-xs text-ink-mute">依申請次數排序。處理完在 SQL 編輯器執行 import_company_profile 匯入,該筆會自動標為完成。</p>
+      <p className="mb-3 text-xs text-ink-mute">依申請次數排序。處理完在 SQL 編輯器執行 import_company_profile 匯入，該筆會自動標為完成。</p>
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b border-line text-left text-xs text-ink-mute">
