@@ -278,14 +278,14 @@ export function MarketHeatmap() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">資金流向熱力圖{data ? <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {fmtYmd(data.date)} · 更新於 {fmtUpdated(data.computedAt)}</span> : null}</h2>
-        <div className="flex gap-1" role="tablist" aria-label="熱力圖顯示方式">
+        <div className="segmented max-w-full overflow-x-auto" role="tablist" aria-label="熱力圖顯示方式">
           {MODES.map((m) => (
             <button
               key={m.key}
               role="tab"
               aria-selected={mode === m.key}
               onClick={() => setMode(m.key)}
-              className={`rounded-md border px-2.5 py-1 text-sm ${mode === m.key ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-soft hover:bg-paper'}`}
+              className="shrink-0 whitespace-nowrap"
             >
               {m.label}
             </button>

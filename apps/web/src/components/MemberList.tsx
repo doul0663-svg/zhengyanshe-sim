@@ -38,7 +38,7 @@ export function MemberList() {
       {error && <p className="text-sm text-amber-700">{error}</p>}
       {!members && !error && <div className="sk-card" role="status" aria-label="載入中" />}
       {members && (
-        <div className="overflow-x-auto">
+        <div className="scroll-x">
           <table className="w-full min-w-[560px] text-[15px]">
             <thead>
               <tr className="border-b border-line text-left text-[13px] text-ink-faint">

@@ -25,7 +25,7 @@ export function ChartFrame({ title, children }: { title: string; children: (full
   }, [full]);
 
   return (
-    <div className={full ? 'fixed inset-0 z-[60] flex flex-col bg-white' : 'relative'}>
+    <div role="group" aria-label={title} className={full ? 'fixed inset-0 z-[60] flex flex-col bg-white' : 'relative'}>
       {full ? (
         <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5">
           <span className="font-bold">{title}</span>

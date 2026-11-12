@@ -304,7 +304,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
               {sec.codes.length === 0 ? (
                 <p className="rounded-md bg-paper px-3 py-2 text-xs text-ink-faint">這個分類還沒有股票。在其他分類的股票右邊,用下拉選單把它換到這裡。</p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="scroll-x">
                   <table className="w-full min-w-[640px] text-sm">
                     <thead>
                       <tr className="border-b border-line text-left text-xs text-ink-faint">

@@ -183,3 +183,16 @@
 @keyframes zys-fade { to { opacity: 0.92; transform: none; } }
 @keyframes zys-hint { to { opacity: 0.55; } }
 @keyframes zys-intro-out { to { opacity: 0; visibility: hidden; } }
+
+/* ===== 表格橫向捲動提示:左右兩側有內容被切到時,邊緣出現淡淡的陰影(純 CSS,不需要 JS) ===== */
+.scroll-x {
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)),
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(15, 27, 45, 0.16), rgba(15, 27, 45, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(15, 27, 45, 0.16), rgba(15, 27, 45, 0)) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}

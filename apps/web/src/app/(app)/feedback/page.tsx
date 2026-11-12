@@ -89,29 +89,37 @@ export default function FeedbackPage() {
 
       <section className="card space-y-4 p-5 sm:p-6">
         <h2 className="text-xl font-bold">送出意見</h2>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="意見類型">
+        {/* 類型:手機排成兩欄、整齊對齊;選中的用淡藍底加品牌色邊 */}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="radiogroup" aria-label="意見類型">
           {Object.entries(CATEGORY).map(([k, v]) => (
-            <button key={k} role="radio" aria-checked={category === k} onClick={() => setCategory(k)} className={`rounded-md border px-3 py-1.5 text-sm ${category === k ? 'border-brand bg-brand text-white' : 'border-line text-ink-soft hover:border-brand'}`}>
+            <button
+              key={k}
+              role="radio"
+              aria-checked={category === k}
+              onClick={() => setCategory(k)}
+              className={`min-h-11 rounded-md border px-3 py-2 text-left text-body-sm transition-colors ${category === k ? 'border-brand bg-brand-soft font-medium text-brand' : 'border-line-strong bg-surface text-ink-soft hover:border-brand'}`}
+            >
               {v}
             </button>
           ))}
         </div>
-        <label className="block text-[15px]">
+        <label className="block">
           <span className="label">發生在哪一頁（選填，可以寫股票代號或網址）</span>
-          <input value={page} onChange={(e) => setPage(e.target.value.slice(0, 120))} placeholder="例如：/stock/2330 的 AI 分析" className="mt-1 w-full rounded-md border border-line px-3 py-2" />
+          <input value={page} onChange={(e) => setPage(e.target.value.slice(0, 120))} placeholder="例如：/stock/2330 的 AI 分析" className="input mt-1" />
         </label>
-        <label className="block text-[15px]">
+        <label className="block">
           <span className="label">想說的話</span>
-          <textarea value={message} onChange={(e) => setMessage(e.target.value.slice(0, MAX))} rows={5} placeholder="請寫得越清楚越好，例如：我按了什麼、預期看到什麼、實際看到什麼。" className="mt-1 w-full rounded-md border border-line px-3 py-2" />
-          <span className="text-[13px] text-ink-faint">{message.length} / {MAX}　請不要寫密碼或其他個人資料。</span>
+          <textarea value={message} onChange={(e) => setMessage(e.target.value.slice(0, MAX))} rows={5} placeholder="請寫得越清楚越好，例如：我按了什麼、預期看到什麼、實際看到什麼。" className="input mt-1 leading-7" />
+          <span className="text-caption text-ink-mute">{message.length} / {MAX}　請不要寫密碼或其他個人資料。</span>
         </label>
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={submit} disabled={busy || message.trim().length < 5} className="btn-primary disabled:opacity-60">
+          <button onClick={submit} disabled={busy || message.trim().length < 5} className="btn-primary">
             {busy ? '送出中…' : '送出'}
           </button>
-          {done && <span className="text-[15px] text-down">已收到，謝謝你！</span>}
+          {!busy && message.trim().length < 5 && !done && <span className="text-body-sm text-ink-mute">請先寫下內容（至少 5 個字）</span>}
+          {done && <span className="chip-down">已收到，謝謝你！</span>}
           {formError && (
-            <span role="alert" className="text-[15px] text-up">
+            <span role="alert" className="alert-danger">
               {formError}
             </span>
           )}

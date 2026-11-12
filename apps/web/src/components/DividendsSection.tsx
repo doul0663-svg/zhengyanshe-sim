@@ -86,7 +86,7 @@ export function DividendsSection({ code }: { code: string }) {
               </div>
             )}
             {rows.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div className="scroll-x">
                 <table className="w-full min-w-[560px]">
                   <thead>
                     <tr className="border-b border-line text-left text-[13px] leading-5 text-ink-faint">

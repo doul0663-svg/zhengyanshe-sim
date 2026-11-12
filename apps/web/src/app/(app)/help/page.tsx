@@ -28,6 +28,14 @@ export default function HelpPage() {
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">說明</h1>
         <p className="text-ink-soft">這是看盤與學習用的工具,不是報明牌工具。重點是練習由大到小解讀市場:大盤、產業、個股。</p>
+        {/* 目錄:點一下跳到該段 */}
+        <nav aria-label="說明目錄" className="flex flex-wrap gap-2 pt-1">
+          {SECTIONS.map((s) => (
+            <a key={s} href={`#${s}`} className="chip-info hover:bg-[#dbe7f5]">
+              {s}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <Section title="這個網站能做什麼">
@@ -50,7 +58,8 @@ export default function HelpPage() {
       </Section>
 
       <Section title="AI 分析">
-        <p>AI 分析是把程式算出的數據與公開新聞標題交給 AI 整理成文字解讀,分大盤、產業、個股三層。它由管理員電腦上的分析程式處理,電腦沒開機時,按下按鈕會停在「排隊中」,開機後就會處理。AI 可能出錯或遺漏,請對照各分頁的數據。</p>
+        <p>AI 分析是把程式算好的數據與公開新聞標題交給 AI 整理成文字解讀:說明這檔相對大盤是強還是弱,依序從技術面、籌碼面看到估值。AI 只負責整理與解讀,不給買賣建議,也可能出錯或遺漏,請對照各分頁的數據。</p>
+        <p>一般社員請用「用你自己的 AI」：在 AI 分析分頁按下「複製提示詞」，網站會把這檔最新的資料、分析規則和你的問題整理好，貼到你自己的 Claude、ChatGPT 或 Gemini 就能得到解答，也可以接著追問。站內直接產生分析目前只開放管理員使用。</p>
       </Section>
 
       <Section title="安裝成手機 APP">
@@ -70,9 +79,11 @@ export default function HelpPage() {
   );
 }
 
+const SECTIONS = ['這個網站能做什麼', '資料更新時間(台北時間)', 'AI 分析', '安裝成手機 APP', '資料來源', '免責聲明'];
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="card space-y-3 p-5 sm:p-6">
+    <section id={title} className="card scroll-mt-20 space-y-3 p-5 sm:p-6">
       <h2 className="text-xl font-bold">{title}</h2>
       {children}
     </section>

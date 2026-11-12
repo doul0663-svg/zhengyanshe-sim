@@ -39,28 +39,28 @@ export default function MacroPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold">總體經濟</h1>
-        <div className="flex gap-1" role="tablist" aria-label="市場">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">總體經濟</h1>
+          <button onClick={refresh} className="btn-ghost !min-h-10 whitespace-nowrap">
+            更新資料
+          </button>
+        </div>
+        {/* 手機:三個分頁等寬排滿一列;≥sm:靠左的切換鈕群 */}
+        <div className="segmented flex w-full sm:inline-flex sm:w-auto" role="tablist" aria-label="市場">
           {TABS.map((t) => (
-            <button
-              key={t.key}
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => pick(t.key)}
-              className={`rounded-md border px-4 py-1.5 text-sm font-medium ${tab === t.key ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-soft hover:bg-paper'}`}
-            >
+            <button key={t.key} role="tab" aria-selected={tab === t.key} onClick={() => pick(t.key)} className="flex-1 whitespace-nowrap sm:flex-none sm:px-8">
               {t.label}
             </button>
           ))}
         </div>
-        <button onClick={refresh} className="ml-auto rounded-md border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink-soft hover:bg-paper">
-          更新資料
-        </button>
+        <details className="text-caption text-ink-mute">
+          <summary className="cursor-pointer select-none">
+            資料說明{checkedAt ? ` · ${checkedAt} 已重新讀取` : ''}
+          </summary>
+          <p className="mt-1 leading-5">卡片上的「資料日」是最新一筆的日期；標示「尚未更新」代表來源還沒公布，系統會在公布後自動抓取。</p>
+        </details>
       </div>
-      <p className="-mt-3 text-xs text-ink-faint">
-        {checkedAt ? `${checkedAt} 已重新讀取。` : ''}卡片上的「資料日」是最新一筆的日期;標示「尚未更新」代表來源還沒公布,系統會在公布後自動抓取。
-      </p>
 
       {tab === 'tw' ? <TaiwanMarket key={`tw${round}`} /> : tab === 'us' ? <UsMarket key={`us${round}`} /> : <OilMarket key={`oil${round}`} />}
     </div>

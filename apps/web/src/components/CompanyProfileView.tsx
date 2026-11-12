@@ -136,7 +136,7 @@ export function CompanyProfileView({
             </div>
           )}
           {subs.length > 0 ? (
-            <div className="overflow-x-auto">
+            <div className="scroll-x">
               <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="border-b border-line text-left text-[13px] leading-5 text-ink-faint">
