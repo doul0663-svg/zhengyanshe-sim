@@ -9,6 +9,7 @@ import {
   type SeriesDataItemTypeMap,
   type Time,
 } from 'lightweight-charts';
+import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef } from 'react';
 import type { FundamentalData } from '@/lib/useFundamentalData';
 import { ChartFrame } from './ChartFrame';
@@ -20,10 +21,10 @@ const DOWN = '#168a5c';
 const baseOptions = (height: number) => ({
   autoSize: true,
   height,
-  layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
-  grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
-  rightPriceScale: { borderColor: '#d3dae4' },
-  timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+  layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
+  grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
+  rightPriceScale: { borderColor: chartTheme().border },
+  timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
   handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
   crosshair: { mode: 1 as const },
 });
@@ -61,7 +62,7 @@ export function RiverChart({ data }: { data: FundamentalData }) {
     cleanups.push(wheelGuard(riverRef.current, river), wheelGuard(epsRef.current, eps));
 
     const opts = { priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false };
-    river.addSeries(LineSeries, { ...opts, color: '#0f1b2d', lineWidth: 2 }).setData(data.series.map((s) => point(s.date, s.close)) as SeriesDataItemTypeMap['Line'][]);
+    river.addSeries(LineSeries, { ...opts, color: chartTheme().ink, lineWidth: 2 }).setData(data.series.map((s) => point(s.date, s.close)) as SeriesDataItemTypeMap['Line'][]);
     if (data.bands) {
       const dashed = { ...opts, lineWidth: 1 as const, lineStyle: 2 as const };
       river.addSeries(LineSeries, { ...dashed, color: '#2f7fc1' }).setData(data.bands.map((b) => point(b.date, b.low)) as SeriesDataItemTypeMap['Line'][]);
@@ -124,7 +125,7 @@ export function RevenueChart({ data }: { data: FundamentalData }) {
     if (!ref.current || rows.length === 0) return;
     const chart = createChart(ref.current, {
       ...baseOptions(200),
-      timeScale: { borderColor: '#d3dae4', rightOffset: 0, fixLeftEdge: true, fixRightEdge: true, timeVisible: false },
+      timeScale: { borderColor: chartTheme().border, rightOffset: 0, fixLeftEdge: true, fixRightEdge: true, timeVisible: false },
       handleScale: false,
       handleScroll: false,
     });

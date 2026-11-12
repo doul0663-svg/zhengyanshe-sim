@@ -109,7 +109,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
                   key={t.key}
                   onClick={() => toggle(t.key)}
                   aria-pressed={on}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${on ? 'border-brand bg-brand-soft text-ink' : 'border-line bg-white text-ink-mute line-through'}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${on ? 'border-brand bg-brand-soft text-ink' : 'border-line bg-surface text-ink-mute line-through'}`}
                 >
                   <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
                   {t.name}

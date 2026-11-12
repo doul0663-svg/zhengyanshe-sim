@@ -67,7 +67,7 @@ export function ShareButton({ code, name, price, pct }: Props) {
         分享
       </button>
       {open && (
-        <div role="dialog" aria-label="分享" className="fixed inset-x-4 top-24 z-50 mx-auto max-h-[80vh] max-w-sm space-y-3 overflow-y-auto rounded-lg border border-line bg-white p-4 text-body font-normal leading-6 text-ink shadow-lg">
+        <div role="dialog" aria-label="分享" className="fixed inset-x-4 top-24 z-50 mx-auto max-h-[80vh] max-w-sm space-y-3 overflow-y-auto rounded-lg border border-line bg-surface p-4 text-body font-normal leading-6 text-ink shadow-lg">
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={withQuote} onChange={(e) => setWithQuote(e.target.checked)} />
             附上目前股價與漲跌幅

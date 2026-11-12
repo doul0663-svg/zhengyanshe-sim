@@ -12,6 +12,7 @@ import {
   type ISeriesMarkersPluginApi,
   type Time,
 } from 'lightweight-charts';
+import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef, useState } from 'react';
 import type { Bar, Level, Pivot, RegressionChannel } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
@@ -58,10 +59,10 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     const chart = createChart(ref.current, {
       autoSize: true,
       height: 420,
-      layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
-      grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
-      rightPriceScale: { borderColor: '#d3dae4' },
-      timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+      layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
+      grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
+      rightPriceScale: { borderColor: chartTheme().border },
+      timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
       crosshair: { mode: 1 },
     });

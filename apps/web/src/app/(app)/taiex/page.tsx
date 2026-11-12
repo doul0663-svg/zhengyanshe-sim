@@ -89,7 +89,7 @@ export default function TaiexPage() {
 
       <div className="flex flex-wrap gap-1" role="tablist" aria-label="現貨與期貨">
         {MODES.map((m) => (
-          <button key={m.key} role="tab" aria-selected={mode === m.key} onClick={() => pick(m.key)} className={`rounded-md border px-4 py-1.5 text-sm font-medium ${mode === m.key ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-soft hover:bg-paper'}`}>
+          <button key={m.key} role="tab" aria-selected={mode === m.key} onClick={() => pick(m.key)} className={`rounded-md border px-4 py-1.5 text-sm font-medium ${mode === m.key ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-soft hover:bg-paper'}`}>
             {m.label}
           </button>
         ))}

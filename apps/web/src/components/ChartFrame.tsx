@@ -25,7 +25,7 @@ export function ChartFrame({ title, children }: { title: string; children: (full
   }, [full]);
 
   return (
-    <div role="group" aria-label={title} className={full ? 'fixed inset-0 z-[60] flex flex-col bg-white' : 'relative'}>
+    <div role="group" aria-label={title} className={full ? 'fixed inset-0 z-[60] flex flex-col bg-surface' : 'relative'}>
       {full ? (
         <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5">
           <span className="font-bold">{title}</span>
@@ -36,7 +36,7 @@ export function ChartFrame({ title, children }: { title: string; children: (full
       ) : (
         <button
           onClick={() => setFull(true)}
-          className="absolute right-2 top-2 z-10 rounded-md border border-line bg-white/90 px-2 py-1 text-xs text-ink-soft shadow-sm hover:bg-paper"
+          className="absolute right-2 top-2 z-10 rounded-md border border-line bg-surface/90 px-2 py-1 text-xs text-ink-soft shadow-sm hover:bg-paper"
           aria-label="全螢幕觀看"
         >
           ⛶ 全螢幕

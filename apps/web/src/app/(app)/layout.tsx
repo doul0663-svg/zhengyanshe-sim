@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { useTheme } from '@/lib/theme';
 import { Header } from '@/components/Header';
 import { supabase } from '@/lib/supabase/client';
 import { loadClosedDates } from '@/lib/tradingCalendar';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const theme = useTheme();
   const [name, setName] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
   // 先載入休市日(約 0.1 秒),頁面才能正確判斷「資料是不是過期」;最多等 2 秒
@@ -36,7 +38,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </a>
       <Header displayName={name} isAdmin={isAdmin} />
       {/* key=路徑:換頁時內容輕輕淡入(320ms;系統設定減少動態效果時由全域規則關閉) */}
-      <main id="main" key={pathname} className="mx-auto w-full max-w-6xl flex-1 animate-fade-up px-4 py-6">
+      <main id="main" key={`${pathname}|${theme}`} className="mx-auto w-full max-w-6xl flex-1 animate-fade-up px-4 py-6">
         {calReady ? children : <div className="card h-64 skeleton" />}
       </main>
       <footer className="border-t border-line bg-surface px-4 py-3 text-center text-caption leading-5 text-ink-mute">

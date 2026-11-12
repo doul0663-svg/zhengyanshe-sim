@@ -31,7 +31,7 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
         <h2 className="text-xl font-bold">三大法人買賣超</h2>
         <div className="flex gap-1" role="tablist" aria-label="累計天數">
           {WINDOWS.map((w) => (
-            <button key={w} role="tab" aria-selected={win === w} onClick={() => setWin(w)} className={`rounded-md border px-3 py-1.5 text-sm ${win === w ? 'border-brand bg-brand text-white' : 'border-line bg-white text-ink-soft hover:bg-paper'}`}>
+            <button key={w} role="tab" aria-selected={win === w} onClick={() => setWin(w)} className={`rounded-md border px-3 py-1.5 text-sm ${win === w ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-soft hover:bg-paper'}`}>
               {w} 日
             </button>
           ))}
@@ -55,7 +55,7 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
         <p className="mb-2 text-body-sm leading-5 text-ink-mute">每日明細:往下捲可看到約兩個月前;更久的請看上方 60 日累計。</p>
         <div className="max-h-[26rem] overflow-auto rounded-md border border-line/70">
           <table className="w-full min-w-[520px] text-body">
-            <thead className="sticky top-0 bg-white shadow-[0_1px_0_0_#d3dae4]">
+            <thead className="sticky top-0 bg-surface shadow-[0_1px_0_0_rgb(var(--line))]">
               <tr className="text-left text-body-sm text-ink-mute">
                 <th className="px-3 py-2 font-normal">日期</th>
                 <th className="px-3 text-right font-normal">外資</th>

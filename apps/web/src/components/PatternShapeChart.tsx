@@ -11,6 +11,7 @@ import {
   type ISeriesMarkersPluginApi,
   type Time,
 } from 'lightweight-charts';
+import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef, useState } from 'react';
 import type { Bar, ChartPattern } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
@@ -40,10 +41,10 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
     const chart = createChart(ref.current, {
       autoSize: true,
       height: 400,
-      layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
-      grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
-      rightPriceScale: { borderColor: '#d3dae4' },
-      timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+      layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
+      grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
+      rightPriceScale: { borderColor: chartTheme().border },
+      timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
       crosshair: { mode: 1 },
     });
@@ -93,7 +94,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
       a.lines.push(s);
     }
     // 關鍵轉折點連成折線,方便看出形狀
-    const shape = a.chart.addSeries(LineSeries, { color: '#0f1b2d', lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    const shape = a.chart.addSeries(LineSeries, { color: chartTheme().ink, lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     shape.setData(pattern.points.map((p) => ({ time: p.date as Time, value: p.price })));
     a.lines.push(shape);
 
@@ -101,7 +102,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
       time: p.date as Time,
       position: p.type === 'high' ? ('aboveBar' as const) : ('belowBar' as const),
       shape: p.type === 'high' ? ('arrowDown' as const) : ('arrowUp' as const),
-      color: '#0f1b2d',
+      color: chartTheme().ink,
       text: p.label,
     }));
     if (pattern.breakoutIndex !== null) {

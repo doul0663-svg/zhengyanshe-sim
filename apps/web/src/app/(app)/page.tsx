@@ -266,7 +266,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
             </button>
           </span>
         ) : (
-          <button onClick={() => setAdding(true)} className="rounded-md border border-line bg-white px-3 py-1 text-sm text-ink-soft hover:bg-paper">
+          <button onClick={() => setAdding(true)} className="rounded-md border border-line bg-surface px-3 py-1 text-sm text-ink-soft hover:bg-paper">
             ＋ 新增分類
           </button>
         )}
@@ -359,7 +359,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                             <td className={`num text-right ${trendColor(change)}`}>{change !== null && prev ? fmtPct((change / prev) * 100) : '—'}</td>
                             <td className="num text-right">{fmtInt(useLive ? live!.volume : b?.volume)}</td>
                             <td className="pl-3">
-                              <select value={watch.groups.includes(cur) ? cur : ''} onChange={(e) => watch.setGroup(code, e.target.value || null)} className="rounded border border-line bg-white px-1.5 py-0.5 text-xs" aria-label="分類">
+                              <select value={watch.groups.includes(cur) ? cur : ''} onChange={(e) => watch.setGroup(code, e.target.value || null)} className="rounded border border-line bg-surface px-1.5 py-0.5 text-xs" aria-label="分類">
                                 <option value="">未分類</option>
                                 {watch.groups.map((g) => (
                                   <option key={g} value={g}>

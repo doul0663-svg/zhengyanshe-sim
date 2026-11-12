@@ -14,6 +14,7 @@ import {
   type SeriesDataItemTypeMap,
   type Time,
 } from 'lightweight-charts';
+import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef, useState } from 'react';
 import { kdBlunt, relativeLine, type PatternHit } from '@zys/shared';
 import type { Bar } from '@zys/shared';
@@ -139,14 +140,14 @@ export function StockCharts({
         autoSize: true,
         localization: { timeFormatter: (t: Time) => (typeof t === 'string' ? fmtYmd(t) : '') },
         height: h,
-        layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
-        grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
-        rightPriceScale: { borderColor: '#d3dae4' },
+        layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
+        grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
+        rightPriceScale: { borderColor: chartTheme().border },
         // 極限一律用圖表原生設定,碰到就固定在極限,不會彈回:
         // - 縮小:一根 K 線最窄 2.5px(約能看完整一年)
         // - 放大:一根 K 線最寬 24px
         // - 左右:不能拖出第一根或最後一根 K 線之外
-        timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+        timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
         handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
         crosshair: { mode: 1 },
       });
@@ -199,8 +200,8 @@ export function StockCharts({
 
         // 疊加加權指數:放在左側刻度,和個股價格各用各的刻度,比較的是走勢形狀
         if (indexRef.current) {
-          chart.applyOptions({ leftPriceScale: { visible: true, borderColor: '#d3dae4' } });
-          const idx = chart.addSeries(LineSeries, { color: '#3b4a63', lineWidth: 2, priceScaleId: 'left', priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false });
+          chart.applyOptions({ leftPriceScale: { visible: true, borderColor: chartTheme().border } });
+          const idx = chart.addSeries(LineSeries, { color: chartTheme().slate, lineWidth: 2, priceScaleId: 'left', priceLineVisible: false, lastValueVisible: true, crosshairMarkerVisible: false });
           idx.setData(dates.map((d, i) => { const v = indexRef.current![i] ?? null; return v === null ? { time: d as Time } : { time: d as Time, value: v }; }) as SeriesDataItemTypeMap['Line'][]);
         }
 
@@ -364,7 +365,7 @@ export function StockCharts({
         <div key={p} className={i > 0 ? 'border-t border-line' : ''}>
           {p === 'price' && <OhlcBar bars={liveDate && liveBar ? [...data.bars, liveBar] : data.bars} date={hoverDate} />}
           {p === 'price' ? (
-            <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數(左側刻度)', '#3b4a63']] as [string, string][]) : [])]} />
+            <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數(左側刻度)', chartTheme().slate]] as [string, string][]) : [])]} />
           ) : (
             <p className="flex items-center gap-2 px-3 pt-2 text-xs text-ink-mute">
               {TITLE[p]}

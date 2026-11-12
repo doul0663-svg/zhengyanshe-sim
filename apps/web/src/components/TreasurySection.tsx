@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { TREASURY_SPREAD_NOTE, TREASURY_TENORS } from '@zys/shared';
-import { expectedUsDate } from '@/lib/expectedDate';
+import { expectedUsBondDate } from '@/lib/expectedDate';
 import { trendColor } from '@/lib/format';
 import { latestOf, useFreshness } from '@/lib/useFreshness';
 import { useTreasury } from '@/lib/useOilTreasury';
@@ -41,7 +41,7 @@ export function TreasurySection() {
             const prev = pts.at(-2);
             const bp = last && prev ? Math.round((last.value - prev.value) * 100) : null;
             return (
-              <DataCard key={t.key} title={`${t.name}公債殖利率`} dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsDate()} source={SRC}>
+              <DataCard key={t.key} title={`${t.name}公債殖利率`} dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsBondDate()} source={SRC}>
                 <p className="mb-2 rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
                   <b className="text-ink">代表性:</b>
                   {t.role}
@@ -58,7 +58,7 @@ export function TreasurySection() {
               </DataCard>
             );
           })}
-          <DataCard title="10 年期減 2 年期利差" dataDate={spread?.at(-1)?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsDate()} source={SRC} note={TREASURY_SPREAD_NOTE}>
+          <DataCard title="10 年期減 2 年期利差" dataDate={spread?.at(-1)?.date ?? null} updatedAt={updatedAt} expectedDate={expectedUsBondDate()} source={SRC} note={TREASURY_SPREAD_NOTE}>
             <p className="mb-2 rounded-md bg-paper px-3 py-2 text-xs leading-relaxed text-ink-soft">
               <b className="text-ink">代表性:</b>殖利率曲線的形狀。長天期減短天期,正值代表曲線向上(正常),負值代表倒掛。
             </p>

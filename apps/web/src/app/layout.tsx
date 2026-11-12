@@ -31,6 +31,9 @@ export const viewport: Viewport = {
 /** 在畫面繪製前套用已儲存的文字大小,避免載入時字體跳動 */
 const TEXT_SCALE_SCRIPT = "try{var s=Number(localStorage.getItem('zys-text-scale-v2'));if([0.875,1,1.125,1.25,1.5].indexOf(s)>=0)document.documentElement.style.setProperty('--text-scale',String(s))}catch(e){}";
 
+/** 在畫面繪製前套用深夜模式,避免淺色閃一下(使用者選了「深夜」,或選了「跟隨系統」且系統是深色) */
+const THEME_SCRIPT = "try{var m=localStorage.getItem('zys-theme');if(m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}";
+
 /** 開場動畫:同一個瀏覽分頁只播一次;系統設定「減少動態效果」的人不播放 */
 const INTRO_SCRIPT = "try{if(sessionStorage.getItem('zys-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('no-intro');else sessionStorage.setItem('zys-intro','1')}catch(e){}";
 
@@ -42,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <IntroSplash />
         <PwaRegister />
         <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <ZoomGuard />
         <FullwidthPunct />
         {children}

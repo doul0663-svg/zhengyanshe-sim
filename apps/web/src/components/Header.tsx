@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase/client';
 import { APP_NAME } from '@/lib/brand';
 import { InstallButton } from './InstallButton';
 import { TextSizeControl } from './TextSizeControl';
+import { ThemeButton, ThemeSegmented } from './ThemeToggle';
 
 interface StockLite {
   code: string;
@@ -128,7 +129,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
 
   return (
     <>
-      <header className="z-20 border-b border-line bg-white/95 backdrop-blur lg:sticky lg:top-0">
+      <header className="z-20 border-b border-line bg-surface/95 backdrop-blur lg:sticky lg:top-0">
         <div className="mx-auto flex max-w-6xl items-center gap-x-6 gap-y-2 px-4 py-2 lg:flex-wrap lg:py-2.5">
           <Link href="/" className="font-serif text-lg font-bold text-brand lg:order-1">
             {APP_NAME}
@@ -165,6 +166,9 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
           <div className="ml-auto flex items-center gap-2 text-sm lg:order-4 lg:ml-0 lg:gap-3">
             <InstallButton />
             <div className="hidden lg:block">
+              <ThemeButton />
+            </div>
+            <div className="hidden lg:block">
               <TextSizeControl />
             </div>
             <span className="hidden text-ink-soft lg:inline">{displayName}</span>
@@ -176,7 +180,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
       </header>
 
       {/* 手機:底部固定分頁列(拇指就能點) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur lg:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <ul className="mx-auto grid max-w-md grid-cols-5">
           {BOTTOM_TABS.map((t) => (
             <li key={t.href}>
@@ -224,6 +228,10 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
                 <div className="mb-1 flex items-center justify-between border-b border-line-soft pb-3">
                   <span className="text-body text-ink">文字大小</span>
                   <TextSizeControl />
+                </div>
+                <div className="mb-1 flex items-center justify-between border-b border-line-soft py-3">
+                  <span className="text-body text-ink">外觀</span>
+                  <ThemeSegmented />
                 </div>
                 <ul className="divide-y divide-line-soft">
                   {[{ href: '/help', label: '說明' }, { href: '/feedback', label: '反應區' }, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])].map((n) => (

@@ -1,4 +1,5 @@
 import type { IChartApi, Time } from 'lightweight-charts';
+import { chartTheme } from './chartTheme';
 
 const UP = '#d63a3a'; // 台股:紅漲
 const DOWN = '#168a5c'; // 綠跌
@@ -13,8 +14,8 @@ export function attachCloseTip(host: HTMLElement, chart: IChartApi, rows: { time
   rows.forEach((r, i) => index.set(r.time, i));
 
   const tip = document.createElement('div');
-  tip.style.cssText =
-    'position:absolute;z-index:5;display:none;pointer-events:none;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.96);border:1px solid #d3dae4;box-shadow:0 1px 4px rgba(15,27,45,0.15);font:600 12px var(--font-mono),monospace;white-space:nowrap;color:#0f1b2d';
+  const T = chartTheme();
+  tip.style.cssText = `position:absolute;z-index:5;display:none;pointer-events:none;padding:3px 8px;border-radius:6px;background:${T.tipBg};border:1px solid ${T.border};box-shadow:0 1px 4px rgba(15,27,45,0.15);font:600 12px var(--font-mono),monospace;white-space:nowrap;color:${T.ink}`;
   host.appendChild(tip);
 
   const onMove = (param: { time?: Time; point?: { x: number; y: number } }) => {
@@ -26,7 +27,7 @@ export function attachCloseTip(host: HTMLElement, chart: IChartApi, rows: { time
     const close = rows[i]!.close;
     const prev = i > 0 ? rows[i - 1]!.close : null;
     const pct = prev ? (close / prev - 1) * 100 : null;
-    const color = pct === null || pct === 0 ? '#4a5568' : pct > 0 ? UP : DOWN;
+    const color = pct === null || pct === 0 ? T.text : pct > 0 ? UP : DOWN;
     const pctText = pct === null ? '—' : `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
     tip.innerHTML = `收 ${close.toLocaleString('zh-TW', { maximumFractionDigits: 2 })} <span style="color:${color}">${pctText}</span>`;
     tip.style.display = 'block';

@@ -432,7 +432,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
               {busy ? '分析中…' : question.trim() ? '送出問題' : result ? '重新讀取' : '產生一般分析'}
             </button>
             {result && !busy && (
-              <button onClick={() => run(true)} className="rounded-md border border-line bg-white px-3 py-2 text-sm text-ink-soft hover:bg-paper" title="忽略今天的快取、重新請 AI 分析">
+              <button onClick={() => run(true)} className="rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink-soft hover:bg-paper" title="忽略今天的快取、重新請 AI 分析">
                 強制重寫
               </button>
             )}

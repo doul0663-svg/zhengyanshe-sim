@@ -206,11 +206,11 @@ export function MonthCalendar() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold">數據行事曆</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={() => shift(-1)} className="rounded-md border border-line bg-white px-3 py-1 text-sm hover:bg-paper" aria-label="上個月">‹</button>
+          <button onClick={() => shift(-1)} className="rounded-md border border-line bg-surface px-3 py-1 text-sm hover:bg-paper" aria-label="上個月">‹</button>
           <span className="num min-w-28 text-center font-medium">{ym.y} {pad(ym.m)} 月</span>
-          <button onClick={() => shift(1)} className="rounded-md border border-line bg-white px-3 py-1 text-sm hover:bg-paper" aria-label="下個月">›</button>
-          <button onClick={() => { setYm({ y: Number(todayStr.slice(0, 4)), m: Number(todayStr.slice(5, 7)) }); setDay(todayStr); }} className="whitespace-nowrap rounded-md border border-line bg-white px-3 py-1 text-sm hover:bg-paper">今天</button>
-          <button onClick={() => setPanel((v) => !v)} className="whitespace-nowrap rounded-md border border-brand bg-white px-3 py-1 text-sm font-medium text-brand md:hidden">選擇項目</button>
+          <button onClick={() => shift(1)} className="rounded-md border border-line bg-surface px-3 py-1 text-sm hover:bg-paper" aria-label="下個月">›</button>
+          <button onClick={() => { setYm({ y: Number(todayStr.slice(0, 4)), m: Number(todayStr.slice(5, 7)) }); setDay(todayStr); }} className="whitespace-nowrap rounded-md border border-line bg-surface px-3 py-1 text-sm hover:bg-paper">今天</button>
+          <button onClick={() => setPanel((v) => !v)} className="whitespace-nowrap rounded-md border border-brand bg-surface px-3 py-1 text-sm font-medium text-brand md:hidden">選擇項目</button>
         </div>
       </div>
 

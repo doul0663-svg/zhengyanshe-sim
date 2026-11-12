@@ -31,7 +31,7 @@ export default function HelpPage() {
         {/* 目錄:點一下跳到該段 */}
         <nav aria-label="說明目錄" className="flex flex-wrap gap-2 pt-1">
           {SECTIONS.map((s) => (
-            <a key={s} href={`#${s}`} className="chip-info hover:bg-[#dbe7f5]">
+            <a key={s} href={`#${s}`} className="chip-info hover:bg-brand/20">
               {s}
             </a>
           ))}

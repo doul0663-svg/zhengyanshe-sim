@@ -6,6 +6,7 @@ import { useHeatmap } from '@/lib/useHeatmap';
 import { fmtUpdated } from '@/lib/useFreshness';
 import { fmtYmd } from '@/lib/format';
 import { ChartFrame } from './ChartFrame';
+import { isDark } from '@/lib/theme';
 
 type Mode = 'change' | FlowMode;
 
@@ -17,15 +18,15 @@ const MODES: { key: Mode; label: string }[] = [
   { key: 'dealer', label: '自營商' },
 ];
 
-const NEUTRAL = [226, 230, 236];
+const neutral = () => (isDark() ? [40, 52, 72] : [226, 230, 236]);
 const UP = [214, 58, 58]; // 台股慣例:紅=漲/買超
 const DOWN = [22, 138, 92]; // 綠=跌/賣超
 const CHANGE_SAT = 5; // 漲跌幅 ±5% 顏色最深
 const FLOW_SAT = 0.1; // 買賣超金額占成交金額 ±10% 顏色最深
 
-const mix = (t: number, c: number[]) => `rgb(${NEUTRAL.map((n, i) => Math.round(n + (c[i]! - n) * t)).join(',')})`;
+const mix = (t: number, c: number[]) => `rgb(${neutral().map((n, i) => Math.round(n + (c[i]! - n) * t)).join(',')})`;
 /** v 為已除以飽和值的比例(-1 ~ 1),正紅負綠 */
-const colorOf = (v: number | null) => (v === null ? '#f1f3f6' : mix(Math.min(Math.abs(v), 1), v >= 0 ? UP : DOWN));
+const colorOf = (v: number | null) => (v === null ? (isDark() ? '#1b2740' : '#f1f3f6') : mix(Math.min(Math.abs(v), 1), v >= 0 ? UP : DOWN));
 
 const yi = (v: number) => {
   const digits = Math.abs(v) >= 1e10 ? 0 : 1;
@@ -118,6 +119,7 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
   }, []);
 
   const wd = Math.max(280, W);
+  const SURF = isDark() ? '#141e2e' : '#ffffff';
   // 手機(窄螢幕)用直式比例,方塊才夠大、字才看得清楚;全螢幕依畫面高度
   const winH = typeof window === 'undefined' ? 800 : window.innerHeight;
   const H = full ? Math.round(Math.min(wd * 0.62, winH * 0.8)) : wd < 640 ? Math.round(wd * 1.35) : Math.round(wd * 0.64);
@@ -208,7 +210,7 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
             onDoubleClick={() => setVb(FULL_VB)}
           >
             {groups.filter((g) => inView(g.rect)).map((g) => (
-              <rect key={g.key} x={g.rect.x} y={g.rect.y} width={g.rect.w} height={g.rect.h} fill="#ffffff" stroke="#9aa5b5" strokeWidth={1 / s} />
+              <rect key={g.key} x={g.rect.x} y={g.rect.y} width={g.rect.w} height={g.rect.h} fill={SURF} stroke={isDark() ? '#3a4a66' : '#9aa5b5'} strokeWidth={1 / s} />
             ))}
             {tiles.filter((t) => inView(t.rect)).map((t) => {
               const wpx = t.rect.w * s, hpx = t.rect.h * s;
@@ -220,14 +222,14 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
               return (
                 <g key={t.key}>
                   <title>{t.title}</title>
-                  <rect x={t.rect.x} y={t.rect.y} width={t.rect.w} height={t.rect.h} fill={t.fill} stroke="#ffffff" strokeWidth={1 / s} />
+                  <rect x={t.rect.x} y={t.rect.y} width={t.rect.w} height={t.rect.h} fill={t.fill} stroke={SURF} strokeWidth={1 / s} />
                   {label && (
-                    <text x={cx} y={cy + (showSub ? -2 : fMain * 0.35) / s} textAnchor="middle" fontSize={fMain / s} fill="#1f2937" style={{ pointerEvents: 'none' }}>
+                    <text x={cx} y={cy + (showSub ? -2 : fMain * 0.35) / s} textAnchor="middle" fontSize={fMain / s} fill={isDark() ? '#e5e7eb' : '#1f2937'} style={{ pointerEvents: 'none' }}>
                       {label}
                     </text>
                   )}
                   {showSub && (
-                    <text x={cx} y={cy + (fSub + 2) / s} textAnchor="middle" fontSize={fSub / s} fill="#374151" style={{ pointerEvents: 'none' }}>
+                    <text x={cx} y={cy + (fSub + 2) / s} textAnchor="middle" fontSize={fSub / s} fill={isDark() ? '#cbd5e1' : '#374151'} style={{ pointerEvents: 'none' }}>
                       {t.sub}
                     </text>
                   )}
@@ -245,7 +247,7 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
                 <g key={`h-${g.key}`} style={{ pointerEvents: 'none' }}>
                   <rect x={g.rect.x + 1} y={g.rect.y + 1} width={g.rect.w - 2} height={bandH} fill={g.fill} />
                   {text && (
-                    <text x={g.rect.x + 4 / s} y={g.rect.y + 1 + bandH / 2 + (fHead * 0.35) / s} fontSize={fHead / s} fontWeight={700} fill="#111827">
+                    <text x={g.rect.x + 4 / s} y={g.rect.y + 1 + bandH / 2 + (fHead * 0.35) / s} fontSize={fHead / s} fontWeight={700} fill={isDark() ? '#f3f4f6' : '#111827'}>
                       {text}
                     </text>
                   )}

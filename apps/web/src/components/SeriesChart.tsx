@@ -10,6 +10,7 @@ import {
   type IChartApi,
   type Time,
 } from 'lightweight-charts';
+import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useMemo, useRef } from 'react';
 import { ChartFrame } from './ChartFrame';
 import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
@@ -64,10 +65,10 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
     const chart: IChartApi = createChart(host, {
       autoSize: true,
       height,
-      layout: { background: { type: ColorType.Solid, color: '#ffffff' }, textColor: '#4a5568', fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
-      grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
-      rightPriceScale: { borderColor: '#d3dae4', ...(tight ? { scaleMargins: { top: 0.04, bottom: 0.04 } } : {}) },
-      timeScale: { borderColor: '#d3dae4', rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
+      layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
+      grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
+      rightPriceScale: { borderColor: chartTheme().border, ...(tight ? { scaleMargins: { top: 0.04, bottom: 0.04 } } : {}) },
+      timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
       crosshair: { mode: 1 },
     });
@@ -89,17 +90,17 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
         c.setData(s.data.map((d) => ({ ...d, time: d.time as Time })));
         total = Math.max(total, s.data.length);
         detachTip = attachCloseTip(host, chart, s.data.map((d) => ({ time: d.time, close: d.close })));
-        if (first) refLinesRef.current.forEach((r) => c.createPriceLine({ price: r.value, color: '#8a94a6', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
+        if (first) refLinesRef.current.forEach((r) => c.createPriceLine({ price: r.value, color: chartTheme().dim, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
       } else if (s.kind === 'line') {
         const l = chart.addSeries(LineSeries, { color: s.color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });
         l.setData(s.data.map((d) => (d.value === null ? { time: d.time as Time } : { time: d.time as Time, value: d.value })));
         total = Math.max(total, s.data.length);
-        if (first) refLinesRef.current.forEach((r) => l.createPriceLine({ price: r.value, color: '#8a94a6', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
+        if (first) refLinesRef.current.forEach((r) => l.createPriceLine({ price: r.value, color: chartTheme().dim, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
       } else {
         const b = chart.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false });
         b.setData(s.data.map((d) => (d.value === null ? { time: d.time as Time } : { time: d.time as Time, value: d.value, color: d.value >= 0 ? `${UP}cc` : `${DOWN}cc` })));
         total = Math.max(total, s.data.length);
-        if (first) refLinesRef.current.forEach((r) => b.createPriceLine({ price: r.value, color: '#8a94a6', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
+        if (first) refLinesRef.current.forEach((r) => b.createPriceLine({ price: r.value, color: chartTheme().dim, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
       }
       first = false;
     }

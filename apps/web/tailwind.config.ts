@@ -1,30 +1,33 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * 設計系統(2026 11/12 起逐步導入,規格見 .claude/agent-memory/proposals/006-design-system.md):
- * 只「新增」token,舊的 ink／paper／line／brand／up／down 全部保留,所以既有畫面不會壞,之後逐步改用新名稱。
+ * 設計系統(2026 11/12 起,規格見 .claude/agent-memory/proposals/006-design-system.md):
+ * 顏色全部是 CSS 變數(定義在 globals.css 的 :root 與 [data-theme='dark']),所以淺色與深夜模式共用同一組名稱;
+ * 寫成 rgb(var(--x) / <alpha-value>) 讓 bg-brand/20 這類透明度寫法照常能用。
  */
+const c = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        // 文字:ink 主、soft 次、mute 輔助(對白底 5.4:1,達 WCAG AA)、faint 只用於停用或占位
-        ink: { DEFAULT: '#0f1b2d', soft: '#4a5568', mute: '#5f6b7d', faint: '#8794a6' },
-        // 背景層次:canvas(頁面底)→ surface(卡片)→ sunken(卡內嵌入區)
-        paper: { DEFAULT: '#eef1f5', deep: '#e1e6ed' },
-        surface: '#ffffff',
-        sunken: '#f5f7fa',
-        line: { DEFAULT: '#d3dae4', strong: '#b9c3d1', soft: '#e6ebf2' },
+        // 文字:ink 主、soft 次、mute 輔助(對底色 ≥4.5:1)、faint 只用於停用或占位
+        ink: { DEFAULT: c('ink'), soft: c('ink-soft'), mute: c('ink-mute'), faint: c('ink-faint') },
+        // 背景層次:paper(頁面底)→ surface(卡片)→ sunken(卡內嵌入區)
+        paper: { DEFAULT: c('paper'), deep: c('paper-deep') },
+        surface: c('surface'),
+        sunken: c('sunken'),
+        line: { DEFAULT: c('line'), strong: c('line-strong'), soft: c('line-soft') },
         // 市場語意色(固定,不拿來裝飾):台股紅漲綠跌;-soft 是淡底,-ink 是小字用的深色
-        up: { DEFAULT: '#d63a3a', soft: '#fdecec', ink: '#a92727' },
-        down: { DEFAULT: '#168a5c', soft: '#e6f5ee', ink: '#0f6a45' },
-        flat: '#5f6b7d',
-        brand: { DEFAULT: '#1d4e89', dark: '#143a68', soft: '#e8eff8', deep: '#0a1628' },
+        up: { DEFAULT: c('up'), soft: c('up-soft'), ink: c('up-ink') },
+        down: { DEFAULT: c('down'), soft: c('down-soft'), ink: c('down-ink') },
+        flat: c('flat'),
+        brand: { DEFAULT: c('brand'), dark: c('brand-dark'), soft: c('brand-soft'), deep: c('brand-deep') },
         // 狀態色(和漲跌分開,避免「紅=錯誤=上漲」混淆)
-        warn: { DEFAULT: '#b45309', soft: '#fff7e6', line: '#f1d9a3' },
-        danger: { DEFAULT: '#b8412f', soft: '#fdf0ed' },
-        stamp: '#b8412f',
+        warn: { DEFAULT: c('warn'), soft: c('warn-soft'), line: c('warn-line') },
+        danger: { DEFAULT: c('danger'), soft: c('danger-soft') },
+        stamp: c('danger'),
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
@@ -43,9 +46,9 @@ export default {
         'num-lg': ['1.5rem', { lineHeight: '1.2', fontWeight: '500' }],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15,27,45,0.05), 0 1px 1px rgba(15,27,45,0.03)',
-        raised: '0 4px 12px rgba(15,27,45,0.08)',
-        pop: '0 12px 32px rgba(15,27,45,0.16)',
+        card: '0 1px 2px rgb(var(--shadow) / 0.05), 0 1px 1px rgb(var(--shadow) / 0.03)',
+        raised: '0 4px 12px rgb(var(--shadow) / 0.08)',
+        pop: '0 12px 32px rgb(var(--shadow) / 0.16)',
       },
       keyframes: {
         shimmer: { '0%': { backgroundPosition: '100% 0' }, '100%': { backgroundPosition: '-100% 0' } },
