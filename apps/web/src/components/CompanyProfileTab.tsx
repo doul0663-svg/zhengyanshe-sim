@@ -24,15 +24,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
 
   return (
     <div className="space-y-5">
-      <DataNotice />
-      {profile?.status === 'draft' && (
-        <div role="note" className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-[15px] leading-7 text-amber-900">
-          <b>AI 草稿,尚未核對。</b>以下「子公司與轉投資、產業地位與核心產品」由 AI 依官方年報與財報整理,可能有誤或過時,請以公司公告與財報為準。
-        </div>
-      )}
-      {profile?.status === 'reviewed' && (
-        <p className="rounded-md bg-paper px-4 py-3 text-[13px] leading-6 text-ink-soft">內容已由社內核對。仍整理自公開資料,可能過時,請以公司公告與財報為準。</p>
-      )}
+      <DataNotice status={profile?.status} />
 
       <CompanyProfileView basic={basic} profile={profile} subs={subs} parents={parents} market={market} knownCodes={knownCodes} />
 
@@ -53,11 +45,18 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
 }
 
 /** 醒目的資料來源與免責聲明(公司概況的資料不是即時的,而且可能已經過時) */
-function DataNotice() {
+function DataNotice({ status }: { status?: string | null }) {
+  // 預設收合成一行,免得長提醒占滿手機首屏;內容完整保留,點開就看得到
   return (
-    <div role="note" className="rounded-lg border-2 border-amber-400 bg-amber-50 px-5 py-4 text-[15px] leading-7 text-amber-950">
-      <p className="text-base font-bold">⚠ 請先看:資料來源與使用提醒</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5">
+    <details className="alert-warn">
+      <summary className="cursor-pointer select-none font-medium">
+        資料來源與使用提醒
+        {status === 'draft' && <span className="chip-warn ml-2">AI 草稿，尚未核對</span>}
+        {status === 'reviewed' && <span className="chip-neutral ml-2">已由社內核對</span>}
+        <span className="ml-2 text-body-sm font-normal text-ink-mute">（點開閱讀）</span>
+      </summary>
+      {status === 'draft' && <p className="mt-2 text-body-sm">以下「子公司與轉投資、產業地位與核心產品」由 AI 依官方年報與財報整理，可能有誤或過時，請以公司公告與財報為準。</p>}
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm">
         <li>
           <b>資料來源:</b>公司基本資料取自證交所、櫃買中心的公開資料(每週日自動更新一次);子公司、轉投資、產業地位與核心產品整理自公開資訊觀測站的最新年報與合併財報(通常一年更新一次);股價與市值取自最近一個交易日的收盤價(每個交易日收盤後更新)。
         </li>
@@ -69,6 +68,6 @@ function DataNotice() {
         </li>
         <li>市占率與地位是公司在年報中的自述,不是第三方統計;本頁不構成任何投資建議。</li>
       </ul>
-    </div>
+    </details>
   );
 }

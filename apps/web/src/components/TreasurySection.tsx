@@ -32,7 +32,7 @@ export function TreasurySection() {
       </div>
       {error && <p className="text-sm text-amber-700">公債資料載入失敗:{error}(資料表可能尚未建立)</p>}
       {!data ? (
-        <p className="text-sm text-ink-faint">載入中…</p>
+        <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {TREASURY_TENORS.map((t) => {

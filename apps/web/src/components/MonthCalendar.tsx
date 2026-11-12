@@ -266,7 +266,7 @@ export function MonthCalendar() {
               );
             })}
           </div>
-          {!events && !error && <p className="p-2 text-xs text-ink-faint">載入中…</p>}
+          {!events && !error && <div className="sk-line m-2 w-1/2" role="status" aria-label="載入中" />}
         </section>
       </div>
 

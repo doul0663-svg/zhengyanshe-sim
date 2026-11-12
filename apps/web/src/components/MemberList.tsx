@@ -36,7 +36,7 @@ export function MemberList() {
         <p className="text-[13px] text-ink-faint">{members ? `共 ${members.length} 人 · 只有管理員看得到` : ''}</p>
       </div>
       {error && <p className="text-sm text-amber-700">{error}</p>}
-      {!members && !error && <p className="text-sm text-ink-faint">載入中…</p>}
+      {!members && !error && <div className="sk-card" role="status" aria-label="載入中" />}
       {members && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-[15px]">

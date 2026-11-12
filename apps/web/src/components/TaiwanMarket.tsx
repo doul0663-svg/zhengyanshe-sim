@@ -45,7 +45,7 @@ export function TaiwanMarket() {
 type Props = { ov: MarketOverviewData | undefined; hist: MarketHistory | undefined; updatedAt: string | null };
 
 function Loading() {
-  return <p className="text-sm text-ink-faint">載入中…</p>;
+  return <div className="sk-card" role="status" aria-label="載入中" />;
 }
 
 // ───────────── 台指期日夜盤 ─────────────

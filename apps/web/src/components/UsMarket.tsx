@@ -56,7 +56,7 @@ function UsIndexSection() {
       <h2 className="text-lg font-bold">美股指數</h2>
       {error && <p className="text-sm text-amber-700">美股指數載入失敗:{error}</p>}
       {!view ? (
-        <p className="text-sm text-ink-faint">載入中…</p>
+        <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
         <>
           <div className="grid gap-3 lg:grid-cols-2">
@@ -157,7 +157,7 @@ function EconCard({ def, events, series, updatedAt, loading }: { def: (typeof EC
   return (
     <DataCard title={`★ ${def.title}`} dataDate={dataDate} updatedAt={updatedAt} note={def.note}>
       {loading ? (
-        <p className="text-sm text-ink-faint">載入中…</p>
+        <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
         <>
           <div className="mb-3 grid grid-cols-3 gap-3 text-sm">

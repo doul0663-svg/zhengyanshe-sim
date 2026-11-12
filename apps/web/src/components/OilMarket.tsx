@@ -43,7 +43,7 @@ export function OilMarket() {
   }, [data]);
 
   if (error) return <p className="text-sm text-amber-700">原油資料載入失敗:{error}(資料表可能尚未建立)</p>;
-  if (!data) return <p className="text-sm text-ink-faint">載入中…</p>;
+  if (!data) return <div className="sk-card" role="status" aria-label="載入中" />;
 
   return (
     <div className="space-y-4">

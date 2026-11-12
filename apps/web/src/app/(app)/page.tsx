@@ -160,7 +160,7 @@ function Rankings({ stocks, date, loading }: { stocks: HeatStock[] | undefined; 
         市場排行
         {date && <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {fmtYmd(date)} · 上市股,成交金額 1 億元以上</span>}
       </h2>
-      {loading && <p className="text-sm text-ink-faint">載入中…</p>}
+      {loading && <div className="sk-card" role="status" aria-label="載入中" />}
       {!loading && !lists && <p className="text-sm text-ink-soft">尚無排行資料(每個交易日收盤後更新)。</p>}
       {lists && (
         <div className="grid gap-3 lg:grid-cols-3">
@@ -259,11 +259,17 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
       </div>
 
       {watch.error ? (
-        <p className="text-sm text-amber-700">自選股讀取失敗:{watch.error}(資料表可能尚未建立)</p>
+        <p className="alert-warn">自選股讀取失敗：{watch.error}（資料表可能尚未建立）</p>
       ) : watch.codes === null ? (
-        <p className="text-sm text-ink-faint">載入中…</p>
+        <div className="space-y-2" aria-label="載入中">
+          <div className="sk-line w-2/3" />
+          <div className="sk-line w-1/2" />
+        </div>
       ) : rows.length === 0 && watch.groups.length === 0 ? (
-        <p className="text-sm text-ink-soft">還沒有自選股。用上方搜尋列找一檔股票,在個股頁標題旁點「☆」加入;也可以先按右上角「新增分類」。</p>
+        <div className="empty">
+          <h3>還沒有自選股</h3>
+          <p>用搜尋找一檔股票，在個股頁標題旁點「☆」加入；也可以先新增一個分類。</p>
+        </div>
       ) : (
         <div className="space-y-5">
           {sections.map((sec) => (

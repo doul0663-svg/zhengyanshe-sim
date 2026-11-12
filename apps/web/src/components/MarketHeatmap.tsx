@@ -294,7 +294,7 @@ export function MarketHeatmap() {
       </div>
 
       {error && <p className="text-sm text-amber-700">熱力圖載入失敗:{error}</p>}
-      {!data && !error && <p className="text-sm text-ink-faint">載入中…</p>}
+      {!data && !error && <div className="sk-card" role="status" aria-label="載入中" />}
       {data === null && <p className="text-sm text-ink-faint">尚無熱力圖資料(每個交易日 14:40 後更新)。</p>}
 
       {data && (

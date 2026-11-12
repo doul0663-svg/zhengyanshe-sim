@@ -105,7 +105,7 @@ export default function StatusPage() {
     })();
   }, []);
 
-  if (isAdmin === null) return <p className="text-ink-faint">載入中…</p>;
+  if (isAdmin === null) return <div className="sk-card" role="status" aria-label="載入中" />;
   if (!isAdmin) return <div className="card p-6 text-sm text-ink-soft">這一頁只有幹部可以看。</div>;
 
   // 每個工作最後一次成功與最後一次失敗

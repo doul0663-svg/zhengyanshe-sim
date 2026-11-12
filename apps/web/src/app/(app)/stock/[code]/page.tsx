@@ -121,7 +121,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
     };
   }, [code]);
 
-  if (info === undefined) return <p className="text-ink-faint">載入中…</p>;
+  if (info === undefined) return <div className="sk-card" role="status" aria-label="載入中" />;
   if (info === null || !info.is_active)
     return (
       <div className="card p-6">
