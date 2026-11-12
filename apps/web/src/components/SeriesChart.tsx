@@ -124,14 +124,14 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 pt-2 pr-20 text-xs">
             <span className="font-medium text-ink-soft">{title}</span>
             {series.map((s) => (
-              <span key={s.id} className="flex items-center gap-1 text-ink-faint">
+              <span key={s.id} className="flex items-center gap-1 text-ink-mute">
                 <span className="inline-block h-2 w-3 rounded-sm" style={{ background: s.kind === 'line' ? s.color : s.kind === 'candle' ? UP : '#999' }} />
                 {s.label}
               </span>
             ))}
           </div>
           <div ref={el} style={{ height: full ? FULL_HEIGHT : height }} />
-          {note && <p className="px-3 pb-2 text-xs text-ink-faint">{note}</p>}
+          {note && <p className="px-3 pb-2 text-xs text-ink-mute">{note}</p>}
         </div>
       )}
     </ChartFrame>

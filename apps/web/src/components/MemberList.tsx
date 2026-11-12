@@ -33,15 +33,15 @@ export function MemberList() {
     <section className="card space-y-3 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-bold">會員名單</h2>
-        <p className="text-[13px] text-ink-faint">{members ? `共 ${members.length} 人 · 只有管理員看得到` : ''}</p>
+        <p className="text-body-sm text-ink-mute">{members ? `共 ${members.length} 人 · 只有管理員看得到` : ''}</p>
       </div>
-      {error && <p className="text-sm text-amber-700">{error}</p>}
+      {error && <p className="text-sm text-warn">{error}</p>}
       {!members && !error && <div className="sk-card" role="status" aria-label="載入中" />}
       {members && (
         <div className="scroll-x">
-          <table className="w-full min-w-[560px] text-[15px]">
+          <table className="w-full min-w-[560px] text-body">
             <thead>
-              <tr className="border-b border-line text-left text-[13px] text-ink-faint">
+              <tr className="border-b border-line text-left text-body-sm text-ink-mute">
                 <th className="py-2 font-normal">顯示名稱</th>
                 <th className="font-normal">學號</th>
                 <th className="font-normal">Email</th>
@@ -53,7 +53,7 @@ export function MemberList() {
               {members.map((m, i) => (
                 <tr key={i} className="border-b border-line/60">
                   <td className="py-2 pr-3 font-medium">{m.name}</td>
-                  <td className="num pr-3">{m.studentId ?? <span className="text-ink-faint">未填</span>}</td>
+                  <td className="num pr-3">{m.studentId ?? <span className="text-ink-mute">未填</span>}</td>
                   <td className="pr-3 text-ink-soft">{m.email}</td>
                   <td className="num pr-3 text-ink-soft">{fmtDateTime(m.createdAt)}</td>
                   <td>{m.role === 'admin' ? '管理員' : '會員'}{m.active ? '' : '(已停用)'}</td>

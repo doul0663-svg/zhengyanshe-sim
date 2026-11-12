@@ -122,12 +122,12 @@ export function ChipCharts({ rows }: { rows: ChipRow[] }) {
     <div className="card overflow-hidden">
       {PANES.map((p, i) => (
         <div key={p.key} className={i > 0 ? 'border-t border-line' : ''}>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-2 text-xs text-ink-faint">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 pt-2 text-xs text-ink-mute">
             <span>{p.title}</span>
             {(() => {
               const pos = position(rows, p.key as 'margin' | 'short');
               if (!pos) return null;
-              const cls = pos.label === '偏高' ? 'bg-red-50 text-up' : pos.label === '偏低' ? 'bg-green-50 text-down' : 'bg-paper text-ink-soft';
+              const cls = pos.label === '偏高' ? 'bg-danger-soft text-up' : pos.label === '偏低' ? 'bg-down-soft text-down' : 'bg-paper text-ink-soft';
               return (
                 <>
                   <span className={`rounded px-1.5 py-0.5 font-medium ${cls}`}>{pos.label}</span>

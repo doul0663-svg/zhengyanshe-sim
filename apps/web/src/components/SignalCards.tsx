@@ -18,7 +18,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">{title}</h2>
-        <p className="text-xs text-ink-faint">
+        <p className="text-xs text-ink-mute">
           {date ? `依 ${fmtYmd(date)} 收盤資料計算` : '尚無資料'} · 偏多 {count('偏多')} · 偏空 {count('偏空')} · 中性 {count('中性')}
         </p>
       </div>
@@ -38,13 +38,13 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
                   <span className={DIR[s.direction].chip}>
                     {SYM[s.direction]} {s.direction}
                   </span>
-                  <span className="ml-auto text-xs text-ink-faint" aria-label={`強度 ${s.strength} / 3`}>
+                  <span className="ml-auto text-xs text-ink-mute" aria-label={`強度 ${s.strength} / 3`}>
                     強度 {'●'.repeat(s.strength)}
                     <span className="text-line">{'●'.repeat(3 - s.strength)}</span>
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-ink-soft">{s.explanation}</p>
-                <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-faint">
+                <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
                   <span className="font-medium text-stamp">限制:</span>
                   {s.limitation}
                 </p>
@@ -53,7 +53,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
           ))}
         </ul>
       )}
-      <p className="text-xs text-ink-faint">
+      <p className="text-xs text-ink-mute">
         訊號只描述指標目前的狀態,不是買賣建議。單一指標容易出現誤判,請搭配趨勢、成交量與其他面向一起判斷。
       </p>
     </section>

@@ -366,11 +366,11 @@ export function StockCharts({
           {p === 'price' ? (
             <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數(左側刻度)', '#3b4a63']] as [string, string][]) : [])]} />
           ) : (
-            <p className="flex items-center gap-2 px-3 pt-2 text-xs text-ink-faint">
+            <p className="flex items-center gap-2 px-3 pt-2 text-xs text-ink-mute">
               {TITLE[p]}
               {p !== 'rel' && <DirBadge dir={dirOf(p === 'macd' ? 'macd' : p === 'kd' ? 'kd' : 'rsi')} />}
               {p === 'kd' && blunt.state && (
-                <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-800" title="K 值連續 3 日以上停在極端區,此時超買/超賣訊號失效">
+                <span className="rounded bg-warn-soft px-1.5 py-0.5 text-warn" title="K 值連續 3 日以上停在極端區,此時超買/超賣訊號失效">
                   {blunt.state} {blunt.days} 日
                 </span>
               )}
@@ -387,7 +387,7 @@ export function StockCharts({
 
 function DirBadge({ dir }: { dir: string | undefined }) {
   if (!dir) return null;
-  const cls = dir === '偏多' ? 'bg-red-50 text-up' : dir === '偏空' ? 'bg-green-50 text-down' : 'bg-paper text-ink-soft';
+  const cls = dir === '偏多' ? 'bg-danger-soft text-up' : dir === '偏空' ? 'bg-down-soft text-down' : 'bg-paper text-ink-soft';
   return <span className={`rounded px-1.5 py-0.5 ${cls}`}>{dir}</span>;
 }
 

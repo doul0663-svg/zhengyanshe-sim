@@ -15,7 +15,7 @@ export function FundamentalsTab({ data, industry }: { data: FundamentalData; ind
   return (
     <div className="space-y-5">
       {industry === '金融保險' && (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-900">
+        <p className="rounded-md bg-warn-soft px-3 py-2 text-sm leading-relaxed text-warn">
           金融保險業的「營收」包含投資損益、保費收入等,單月波動很大,年增率和年減率的參考性比一般產業低;金融股也通常用股價淨值比而不是本益比來評價。
         </p>
       )}
@@ -25,7 +25,7 @@ export function FundamentalsTab({ data, industry }: { data: FundamentalData; ind
       <RevenueSection data={data} />
       <EpsSection data={data} />
       <SignalCards title="基本面訊號" signals={data.signals} date={data.latest?.date ?? null} />
-      <p className="text-xs text-ink-faint">
+      <p className="text-xs text-ink-mute">
         資料來源為證交所與公開資訊觀測站的公開資料。目前僅涵蓋上市股票;ETF 沒有營收與 EPS。基本面訊號只描述財務數字的狀態,不是買賣建議。
       </p>
     </div>
@@ -37,7 +37,7 @@ function Cell({ k, v, cls = '', sub }: { k: string; v: string; cls?: string; sub
     <div>
       <p className="label">{k}</p>
       <p className={`num mt-0.5 ${cls}`}>{v}</p>
-      {sub && <p className="mt-0.5 text-xs text-ink-faint">{sub}</p>}
+      {sub && <p className="mt-0.5 text-xs text-ink-mute">{sub}</p>}
     </div>
   );
 }
@@ -49,7 +49,7 @@ function ValuationCards({ data, industry }: { data: FundamentalData; industry: s
     <section className="card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-bold">估值</h2>
-        <p className="text-xs text-ink-faint">{l ? `${fmtYmd(l.date)} 收盤` : '尚無資料'}{industry ? ` · ${industry}` : ''}</p>
+        <p className="text-xs text-ink-mute">{l ? `${fmtYmd(l.date)} 收盤` : '尚無資料'}{industry ? ` · ${industry}` : ''}</p>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
         <Cell k="本益比(倍)" v={l?.pe == null ? '— 虧損或無資料' : l.pe.toFixed(2)} />
@@ -92,12 +92,12 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
                 <div key={name} className="flex items-center justify-between gap-3 rounded-md border border-line p-3 sm:block">
                   <div className="text-left sm:text-center">
                     <p className="label">{name}</p>
-                    <p className="text-xs text-ink-faint sm:hidden">{sub}</p>
+                    <p className="text-xs text-ink-mute sm:hidden">{sub}</p>
                   </div>
                   <div className="text-right sm:text-center">
                     <p className="num whitespace-nowrap text-xl font-medium sm:mt-1">{fmtPrice(v)}</p>
                     <p className={`num text-xs ${trendColor(diff(v))}`}>{diff(v) === null ? '' : `距收盤 ${fmtPct(diff(v))}`}</p>
-                    <p className="mt-1 hidden text-xs text-ink-faint sm:block">{sub}</p>
+                    <p className="mt-1 hidden text-xs text-ink-mute sm:block">{sub}</p>
                   </div>
                 </div>
               ))}
@@ -108,8 +108,8 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
             </p>
           </>
         )}
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-sm font-medium leading-relaxed text-amber-900">{TARGET_PRICE_DISCLAIMER}</p>
-        <p className="text-xs leading-relaxed text-ink-faint">
+        <p className="rounded-md bg-warn-soft px-3 py-2 text-sm font-medium leading-relaxed text-warn">{TARGET_PRICE_DISCLAIMER}</p>
+        <p className="text-xs leading-relaxed text-ink-mute">
           限制:只和自己過去一年的本益比比較,沒有考慮產業與景氣循環的位置;獲利大幅轉變(轉盈、轉虧、一次性損益)時,近四季 EPS 會失真;一年的歷史很短,百分位會隨期間漂移。
           這個數字說明「如果本益比回到自己過去的某個水準,價格會是多少」,不是預測。
         </p>
@@ -135,7 +135,7 @@ function RevenueSection({ data }: { data: FundamentalData }) {
       <div className="card overflow-x-auto p-5">
         <table className="w-full min-w-[420px] text-sm">
           <thead>
-            <tr className="border-b border-line text-xs text-ink-faint">
+            <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">月份</th>
               <th className="text-right font-normal">營收(億元)</th>
               <th className="text-right font-normal">年增率</th>
@@ -166,7 +166,7 @@ function EpsSection({ data }: { data: FundamentalData }) {
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[360px] text-sm">
           <thead>
-            <tr className="border-b border-line text-xs text-ink-faint">
+            <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">財報</th>
               <th className="text-right font-normal">累計 EPS(年初至該季)</th>
               <th className="text-right font-normal">單季 EPS</th>
@@ -183,7 +183,7 @@ function EpsSection({ data }: { data: FundamentalData }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-ink-faint">證交所的損益表給的是累計 EPS;單季 EPS = 本季累計 − 上一季累計,需要累積到上一季的資料才算得出來。</p>
+      <p className="mt-2 text-xs text-ink-mute">證交所的損益表給的是累計 EPS;單季 EPS = 本季累計 − 上一季累計,需要累積到上一季的資料才算得出來。</p>
     </section>
   );
 }

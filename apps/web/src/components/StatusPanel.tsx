@@ -47,7 +47,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
       <div className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">各指標目前狀態</h2>
-          {date && <p className="text-xs text-ink-faint">依 {fmtYmd(date)} 收盤資料</p>}
+          {date && <p className="text-xs text-ink-mute">依 {fmtYmd(date)} 收盤資料</p>}
         </div>
         <p className="mt-2 text-sm text-ink-soft">
           {statuses.length} 項指標中:
@@ -70,7 +70,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
             <div className="min-w-0 flex-1 space-y-1.5">
               <p className="num text-xs text-ink-soft">{x.reading}</p>
               <p className="text-sm leading-relaxed">{x.explanation}</p>
-              <p className="text-xs leading-relaxed text-ink-faint">
+              <p className="text-xs leading-relaxed text-ink-mute">
                 <span className="font-medium text-stamp">限制:</span>
                 {x.limitation}
               </p>
@@ -78,7 +78,7 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
           </li>
         ))}
       </ul>
-      <p className="text-xs text-ink-faint">
+      <p className="text-xs text-ink-mute">
         偏多、偏空只描述各指標目前站在哪一邊,不是買賣建議。指標彼此矛盾時要特別小心,多看幾個面向再下判斷。
       </p>
     </section>

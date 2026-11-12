@@ -54,7 +54,7 @@ function UsIndexSection() {
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-bold">美股指數</h2>
-      {error && <p className="text-sm text-amber-700">美股指數載入失敗:{error}</p>}
+      {error && <p className="text-sm text-warn">美股指數載入失敗:{error}</p>}
       {!view ? (
         <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
@@ -69,7 +69,7 @@ function UsIndexSection() {
                 {c.bars.length > 0 ? (
                   <SeriesChart bare title={`${c.name} 日 K`} series={[{ id: c.key, kind: 'candle', label: '日 K(紅漲綠跌)', data: c.bars.map((b) => ({ time: b.date, open: b.open, high: b.high, low: b.low, close: b.close })) }]} height={210} />
                 ) : (
-                  <p className="text-sm text-ink-faint">尚無資料(每個美股交易日收盤後更新)</p>
+                  <p className="text-sm text-ink-mute">尚無資料(每個美股交易日收盤後更新)</p>
                 )}
               </DataCard>
             ))}
@@ -77,7 +77,7 @@ function UsIndexSection() {
           <DataCard title="四大美股指數相對表現(起點 = 100)" expectedDate={expectedUsDate()} dataDate={view.latestDate} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)" note="把四個指數的起點都換算成 100,方便比較同一段期間誰漲得多、誰跌得多;只呈現歷史走勢。">
             <SeriesChart bare title="四大美股指數相對表現" series={view.rel} height={230} />
           </DataCard>
-          <details className="text-xs text-ink-faint">
+          <details className="text-xs text-ink-mute">
             <summary className="cursor-pointer select-none">美股指數說明</summary>
             <p className="mt-1">{US_INDEX_NOTE}</p>
           </details>
@@ -109,15 +109,15 @@ function EconSection() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <h2 className="text-lg font-bold">美國重大經濟數據</h2>
-        <span className="text-xs text-ink-faint">公布時間為台北時間</span>
+        <span className="text-xs text-ink-mute">公布時間為台北時間</span>
       </div>
-      {err && <p className="text-sm text-amber-700">資料載入失敗:{err}</p>}
+      {err && <p className="text-sm text-warn">資料載入失敗:{err}</p>}
       <div className="grid gap-3 lg:grid-cols-2">
         {ECON.map((e) => (
           <EconCard key={e.kind} def={e} events={ov.data?.events} series={ms.data?.series[e.series]} updatedAt={latestOf(fresh.data, 'macro_actuals') ?? ms.data?.updatedAt ?? null} loading={!ov.data || !ms.data} />
         ))}
       </div>
-      <details className="text-xs text-ink-faint">
+      <details className="text-xs text-ink-mute">
         <summary className="cursor-pointer select-none">經濟數據說明</summary>
         <p className="mt-1">
         「與前值比」只是實際值減前值的數字差,不代表利多或利空。非農單位為千人。市場共識預期值沒有可自動取得的免費公開來源,所以不提供。資料來源:美國勞工統計局(BLS)、聯準會。
@@ -164,7 +164,7 @@ function EconCard({ def, events, series, updatedAt, loading }: { def: (typeof EC
             <div>
               <p className="label">最新公布{released ? `(${label(released) || taipei(released.release_at)})` : ''}</p>
               <p className="num mt-0.5 text-xl font-medium">{released ? fmtVal(released.actual, info.unit, info.decimals) : '—'}</p>
-              <p className="num text-xs text-ink-faint">{released ? taipei(released.release_at) : '近一個月沒有公布'}</p>
+              <p className="num text-xs text-ink-mute">{released ? taipei(released.release_at) : '近一個月沒有公布'}</p>
             </div>
             <div>
               <p className="label">前值 / 與前值比</p>
@@ -174,10 +174,10 @@ function EconCard({ def, events, series, updatedAt, loading }: { def: (typeof EC
             <div>
               <p className="label">下次公布{next ? `(${label(next) || '決策'})` : ''}</p>
               <p className="num mt-0.5 text-sm">{next ? taipei(next.release_at) : '—'}</p>
-              <p className="num text-xs text-ink-faint">{next && next.previous !== null ? `前值 ${fmtVal(next.previous, info.unit, info.decimals)}` : ''}</p>
+              <p className="num text-xs text-ink-mute">{next && next.previous !== null ? `前值 ${fmtVal(next.previous, info.unit, info.decimals)}` : ''}</p>
             </div>
           </div>
-          {spec ? <SeriesChart bare title={def.title} series={[spec]} refLines={def.zero ? REF_ZERO : []} height={190} /> : <p className="text-sm text-ink-faint">尚無歷史資料</p>}
+          {spec ? <SeriesChart bare title={def.title} series={[spec]} refLines={def.zero ? REF_ZERO : []} height={190} /> : <p className="text-sm text-ink-mute">尚無歷史資料</p>}
         </>
       )}
     </DataCard>

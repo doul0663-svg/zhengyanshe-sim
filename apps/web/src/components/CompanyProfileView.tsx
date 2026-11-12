@@ -10,14 +10,14 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
     <section className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-bold">{title}</h2>
-        {hint && <p className="text-[13px] leading-5 text-ink-faint">{hint}</p>}
+        {hint && <p className="text-body-sm leading-5 text-ink-mute">{hint}</p>}
       </div>
-      <div className="mt-4 space-y-4 text-[15px] leading-7">{children}</div>
+      <div className="mt-4 space-y-4 text-body leading-7">{children}</div>
     </section>
   );
 }
 
-const Empty = ({ children }: { children: React.ReactNode }) => <span className="text-ink-faint">{children}</span>;
+const Empty = ({ children }: { children: React.ReactNode }) => <span className="text-ink-mute">{children}</span>;
 
 const money = (v: number | null) => (v === null ? null : v >= 1e8 ? `${(v / 1e8).toLocaleString('zh-TW', { maximumFractionDigits: 2 })} 億元` : `${(v / 1e4).toLocaleString('zh-TW', { maximumFractionDigits: 0 })} 萬元`);
 
@@ -124,12 +124,12 @@ export function CompanyProfileView({
                 {parents.map((p) => (
                   <li key={p.parent_id}>
                     {link(p.parent_id, p.name)}
-                    <span className="num ml-1.5 text-[13px] text-ink-faint">{p.parent_id}</span>
+                    <span className="num ml-1.5 text-body-sm text-ink-mute">{p.parent_id}</span>
                     <span className="ml-2 text-ink-soft">
                       {p.relation ?? ''}
                       {p.stake !== null ? `,持股 ${p.stake.toFixed(2)}%` : ''}
                     </span>
-                    <span className="ml-2 text-[13px] text-ink-faint">依 {p.source_year} 年度財報</span>
+                    <span className="ml-2 text-body-sm text-ink-mute">依 {p.source_year} 年度財報</span>
                   </li>
                 ))}
               </ul>
@@ -139,7 +139,7 @@ export function CompanyProfileView({
             <div className="scroll-x">
               <table className="w-full min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-line text-left text-[13px] leading-5 text-ink-faint">
+                  <tr className="border-b border-line text-left text-body-sm leading-5 text-ink-mute">
                     <th className="py-2 font-normal">公司</th>
                     <th className="font-normal">關係</th>
                     <th className="text-right font-normal">持股比例</th>
@@ -153,8 +153,8 @@ export function CompanyProfileView({
                     <tr key={s.sub_name} className="border-b border-line/60 align-top">
                       <td className="py-2 pr-3 font-medium">
                         {link(s.sub_stock_id, s.sub_name)}
-                        {s.sub_stock_id && <span className="num ml-1.5 text-[13px] font-normal text-ink-faint">{s.sub_stock_id}</span>}
-                        {s.business && <span className="block text-[13px] font-normal text-ink-faint">{s.business}</span>}
+                        {s.sub_stock_id && <span className="num ml-1.5 text-body-sm font-normal text-ink-mute">{s.sub_stock_id}</span>}
+                        {s.business && <span className="block text-body-sm font-normal text-ink-mute">{s.business}</span>}
                       </td>
                       <td className="pr-3 text-ink-soft">{s.relation ?? '—'}</td>
                       <td className="num text-right">{s.stake === null ? '—' : `${s.stake.toFixed(2)}%`}</td>

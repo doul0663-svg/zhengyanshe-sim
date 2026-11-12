@@ -42,8 +42,8 @@ const STORE = 'zys-cal-sel';
 const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const TONE = {
   econ: 'bg-slate-100 text-slate-700',
-  fomc: 'bg-amber-100 text-amber-800',
-  earn: 'bg-blue-50 text-brand',
+  fomc: 'bg-warn-soft text-warn',
+  earn: 'bg-brand-soft text-brand',
   tw: 'bg-emerald-50 text-emerald-800',
 } as const;
 
@@ -196,7 +196,7 @@ export function MonthCalendar() {
       <input type="checkbox" checked={sel.has(id)} onChange={() => toggle(id)} className="mt-1" />
       <span>
         <span className="block">{label}</span>
-        {hint && <span className="block text-xs leading-5 text-ink-faint">{hint}</span>}
+        {hint && <span className="block text-xs leading-5 text-ink-mute">{hint}</span>}
       </span>
     </label>
   );
@@ -225,7 +225,7 @@ export function MonthCalendar() {
               美國大廠財報
               <span className="text-xs font-normal">
                 <button onClick={() => setMany(earnIds, true)} className="text-brand">全選</button>
-                <span className="mx-1 text-ink-faint">|</span>
+                <span className="mx-1 text-ink-mute">|</span>
                 <button onClick={() => setMany(earnIds, false)} className="text-brand">全不選</button>
               </span>
             </p>
@@ -235,11 +235,11 @@ export function MonthCalendar() {
             <p className="mb-1 text-sm font-bold">台股</p>
             {TW.map((c) => box(c.id, c.label, c.hint))}
           </div>
-          <p className="text-xs leading-relaxed text-ink-faint">勾選的項目才會出現在月曆上,選擇會記在這台裝置。</p>
+          <p className="text-xs leading-relaxed text-ink-mute">勾選的項目才會出現在月曆上,選擇會記在這台裝置。</p>
         </aside>
 
         <section className="card p-3">
-          {error ? <p className="p-3 text-sm text-amber-700">行事曆讀取失敗:{error}</p> : null}
+          {error ? <p className="p-3 text-sm text-warn">行事曆讀取失敗:{error}</p> : null}
           <div className="grid grid-cols-7 border-b border-line text-center text-xs text-ink-soft">
             {WD.map((w) => <div key={w} className="py-1">{w}</div>)}
           </div>
@@ -252,21 +252,36 @@ export function MonthCalendar() {
                 <button
                   key={d}
                   onClick={() => setDay(d)}
-                  className={`min-h-16 border-b border-r border-line/60 p-0.5 text-left md:min-h-36 md:p-1 align-top hover:bg-paper ${inMonth ? '' : 'bg-paper/60 text-ink-faint'} ${d === day ? 'ring-2 ring-inset ring-brand' : ''}`}
+                  className={`min-h-16 border-b border-r border-line/60 p-0.5 text-left md:min-h-36 md:p-1 align-top hover:bg-paper ${inMonth ? '' : 'bg-paper/60 text-ink-mute'} ${d === day ? 'bg-brand-soft' : ''}`}
+                aria-pressed={d === day}
+                aria-label={`${d.slice(5, 7)}/${d.slice(8, 10)}${isToday ? ' 今天' : ''}${list.length ? `，${list.length} 項` : ''}`}
                 >
                   <span className={`num mb-0.5 inline-block rounded-full px-1.5 text-xs ${isToday ? 'bg-brand text-white' : ''}`}>{Number(d.slice(8, 10))}</span>
                   <span className="flex flex-wrap gap-0.5 md:hidden">{list.slice(0, 6).map((it, i) => (<span key={i} className={`h-2 w-2 rounded-full ${DOT[it.tone]}`} />))}</span>
                   <span className="hidden space-y-0.5 md:block">
                     {list.slice(0, 5).map((it, i) => (
-                      <span key={i} className={`block truncate rounded px-1 text-[11px] leading-5 ${TONE[it.tone]}`}>{it.star ? '★' : ''}{it.chip}</span>
+                      <span key={i} className={`block truncate rounded px-1 text-caption leading-5 ${TONE[it.tone]}`}>{it.star ? '★' : ''}{it.chip}</span>
                     ))}
-                    {list.length > 5 && <span className="block text-[10px] text-ink-faint">還有 {list.length - 5} 項</span>}
+                    {list.length > 5 && <span className="block text-caption text-ink-mute">還有 {list.length - 5} 項</span>}
                   </span>
                 </button>
               );
             })}
           </div>
           {!events && !error && <div className="sk-line m-2 w-1/2" role="status" aria-label="載入中" />}
+          {/* 圖例:手機的月曆格只有小圓點,顏色代表的類別在這裡說明 */}
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2 text-caption text-ink-mute md:hidden" aria-label="圖例">
+            {([['econ', '美國經濟數據'], ['fomc', 'FOMC 利率決策'], ['earn', '美國大廠財報'], ['tw', '台股月營收']] as const).map(([k, label]) => (
+              <li key={k} className="flex items-center gap-1.5">
+                <span className={`h-2 w-2 rounded-full ${DOT[k]}`} aria-hidden="true" />
+                {label}
+              </li>
+            ))}
+            <li className="flex items-center gap-1.5">
+              <span className="num inline-block rounded-full bg-brand px-1.5 text-white" aria-hidden="true">今</span>
+              今天
+            </li>
+          </ul>
         </section>
       </div>
 
@@ -277,12 +292,12 @@ export function MonthCalendar() {
         ) : (
           <ul className="divide-y divide-line/60 rounded-md border border-line/70">
             {picked.map((it, i) => (
-              <li key={i} className="space-y-1 px-3 py-2.5 text-[15px] leading-6">
+              <li key={i} className="space-y-1 px-3 py-2.5 text-body leading-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${TONE[it.tone]}`}>{it.tone === 'earn' ? '財報' : it.tone === 'tw' ? '台股' : it.tone === 'fomc' ? '利率' : '數據'}</span>
                   <span className="min-w-0 flex-1">{it.star && <span className="mr-1 text-amber-500">★</span>}{it.title}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-4 text-xs text-ink-faint">
+                <div className="flex flex-wrap items-center gap-x-4 text-xs text-ink-mute">
                   <span className="num">{it.time}</span>
                   <a href={googleLink(day, it)} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">加到 Google 行事曆</a>
                 </div>
@@ -290,7 +305,7 @@ export function MonthCalendar() {
             ))}
           </ul>
         )}
-        <p className="mt-3 text-xs leading-relaxed text-ink-faint">
+        <p className="mt-3 text-xs leading-relaxed text-ink-mute">
           ★ 是高重要性。時間為台北時間,美國夏令與冬令時間切換時會差 1 小時。美國經濟數據的日期來自美國勞工統計局(非農、CPI)、經濟分析局(GDP、PCE)與聯準會(FOMC)公布的時程;PPI 的官方時程來源擋掉自動讀取,暫未列入。財報日期來自 Nasdaq 財報日曆(第三方,非官方),公司可能更改日期,請以公司公告為準。「台股」是法規訂的月營收申報截止日,不是各公司實際公布日。詳細清單每一行的「加到 Google 行事曆」可以把那一筆加進你的行事曆。
         </p>
       </section>

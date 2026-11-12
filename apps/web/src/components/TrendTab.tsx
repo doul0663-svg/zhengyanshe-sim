@@ -23,7 +23,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     <button
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-full border px-3 py-1 text-xs ${on ? 'border-brand bg-blue-50 text-ink' : 'border-line bg-white text-ink-faint hover:bg-paper'}`}
+      className={`rounded-full border px-3 py-1 text-xs ${on ? 'border-brand bg-brand-soft text-ink' : 'border-line bg-white text-ink-mute hover:bg-paper'}`}
     >
       {children}
     </button>
@@ -84,7 +84,7 @@ export function TrendTab({ data }: { data: ChartData }) {
             <Chip on={showChannel} onClick={() => setShowChannel(!showChannel)}>迴歸通道</Chip>
           </div>
         </div>
-        <p className="text-xs text-ink-faint">
+        <p className="text-xs text-ink-mute">
           敏感度是「價格從上一個極值反向走多少才算一個轉折」:數字越小,轉折越多、越細;數字越大,只留下大波段。沒有哪個設定是唯一正確的,多切換看看差異。
         </p>
       </section>
@@ -108,7 +108,7 @@ export function TrendTab({ data }: { data: ChartData }) {
           ) : (
             <p className="text-sm text-ink-soft">資料不足,無法計算。</p>
           )}
-          <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-faint">
+          <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
             <span className="font-medium text-stamp">限制:</span>
             通道是過去價格的統計描述,不是未來的邊界。價格不是直線,R² 低時通道的意義很小;不同的天數會得到很不同的通道。價格跌出下軌或衝出上軌,不代表一定反轉或延續。
           </p>
@@ -121,7 +121,7 @@ export function TrendTab({ data }: { data: ChartData }) {
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-line text-xs text-ink-faint">
+                <tr className="border-b border-line text-xs text-ink-mute">
                   <th className="py-1.5 text-left font-normal">類型</th>
                   <th className="text-right font-normal">價位</th>
                   <th className="text-right font-normal">距最新收盤</th>
@@ -131,7 +131,7 @@ export function TrendTab({ data }: { data: ChartData }) {
               <tbody>
                 {levels.map((l) => (
                   <tr key={`${l.kind}${l.price}`} className="border-b border-line/60">
-                    <td className={`py-1.5 ${l.kind === '壓力' ? 'text-amber-700' : 'text-[#0e9aa7]'}`}>{l.kind}</td>
+                    <td className={`py-1.5 ${l.kind === '壓力' ? 'text-warn' : 'text-[#0e9aa7]'}`}>{l.kind}</td>
                     <td className="num text-right">{fmtPrice(l.price)}</td>
                     <td className={`num text-right ${trendColor(l.distancePct)}`}>{fmtPct(l.distancePct)}</td>
                     <td className="num text-right">{l.touches}</td>
@@ -140,7 +140,7 @@ export function TrendTab({ data }: { data: ChartData }) {
               </tbody>
             </table>
           )}
-          <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-faint">
+          <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
             <span className="font-medium text-stamp">限制:</span>
             價位是把已確認的轉折高低點依價格相近(1.5% 內)歸納而來,是一個區間而不是精確的一點;價格突破後,原本的壓力有時會變成支撐,反之亦然。碰觸次數受選取的期間影響很大。
           </p>
@@ -158,18 +158,18 @@ export function TrendTab({ data }: { data: ChartData }) {
                 <span className="num text-ink-soft">{p.date}</span>
                 <span className={`ml-2 font-medium ${p.type === 'high' ? 'text-up' : 'text-down'}`}>{p.type === 'high' ? '高點' : '低點'}</span>
                 <span className="num ml-2">{fmtPrice(p.price)}</span>
-                {!p.confirmed && <span className="ml-2 text-xs text-amber-700">未確認</span>}
+                {!p.confirmed && <span className="ml-2 text-xs text-warn">未確認</span>}
               </li>
             ))}
           </ul>
         )}
-        <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-faint">
+        <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
           <span className="font-medium text-stamp">限制:</span>
           轉折點要等價格反向走超過門檻之後才能確認,所以只能事後看見,不能拿來即時預測;最後一個轉折「未確認」,會隨新價格改變位置。
         </p>
       </section>
 
-      <p className="text-xs text-ink-faint">
+      <p className="text-xs text-ink-mute">
         轉折點採 ZigZag 算法,趨勢通道採線性迴歸通道(最近 N 日收盤價的最小平方法直線,上下軌各 2 個標準差,多數看盤軟體的預設)。
         頸線、三角收斂這類需要判斷高低點組合的價格形態,目前還沒有做。以上只描述價格,不是買賣建議。
       </p>

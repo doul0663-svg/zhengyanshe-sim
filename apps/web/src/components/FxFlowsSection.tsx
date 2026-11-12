@@ -27,14 +27,14 @@ export function FxCard() {
   return (
     <DataCard title="新台幣匯率(美元兌新台幣)" dataDate={last?.date ?? null} updatedAt={updatedAt} expectedDate={undefined} source={FX_USDTWD.source} note={FX_USDTWD.note}>
       {error ? (
-        <p className="text-sm text-amber-700">匯率載入失敗:{error}</p>
+        <p className="text-sm text-warn">匯率載入失敗:{error}</p>
       ) : (
         <>
           <div className="mb-2 flex items-baseline gap-3">
             <span className={`num text-2xl font-medium ${trendColor(change)}`}>{last ? last.close.toFixed(3) : '—'}</span>
             <span className={`num text-sm ${trendColor(change)}`}>{change !== null && prev ? `${change >= 0 ? '+' : '−'}${Math.abs(change).toFixed(3)}(${change >= 0 ? '+' : '−'}${Math.abs((change / prev.close) * 100).toFixed(2)}%)${change > 0 ? ' 新台幣貶值' : change < 0 ? ' 新台幣升值' : ''}` : ''}</span>
           </div>
-          {spec ? <><SeriesChart bare tight title="美元兌新台幣" series={[spec]} height={360} />{chg && <SeriesChart bare tight title="每日變動" series={[chg]} height={200} />}{hi !== null && lo !== null && <p className="mt-2 text-xs text-ink-faint">近 {recent.length} 個交易日區間 {lo.toFixed(2)}–{hi.toFixed(2)},高低差 {(hi - lo).toFixed(2)} 元(約 {(((hi - lo) / lo) * 100).toFixed(1)}%)。匯率本來就是低波動商品,單日變動多在幾分錢,所以下方另畫每日變動,放大看漲跌。</p>}</> : <p className="text-sm text-ink-faint">尚無資料</p>}
+          {spec ? <><SeriesChart bare tight title="美元兌新台幣" series={[spec]} height={360} />{chg && <SeriesChart bare tight title="每日變動" series={[chg]} height={200} />}{hi !== null && lo !== null && <p className="mt-2 text-xs text-ink-mute">近 {recent.length} 個交易日區間 {lo.toFixed(2)}–{hi.toFixed(2)},高低差 {(hi - lo).toFixed(2)} 元(約 {(((hi - lo) / lo) * 100).toFixed(1)}%)。匯率本來就是低波動商品,單日變動多在幾分錢,所以下方另畫每日變動,放大看漲跌。</p>}</> : <p className="text-sm text-ink-mute">尚無資料</p>}
         </>
       )}
     </DataCard>
@@ -71,9 +71,9 @@ export function FlowsCard() {
   return (
     <DataCard title="外資與法人動向(全市場買賣超)" dataDate={view?.last ?? null} updatedAt={updatedAt} expectedDate={expectedTwDate(17)} source="臺灣證券交易所(三大法人買賣金額統計表)" note={FLOW_NOTE}>
       {error ? (
-        <p className="text-sm text-amber-700">資料載入失敗:{error}(資料表可能尚未建立)</p>
+        <p className="text-sm text-warn">資料載入失敗:{error}(資料表可能尚未建立)</p>
       ) : !view ? (
-        <p className="text-sm text-ink-faint">尚無資料(每個交易日收盤後約 16:40 起更新)</p>
+        <p className="text-sm text-ink-mute">尚無資料(每個交易日收盤後約 16:40 起更新)</p>
       ) : (
         <div className="space-y-4">
           <div className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-6">

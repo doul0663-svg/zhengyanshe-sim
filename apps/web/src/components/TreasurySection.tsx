@@ -28,9 +28,9 @@ export function TreasurySection() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
         <h2 className="text-lg font-bold">美國公債殖利率</h2>
-        <span className="text-xs text-ink-faint">殖利率 = 持有公債到期的年化報酬;價格漲則殖利率降</span>
+        <span className="text-xs text-ink-mute">殖利率 = 持有公債到期的年化報酬;價格漲則殖利率降</span>
       </div>
-      {error && <p className="text-sm text-amber-700">公債資料載入失敗:{error}(資料表可能尚未建立)</p>}
+      {error && <p className="text-sm text-warn">公債資料載入失敗:{error}(資料表可能尚未建立)</p>}
       {!data ? (
         <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
@@ -53,7 +53,7 @@ export function TreasurySection() {
                 {pts.length ? (
                   <SeriesChart bare title={`${t.name}殖利率`} series={[{ id: t.key, kind: 'line', label: `${t.name}殖利率(%)`, color: '#2f7fc1', data: pts.map((p) => ({ time: p.date, value: p.value })) }]} height={170} />
                 ) : (
-                  <p className="text-sm text-ink-faint">尚無資料</p>
+                  <p className="text-sm text-ink-mute">尚無資料</p>
                 )}
               </DataCard>
             );
@@ -68,7 +68,7 @@ export function TreasurySection() {
             {spread?.length ? (
               <SeriesChart bare title="10Y−2Y 利差(bp)" series={[{ id: 'spread', kind: 'line', label: '利差(bp)', color: '#8e44ad', data: spread.map((p) => ({ time: p.date, value: p.bp })) }]} refLines={REF_ZERO} height={170} />
             ) : (
-              <p className="text-sm text-ink-faint">尚無資料</p>
+              <p className="text-sm text-ink-mute">尚無資料</p>
             )}
           </DataCard>
         </div>

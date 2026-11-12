@@ -67,13 +67,13 @@ export function ShareButton({ code, name, price, pct }: Props) {
         分享
       </button>
       {open && (
-        <div role="dialog" aria-label="分享" className="fixed inset-x-4 top-24 z-50 mx-auto max-h-[80vh] max-w-sm space-y-3 overflow-y-auto rounded-lg border border-line bg-white p-4 text-[15px] font-normal leading-6 text-ink shadow-lg">
+        <div role="dialog" aria-label="分享" className="fixed inset-x-4 top-24 z-50 mx-auto max-h-[80vh] max-w-sm space-y-3 overflow-y-auto rounded-lg border border-line bg-white p-4 text-body font-normal leading-6 text-ink shadow-lg">
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={withQuote} onChange={(e) => setWithQuote(e.target.checked)} />
             附上目前股價與漲跌幅
           </label>
           <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 80))} placeholder="想對朋友說的話（選填）" className="w-full rounded-md border border-line px-3 py-2 text-sm" />
-          <pre className="whitespace-pre-wrap rounded-md bg-paper px-3 py-2 text-[13px] leading-5 text-ink-soft">{`${text}\n${url}`}</pre>
+          <pre className="whitespace-pre-wrap rounded-md bg-paper px-3 py-2 text-body-sm leading-5 text-ink-soft">{`${text}\n${url}`}</pre>
           <div className="flex flex-wrap gap-2">
             {canNativeShare && (
               <button onClick={nativeShare} className="btn-primary">

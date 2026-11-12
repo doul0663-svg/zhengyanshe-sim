@@ -39,13 +39,13 @@ export function TextSizeControl() {
 
   const i = LEVELS.indexOf(scale);
   // 手機觸控目標 40px(電腦版維持較小)
-  const btn = 'flex h-10 w-10 items-center justify-center rounded-md border border-line-strong bg-surface text-ink-soft hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40 md:h-8 md:w-8';
+  const btn = 'flex h-9 w-9 items-center justify-center rounded-md border border-line-strong bg-surface text-ink-soft hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40 md:h-8 md:w-8';
   return (
     <div className="flex items-center gap-1" role="group" aria-label="文字大小">
       <button className={`${btn} text-xs`} onClick={() => change(LEVELS[i - 1]!)} disabled={i <= 0} aria-label="縮小文字" title="縮小文字">
         A
       </button>
-      <span className="num w-10 text-center text-xs text-ink-mute" aria-live="polite">
+      <span className="num hidden w-10 text-center text-xs text-ink-mute lg:block" aria-live="polite">
         {Math.round(scale * 100)}%
       </span>
       <button className={`${btn} text-base font-bold`} onClick={() => change(LEVELS[i + 1]!)} disabled={i >= LEVELS.length - 1} aria-label="放大文字" title="放大文字">

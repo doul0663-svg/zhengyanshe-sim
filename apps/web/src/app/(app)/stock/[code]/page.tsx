@@ -145,13 +145,13 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
             {info.is_etf ? ' · ETF' : ''}
           </p>
           <h1 className="text-3xl font-bold">
-            {info.name} <span className="num text-xl font-normal text-ink-faint">{info.code}</span>
+            {info.name} <span className="num text-xl font-normal text-ink-mute">{info.code}</span>
             <button
               onClick={() => watch.toggle(code)}
               disabled={watch.codes === null}
               title={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
               aria-label={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
-              className={`ml-3 align-middle text-2xl ${watch.codes?.includes(code) ? 'text-amber-500' : 'text-ink-faint hover:text-amber-500'}`}
+              className={`ml-3 align-middle text-2xl ${watch.codes?.includes(code) ? 'text-amber-500' : 'text-ink-mute hover:text-amber-500'}`}
             >
               {watch.codes?.includes(code) ? '★' : '☆'}
             </button>
@@ -224,7 +224,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
           ) : (
             <>
               {!official && quote && isStale(quote) && (
-                <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                <p className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn">
                   報價更新延遲:最後更新 {quote.quote_time ?? '—'}。若現在是盤中,請稍候或重新整理;收盤後會改顯示收盤價。
                 </p>
               )}

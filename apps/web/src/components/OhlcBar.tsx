@@ -19,7 +19,7 @@ export function OhlcBar({ bars, date }: { bars: Bar[]; date: string | null }) {
   // hide:手機版隱藏(上方大數字已有收盤與漲跌;游標移動時十字線旁也會顯示收盤價與漲跌幅)
   const Item = ({ k, v, cls = 'text-ink', hide = false }: { k: string; v: string; cls?: string; hide?: boolean }) => (
     <span className={`${hide ? 'hidden sm:inline-flex' : 'inline-flex'} items-baseline gap-1`}>
-      <span className="text-ink-faint">{k}</span>
+      <span className="text-ink-mute">{k}</span>
       <span className={`num ${cls}`}>{v}</span>
     </span>
   );

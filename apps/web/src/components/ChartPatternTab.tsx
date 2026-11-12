@@ -22,8 +22,8 @@ interface StatRow {
 }
 
 const DIR: Record<Direction, { bar: string; chip: string }> = {
-  偏多: { bar: 'bg-up', chip: 'bg-red-50 text-up' },
-  偏空: { bar: 'bg-down', chip: 'bg-green-50 text-down' },
+  偏多: { bar: 'bg-up', chip: 'bg-danger-soft text-up' },
+  偏空: { bar: 'bg-down', chip: 'bg-down-soft text-down' },
   中性: { bar: 'bg-ink-faint', chip: 'bg-paper text-ink-soft' },
 };
 
@@ -77,10 +77,10 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
                 <button onClick={() => setSelected(i)} className="flex w-full flex-wrap items-center gap-2 border-b border-line bg-paper px-4 py-2 text-left" aria-pressed={on}>
                   <span className="font-bold">{p.name}</span>
                   <span className={`rounded px-1.5 py-0.5 text-xs ${DIR[p.direction].chip}`}>{p.direction}</span>
-                  <span className={`rounded px-1.5 py-0.5 text-xs ${p.status === '已突破' ? 'bg-blue-50 text-brand' : 'bg-amber-50 text-amber-800'}`}>
+                  <span className={`rounded px-1.5 py-0.5 text-xs ${p.status === '已突破' ? 'bg-brand-soft text-brand' : 'bg-warn-soft text-warn'}`}>
                     {p.status === '已突破' ? `${p.direction === '偏空' ? '已跌破' : '已突破'} ${bars[p.breakoutIndex!]!.date}` : '形成中(尚未突破)'}
                   </span>
-                  <span className="num ml-auto text-xs text-ink-faint">{dates}</span>
+                  <span className="num ml-auto text-xs text-ink-mute">{dates}</span>
                 </button>
                 <div className="flex">
                   <div className={`w-1.5 shrink-0 ${DIR[p.direction].bar}`} aria-hidden />
@@ -89,15 +89,15 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
                     <ul className="flex flex-wrap gap-2 text-xs">
                       {p.points.map((pt) => (
                         <li key={`${pt.label}${pt.index}`} className="rounded border border-line px-2 py-1">
-                          <span className="text-ink-faint">{pt.label}</span> <span className="num">{fmtYmd(pt.date)}</span> <span className="num font-medium">{fmtPrice(pt.price)}</span>
+                          <span className="text-ink-mute">{pt.label}</span> <span className="num">{fmtYmd(pt.date)}</span> <span className="num font-medium">{fmtPrice(pt.price)}</span>
                         </li>
                       ))}
                     </ul>
-                    <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-faint">
+                    <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
                       <span className="font-medium text-stamp">限制:</span>
                       {t.limitation}
                     </p>
-                    <details className="text-xs leading-relaxed text-ink-faint">
+                    <details className="text-xs leading-relaxed text-ink-mute">
                       <summary className="cursor-pointer font-medium text-brand">判斷依據與條件</summary>
                       <p className="mt-1">{t.basis}</p>
                     </details>
@@ -111,7 +111,7 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
       )}
 
       {baseline && (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+        <p className="rounded-md bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn">
           歷史統計怎麼讀:以形態「突破(跌破)當天」為事件,看之後 {baseline.horizon} 個交易日。樣本只有約一年、{baseline.stocks} 檔大型股,且多數形態只出現幾次到十幾次,次數很少時數字沒有參考價值。
           這段期間任何一天持有 {baseline.horizon} 個交易日,平均就有 {pct(baseline.avg_ret ?? 0)}、{pctInt(baseline.up_rate ?? 0)} 的機率上漲,所以要跟這個基準比,不能只看正負。這些數字描述過去,不能當成預測依據。
         </p>
@@ -127,10 +127,10 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
           <Param k="突破的定義" v="收盤價超出頸線或邊線(用收盤,不用盤中高低點)" />
           <Param k="回報範圍" v={`最後一個關鍵轉折在最近 ${CP.maxAge} 根 K 線以內`} />
         </dl>
-        <p className="mt-3 text-xs text-ink-faint">辨識只使用已確認的轉折點,偵測時不會偷看未來;但最後一個轉折要等價格反向走完門檻才確認,所以形態永遠是事後才看得出來。</p>
+        <p className="mt-3 text-xs text-ink-mute">辨識只使用已確認的轉折點,偵測時不會偷看未來;但最後一個轉折要等價格反向走完門檻才確認,所以形態永遠是事後才看得出來。</p>
       </details>
 
-      <p className="text-xs text-ink-faint">價格形態只描述價格的形狀與傳統解讀,不是買賣建議。同樣的形態出現在不同位置、不同成交量下,意義會很不同。</p>
+      <p className="text-xs text-ink-mute">價格形態只描述價格的形狀與傳統解讀,不是買賣建議。同樣的形態出現在不同位置、不同成交量下,意義會很不同。</p>
     </div>
   );
 }
@@ -138,7 +138,7 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
 function Param({ k, v }: { k: string; v: string }) {
   return (
     <>
-      <dt className="text-ink-faint">{k}</dt>
+      <dt className="text-ink-mute">{k}</dt>
       <dd>{v}</dd>
     </>
   );
@@ -169,7 +169,7 @@ function StatLines({ p, stats, baseline }: { p: ChartPattern; stats: Map<string,
         }
         const few = row.n < 30;
         return (
-          <p key={label} className={`rounded px-2.5 py-1.5 text-xs leading-relaxed ${few ? 'bg-amber-50 text-amber-900' : 'bg-paper text-ink-soft'}`}>
+          <p key={label} className={`rounded px-2.5 py-1.5 text-xs leading-relaxed ${few ? 'bg-warn-soft text-warn' : 'bg-paper text-ink-soft'}`}>
             <span className="font-medium text-ink">歷史統計({label},僅供參考):</span>
             過去約一年、{row.stocks} 檔共出現 <b>{row.n}</b> 次;之後 {row.horizon} 個交易日平均 <b>{pct(row.avg_ret)}</b>,上漲比例 <b>{pctInt(row.up_rate)}</b>
             {baseline?.avg_ret != null && baseline.up_rate != null && <>(所有交易日平均 {pct(baseline.avg_ret)}、上漲 {pctInt(baseline.up_rate)})</>}。

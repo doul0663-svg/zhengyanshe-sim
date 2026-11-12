@@ -12,8 +12,8 @@ const StockCharts = dynamic(() => import('./StockCharts').then((m) => m.StockCha
 });
 
 const DIR: Record<Signal['direction'], { bar: string; chip: string }> = {
-  偏多: { bar: 'bg-up', chip: 'bg-red-50 text-up' },
-  偏空: { bar: 'bg-down', chip: 'bg-green-50 text-down' },
+  偏多: { bar: 'bg-up', chip: 'bg-danger-soft text-up' },
+  偏空: { bar: 'bg-down', chip: 'bg-down-soft text-down' },
   中性: { bar: 'bg-ink-faint', chip: 'bg-paper text-ink-soft' },
 };
 
@@ -83,7 +83,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
       <div className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold">K 線型態</h2>
-          <p className="text-xs text-ink-faint">近 {LOOKBACK} 個交易日 · 點圖上的記號可看說明</p>
+          <p className="text-xs text-ink-mute">近 {LOOKBACK} 個交易日 · 點圖上的記號可看說明</p>
         </div>
         <p className="mt-2 text-sm text-ink-soft">
           共出現 <b>{all.length}</b> 次型態:
@@ -109,11 +109,11 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
                   key={t.key}
                   onClick={() => toggle(t.key)}
                   aria-pressed={on}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${on ? 'border-brand bg-blue-50 text-ink' : 'border-line bg-white text-ink-faint line-through'}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${on ? 'border-brand bg-brand-soft text-ink' : 'border-line bg-white text-ink-mute line-through'}`}
                 >
                   <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
                   {t.name}
-                  <span className="num text-ink-faint">{t.n}</span>
+                  <span className="num text-ink-mute">{t.n}</span>
                 </button>
               );
             })}
@@ -123,7 +123,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
               </button>
             )}
           </div>
-          <p className="text-xs text-ink-faint">
+          <p className="text-xs text-ink-mute">
             <span className="text-up">▲ 紅色向上箭頭</span>=偏多、<span className="text-down">▼ 綠色向下箭頭</span>=偏空、● 灰點=中性。
             長紅、長黑、十字線出現得很頻繁,圖上只畫記號、不寫字:點一下記號會跳到下方對應的卡片,或用上面的標籤把不想看的型態關掉。
           </p>
@@ -149,7 +149,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
                 className="num flex w-full items-center justify-between border-b border-line bg-paper px-4 py-1.5 text-left text-xs text-ink-soft"
               >
                 <span>{h.date}</span>
-                <span className="text-ink-faint">收 {data.bars[h.index]?.close.toFixed(2)}</span>
+                <span className="text-ink-mute">收 {data.bars[h.index]?.close.toFixed(2)}</span>
               </button>
               <div className="divide-y divide-line">
                 {h.signals.map((s) => (
@@ -159,18 +159,18 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-sans text-sm font-bold">{s.name}</h3>
                         <span className={`rounded px-1.5 py-0.5 text-xs ${DIR[s.direction].chip}`}>{s.direction}</span>
-                        <span className="ml-auto text-xs text-ink-faint" aria-label={`強度 ${s.strength} / 3`}>
+                        <span className="ml-auto text-xs text-ink-mute" aria-label={`強度 ${s.strength} / 3`}>
                           強度 {'●'.repeat(s.strength)}
                           <span className="text-line">{'●'.repeat(3 - s.strength)}</span>
                         </span>
                       </div>
                       <p className="text-sm leading-relaxed text-ink-soft">{s.explanation}</p>
-                      <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-faint">
+                      <p className="border-t border-line pt-2 text-xs leading-relaxed text-ink-mute">
                         <span className="font-medium text-stamp">限制:</span>
                         {s.limitation}
                       </p>
                       {s.basis && (
-                        <p className="text-xs leading-relaxed text-ink-faint">
+                        <p className="text-xs leading-relaxed text-ink-mute">
                           <span className="font-medium text-brand">判斷依據:</span>
                           {s.basis}
                         </p>
@@ -186,13 +186,13 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
       )}
 
       {baseline && (
-        <p className="rounded-md bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+        <p className="rounded-md bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn">
           歷史統計怎麼讀:樣本只有約一年、{baseline.stocks} 檔,而且是目前市值最大的股票(本來就偏強,有倖存者偏誤)。
           這段期間任何一天買進、持有 {baseline.horizon} 個交易日,平均就有 {pct(baseline.avg_ret ?? 0)}、{((baseline.up_rate ?? 0) * 100).toFixed(0)}% 的機率上漲,
           所以型態之後的表現要跟這個基準比,不能只看數字是正是負。這些數字描述過去,不能當成預測依據。
         </p>
       )}
-      <p className="text-xs text-ink-faint">
+      <p className="text-xs text-ink-mute">
         型態只描述 K 線的形狀與傳統解讀,不是買賣建議。同一種型態出現在不同趨勢位置,意義會完全不同;請搭配成交量與其他面向一起判斷。
       </p>
     </div>
@@ -204,7 +204,7 @@ function StatLine({ stat, baseline }: { stat: StatRow | undefined; baseline: Sta
   if (!stat || stat.avg_ret === null || stat.up_rate === null) return null;
   const few = stat.n < 30;
   return (
-    <p className={`rounded px-2.5 py-1.5 text-xs leading-relaxed ${few ? 'bg-amber-50 text-amber-900' : 'bg-paper text-ink-soft'}`}>
+    <p className={`rounded px-2.5 py-1.5 text-xs leading-relaxed ${few ? 'bg-warn-soft text-warn' : 'bg-paper text-ink-soft'}`}>
       <span className="font-medium text-ink">歷史統計(僅供參考):</span>
       過去約一年、{stat.stocks} 檔共出現 <b>{stat.n}</b> 次;出現後 {stat.horizon} 個交易日平均 <b>{pct(stat.avg_ret)}</b>,上漲比例{' '}
       <b>{(stat.up_rate * 100).toFixed(0)}%</b>

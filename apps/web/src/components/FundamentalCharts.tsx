@@ -106,7 +106,7 @@ export function RiverChart({ data }: { data: FundamentalData }) {
       </div>
       <div ref={riverRef} style={{ height: full ? '62vh' : 320 }} />
       <div className="border-t border-line">
-        <p className="px-3 pt-2 text-xs text-ink-faint">近四季 EPS(滾動合計,元)</p>
+        <p className="px-3 pt-2 text-xs text-ink-mute">近四季 EPS(滾動合計,元)</p>
         <div ref={epsRef} style={{ height: full ? '24vh' : 110 }} />
       </div>
     </div>
@@ -142,7 +142,7 @@ export function RevenueChart({ data }: { data: FundamentalData }) {
 
   return (
     <div className="card overflow-hidden">
-      <p className="px-3 pt-2 text-xs text-ink-faint">月營收(億元)· 紅:年增 ≥ 0、綠:年減</p>
+      <p className="px-3 pt-2 text-xs text-ink-mute">月營收(億元)· 紅:年增 ≥ 0、綠:年減</p>
       <div ref={ref} style={{ height: 200 }} />
     </div>
   );

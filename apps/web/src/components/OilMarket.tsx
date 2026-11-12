@@ -42,7 +42,7 @@ export function OilMarket() {
     return { wti: mk('wti_fut', 'wti_spot', 'WTI '), brent: mk('brent_fut', 'brent_spot', '布蘭特') };
   }, [data]);
 
-  if (error) return <p className="text-sm text-amber-700">原油資料載入失敗:{error}(資料表可能尚未建立)</p>;
+  if (error) return <p className="text-sm text-warn">原油資料載入失敗:{error}(資料表可能尚未建立)</p>;
   if (!data) return <div className="sk-card" role="status" aria-label="載入中" />;
 
   return (
@@ -62,10 +62,10 @@ export function OilMarket() {
             <DataCard key={s.key} title={s.name} dataDate={bars.at(-1)?.date ?? null} updatedAt={updatedAt} expectedDate={isFut ? expectedUsDate() : undefined} source={s.source} note={s.note}>
               <div className="mb-2 flex items-baseline gap-3">
                 <span className={`num text-2xl font-medium ${trendColor(c?.change)}`}>{c ? num(c.close) : '—'}</span>
-                <span className="text-xs text-ink-faint">{s.unit}</span>
+                <span className="text-xs text-ink-mute">{s.unit}</span>
                 <span className={`num text-sm ${trendColor(c?.change)}`}>{c ? `${signed(c.change)}(${signed(c.pct)}%)` : ''}</span>
               </div>
-              {spec ? <SeriesChart bare title={s.name} series={[spec]} height={200} /> : <p className="text-sm text-ink-faint">尚無資料(每天自動更新)</p>}
+              {spec ? <SeriesChart bare title={s.name} series={[spec]} height={200} /> : <p className="text-sm text-ink-mute">尚無資料(每天自動更新)</p>}
             </DataCard>
           );
         })}

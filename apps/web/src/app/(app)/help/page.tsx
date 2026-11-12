@@ -24,7 +24,7 @@ const MARKET_ROWS: Row[] = [
 
 export default function HelpPage() {
   return (
-    <article className="mx-auto max-w-3xl space-y-6 text-[15px] leading-7">
+    <article className="mx-auto max-w-3xl space-y-6 text-body leading-7">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">說明</h1>
         <p className="text-ink-soft">這是看盤與學習用的工具,不是報明牌工具。重點是練習由大到小解讀市場:大盤、產業、個股。</p>
@@ -107,8 +107,8 @@ function Group({ title, rows }: { title: string; rows: Row[] }) {
         {rows.map((r) => (
           <li key={r.name} className="space-y-1 px-4 py-3.5">
             <p className="text-base font-bold">{r.name}</p>
-            <p className="num text-[15px] font-medium text-brand">{r.when}</p>
-            <p className="text-[15px] leading-7 text-ink-soft">{r.note}</p>
+            <p className="num text-body font-medium text-brand">{r.when}</p>
+            <p className="text-body leading-7 text-ink-soft">{r.note}</p>
           </li>
         ))}
       </ul>

@@ -60,9 +60,9 @@ export function DividendsSection({ code }: { code: string }) {
     <details className="card p-5 sm:p-6">
       <summary className="cursor-pointer select-none text-xl font-bold">
         股利與除權息
-        {notices.some((n) => n.ex_date >= today) && <span className="ml-3 rounded bg-amber-100 px-2 py-0.5 align-middle text-sm font-medium text-amber-800">近期有除權息</span>}
+        {notices.some((n) => n.ex_date >= today) && <span className="ml-3 rounded bg-warn-soft px-2 py-0.5 align-middle text-sm font-medium text-warn">近期有除權息</span>}
       </summary>
-      <div className="mt-4 space-y-4 text-[15px] leading-7">
+      <div className="mt-4 space-y-4 text-body leading-7">
         {rows === null ? (
           <div className="h-16 skeleton" />
         ) : failed ? (
@@ -79,7 +79,7 @@ export function DividendsSection({ code }: { code: string }) {
                       <span className="ml-2">{n.kind ?? '除權息'}</span>
                       {n.cash !== null && n.cash > 0 && <span className="ml-2 text-ink-soft">現金股利 {money(n.cash)} 元</span>}
                       {n.stock_ratio !== null && n.stock_ratio > 0 && <span className="ml-2 text-ink-soft">配股 {stockText(n.stock_ratio)}</span>}
-                      <span className="ml-2 text-[13px] text-ink-faint">{n.ex_date >= today ? '即將' : '已過'}</span>
+                      <span className="ml-2 text-body-sm text-ink-mute">{n.ex_date >= today ? '即將' : '已過'}</span>
                     </li>
                   ))}
                 </ul>
@@ -89,7 +89,7 @@ export function DividendsSection({ code }: { code: string }) {
               <div className="scroll-x">
                 <table className="w-full min-w-[560px]">
                   <thead>
-                    <tr className="border-b border-line text-left text-[13px] leading-5 text-ink-faint">
+                    <tr className="border-b border-line text-left text-body-sm leading-5 text-ink-mute">
                       <th className="py-2 font-normal">股利所屬</th>
                       <th className="text-right font-normal">現金股利（元／股）</th>
                       <th className="font-normal pl-4">配股</th>
@@ -117,7 +117,7 @@ export function DividendsSection({ code }: { code: string }) {
             ) : (
               notices.length === 0 && <p className="text-ink-soft">目前沒有這檔的股利資料（可能是上櫃公司、ETF，或公司尚未公布）。</p>
             )}
-            <p className="text-[13px] leading-5 text-ink-faint">
+            <p className="text-body-sm leading-5 text-ink-mute">
               資料來源：證交所、櫃買中心公開資料，每個交易日收盤後更新。股利分派決議目前只涵蓋上市公司（上櫃公司請到公開資訊觀測站查詢）；現金股利為盈餘、法定盈餘公積與資本公積分配的合計；歷史資料從開始記錄的那天起累積，不是完整的歷年紀錄。這裡只呈現公司已公布的事實，不預測未來，也不構成買賣建議。
             </p>
           </>

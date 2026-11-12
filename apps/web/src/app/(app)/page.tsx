@@ -74,7 +74,7 @@ export default function DashboardPage() {
       <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面<span className="hidden sm:inline">(現貨、期貨、比較)</span>→</Link>
-          {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-amber-700">報價更新延遲</span>}
+          {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-warn">報價更新延遲</span>}
         </div>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4">
           <p className={`${BIG_PRICE_CLASS} !text-[2rem] sm:!text-[2.5rem] ${trendColor(idxChange)}`} style={{ letterSpacing: 0 }}>
@@ -88,7 +88,7 @@ export default function DashboardPage() {
         {indexChart.data && (
           <div className="mt-3">
             <StockCharts data={indexChart.data} panes={['price']} />
-            <p className="mt-2 text-right text-[13px]">
+            <p className="mt-2 text-right text-body-sm">
               <Link href="/taiex" className="text-brand hover:underline">看台指完整頁面:技術指標、期貨日夜盤、期現貨基差 →</Link>
             </p>
           </div>
@@ -161,9 +161,20 @@ function Rankings({ stocks, date, loading }: { stocks: HeatStock[] | undefined; 
     <section className="space-y-3">
       <h2 className="text-lg font-bold">
         市場排行
-        {date && <span className="ml-2 text-sm font-normal text-ink-faint">資料日 {fmtYmd(date)} · 上市股,成交金額 1 億元以上</span>}
+        {date && <span className="ml-2 text-sm font-normal text-ink-mute">資料日 {fmtYmd(date)} · 上市股,成交金額 1 億元以上</span>}
       </h2>
-      {loading && <div className="sk-card" role="status" aria-label="載入中" />}
+      {loading && (
+        <div className="grid gap-3 lg:grid-cols-3" role="status" aria-label="載入中">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="card space-y-3 p-4">
+              <div className="sk-title" />
+              {[0, 1, 2, 3, 4, 5].map((j) => (
+                <div key={j} className="sk-line" />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       {!loading && !lists && <p className="text-sm text-ink-soft">尚無排行資料(每個交易日收盤後更新)。</p>}
       {lists && (
         <div className="grid gap-3 lg:grid-cols-3">
@@ -192,7 +203,7 @@ function RankCard({ title, rows, showValue }: { title: string; rows: Row[]; show
                 <span className={r.limit ? limitChip(r.limit) : trendColor(r.pct)} title={r.limit === 'up' ? '漲停' : r.limit === 'down' ? '跌停' : undefined}>
                   {fmtPct(r.pct)}
                 </span>
-                <span className="ml-2 text-xs text-ink-faint">{showValue ? `${(r.value / 1e8).toFixed(0)} 億` : fmtPrice(r.close)}</span>
+                <span className="ml-2 text-xs text-ink-mute">{showValue ? `${(r.value / 1e8).toFixed(0)} 億` : fmtPrice(r.close)}</span>
               </span>
             </Link>
           </li>
@@ -250,7 +261,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
             <button onClick={submit} className="rounded-md bg-brand px-3 py-1 text-sm text-white">
               新增
             </button>
-            <button onClick={() => setAdding(false)} className="text-sm text-ink-faint hover:text-ink">
+            <button onClick={() => setAdding(false)} className="text-sm text-ink-mute hover:text-ink">
               取消
             </button>
           </span>
@@ -280,7 +291,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
               {(watch.groups.length > 0 || sec.name !== null) && (
                 <div className="mb-1 flex items-center gap-3">
                   <h3 className="text-sm font-bold text-ink">{sec.name ?? '未分類'}</h3>
-                  <span className="text-xs text-ink-faint">{sec.codes.length} 檔</span>
+                  <span className="text-xs text-ink-mute">{sec.codes.length} 檔</span>
                   {sec.name !== null && (
                     <>
                       <button
@@ -296,7 +307,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                         onClick={() => {
                           if (window.confirm(`刪除分類「${sec.name}」?裡面的股票會移到「未分類」,不會從自選股移除。`)) watch.removeGroup(sec.name!);
                         }}
-                        className="text-xs text-ink-faint hover:text-up"
+                        className="text-xs text-ink-mute hover:text-up"
                       >
                         刪除分類
                       </button>
@@ -305,12 +316,12 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                 </div>
               )}
               {sec.codes.length === 0 ? (
-                <p className="rounded-md bg-paper px-3 py-2 text-xs text-ink-faint">這個分類還沒有股票。在其他分類的股票右邊,用下拉選單把它換到這裡。</p>
+                <p className="rounded-md bg-paper px-3 py-2 text-xs text-ink-mute">這個分類還沒有股票。在其他分類的股票右邊,用下拉選單把它換到這裡。</p>
               ) : (
                 <div className="scroll-x">
                   <table className="w-full min-w-[640px] text-sm">
                     <thead>
-                      <tr className="border-b border-line text-left text-xs text-ink-faint">
+                      <tr className="border-b border-line text-left text-xs text-ink-mute">
                         <th className="py-2 font-normal">股票</th>
                         <th className="text-right font-normal">現價</th>
                         <th className="text-right font-normal">漲跌</th>
@@ -358,7 +369,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
                               </select>
                             </td>
                             <td className="text-right">
-                              <button onClick={() => watch.toggle(code)} title="從自選股移除" aria-label="從自選股移除" className="text-amber-500 hover:text-ink-faint">
+                              <button onClick={() => watch.toggle(code)} title="從自選股移除" aria-label="從自選股移除" className="text-amber-500 hover:text-ink-mute">
                                 ★
                               </button>
                             </td>
@@ -373,7 +384,7 @@ function WatchlistSection({ watch, base, quotes, closedToday, today }: { watch: 
           ))}
         </div>
       )}
-      <p className="mt-3 text-xs text-ink-faint">盤中有手機報價程式在跑時顯示即時價;其他時間顯示最近一個交易日的收盤資料。</p>
+      <p className="mt-3 text-xs text-ink-mute">盤中有手機報價程式在跑時顯示即時價;其他時間顯示最近一個交易日的收盤資料。</p>
     </section>
   );
 }

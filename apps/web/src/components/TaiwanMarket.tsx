@@ -31,7 +31,7 @@ export function TaiwanMarket() {
 
   return (
     <div className="space-y-4">
-      {err && <p className="text-sm text-amber-700">資料載入失敗:{err}</p>}
+      {err && <p className="text-sm text-warn">資料載入失敗:{err}</p>}
       <FuturesCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <PcrCard ov={ov.data} hist={hist.data} updatedAt={updated} />
       <InstCard ov={ov.data} hist={hist.data} updatedAt={updated} />
@@ -84,7 +84,7 @@ function FuturesBody({ futures, latest, days, series }: { futures: FuturesRow[];
         <Session label="日盤 08:45–13:45" row={day} change={dayChg} changeNote="較前一日日盤" />
         <Session label="夜盤 15:00–次日 05:00" row={night} change={nightChg} changeNote="較同日日盤收盤" />
       </dl>
-      {series ? <SeriesChart bare title="台指期近月 日盤 K 線與夜盤收盤" series={series} height={230} /> : <p className="text-sm text-ink-faint">尚無歷史資料</p>}
+      {series ? <SeriesChart bare title="台指期近月 日盤 K 線與夜盤收盤" series={series} height={230} /> : <p className="text-sm text-ink-mute">尚無歷史資料</p>}
     </div>
   );
 }
@@ -96,7 +96,7 @@ function Session({ label, row, change, changeNote }: { label: string; row?: Futu
       <dd className={`num mt-0.5 text-2xl font-medium ${trendColor(change)}`}>{row?.close != null ? fmtInt(row.close) : '—'}</dd>
       <dd className={`num text-xs ${trendColor(change)}`}>{change !== null ? `${fmtSigned(change, 0)}(${changeNote})` : ''}</dd>
       {row && (
-        <dd className="num mt-1 text-xs text-ink-faint">
+        <dd className="num mt-1 text-xs text-ink-mute">
           高 {fmtInt(row.high)} / 低 {fmtInt(row.low)} · 量 {fmtInt(row.volume)}
         </dd>
       )}
@@ -130,19 +130,19 @@ function PcrCard({ ov, hist, updatedAt }: Props) {
             <div>
               <dt className="label">成交量比</dt>
               <dd className="num mt-0.5 text-2xl font-medium">{last?.pcr_volume?.toFixed(2) ?? '—'}</dd>
-              <dd className="num text-xs text-ink-faint">前一日 {prev?.pcr_volume?.toFixed(2) ?? '—'}</dd>
+              <dd className="num text-xs text-ink-mute">前一日 {prev?.pcr_volume?.toFixed(2) ?? '—'}</dd>
             </div>
             <div>
               <dt className="label">未平倉比</dt>
               <dd className="num mt-0.5 text-2xl font-medium">{last?.pcr_oi?.toFixed(2) ?? '—'}</dd>
-              <dd className="num text-xs text-ink-faint">前一日 {prev?.pcr_oi?.toFixed(2) ?? '—'}</dd>
+              <dd className="num text-xs text-ink-mute">前一日 {prev?.pcr_oi?.toFixed(2) ?? '—'}</dd>
             </div>
             <div>
               <dt className="label">近 5 日成交量比平均</dt>
               <dd className="num mt-0.5 text-lg font-medium">{avg5 !== null ? avg5.toFixed(2) : '—'}</dd>
             </div>
           </dl>
-          {series ? <SeriesChart bare title="選擇權 Put/Call Ratio" series={series} refLines={REF_PCR} height={230} /> : <p className="text-sm text-ink-faint">尚無歷史資料</p>}
+          {series ? <SeriesChart bare title="選擇權 Put/Call Ratio" series={series} refLines={REF_PCR} height={230} /> : <p className="text-sm text-ink-mute">尚無歷史資料</p>}
         </div>
       )}
     </DataCard>
@@ -181,12 +181,12 @@ function InstCard({ ov, hist, updatedAt }: Props) {
                 <div key={k}>
                   <dt className="label">{INVESTOR_LABEL[k]}</dt>
                   <dd className={`num mt-0.5 text-xl font-medium ${trendColor(r?.net_oi)}`}>{r?.net_oi != null ? fmtSigned(r.net_oi, 0) : '—'}</dd>
-                  <dd className="num text-xs text-ink-faint">多 {fmtInt(r?.long_oi)} / 空 {fmtInt(r?.short_oi)}</dd>
+                  <dd className="num text-xs text-ink-mute">多 {fmtInt(r?.long_oi)} / 空 {fmtInt(r?.short_oi)}</dd>
                 </div>
               );
             })}
           </dl>
-          {series ? <SeriesChart bare title="三大法人 台指期未平倉淨部位(口)" series={series} refLines={REF_ZERO} height={230} /> : <p className="text-sm text-ink-faint">尚無歷史資料</p>}
+          {series ? <SeriesChart bare title="三大法人 台指期未平倉淨部位(口)" series={series} refLines={REF_ZERO} height={230} /> : <p className="text-sm text-ink-mute">尚無歷史資料</p>}
         </div>
       )}
     </DataCard>

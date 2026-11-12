@@ -129,7 +129,7 @@ function Marks({ text }: { text: string }) {
         if (!m) return <span key={i}>{p}</span>;
         const data = m[1] === '資料';
         return (
-          <sup key={i} title={p.slice(1, -1)} className={`mx-0.5 rounded px-1 text-[11px] font-medium ${data ? 'bg-slate-100 text-slate-500' : 'bg-amber-100 text-amber-700'}`}>
+          <sup key={i} title={p.slice(1, -1)} className={`mx-0.5 rounded px-1 text-caption font-medium ${data ? 'bg-slate-100 text-slate-500' : 'bg-warn-soft text-warn'}`}>
             {data ? '資' : '推'}
           </sup>
         );
@@ -143,7 +143,7 @@ function Rich({ text, links = [] }: { text: string; links?: NewsLink[] }) {
   const hasMarks = /[(（](資料|推測)/.test(text);
   let inNews = false;
   return (
-    <div className="space-y-3 text-[15px] leading-7">
+    <div className="space-y-3 text-body leading-7">
       {blocks.map((line, i) => {
         const t = line.trim();
         if (!t) return null;
@@ -161,7 +161,7 @@ function Rich({ text, links = [] }: { text: string; links?: NewsLink[] }) {
             return (
               <p key={i} className="pl-4 text-ink">
                 ・<a href={hit.link} target="_blank" rel="noopener noreferrer" className="text-brand underline-offset-2 hover:underline">{title}</a>
-                <span className="text-[13px] text-ink-faint">{rest}</span>
+                <span className="text-body-sm text-ink-mute">{rest}</span>
               </p>
             );
           }
@@ -170,8 +170,8 @@ function Rich({ text, links = [] }: { text: string; links?: NewsLink[] }) {
         return <p key={i} className="text-ink"><Marks text={t.replace(/\*\*/g, '')} /></p>;
       })}
       {hasMarks && (
-        <p className="border-t border-line/70 pt-3 text-[13px] leading-6 text-ink-faint">
-          標記說明:<sup className="mx-0.5 rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-500">資</sup>= 依據程式算出的數據或官方資料;<sup className="mx-0.5 rounded bg-amber-100 px-1 text-[11px] font-medium text-amber-700">推</sup>= AI 的推論,可能有誤,請對照各分頁的數據(把游標移到標記上可看到原本的註記)。
+        <p className="border-t border-line/70 pt-3 text-body-sm leading-6 text-ink-mute">
+          標記說明:<sup className="mx-0.5 rounded bg-slate-100 px-1 text-caption font-medium text-slate-500">資</sup>= 依據程式算出的數據或官方資料;<sup className="mx-0.5 rounded bg-warn-soft px-1 text-caption font-medium text-warn">推</sup>= AI 的推論,可能有誤,請對照各分頁的數據(把游標移到標記上可看到原本的註記)。
         </p>
       )}
     </div>
@@ -393,12 +393,12 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       <section className="card space-y-4 p-5 sm:p-6">
         <div className="min-w-0">
           <h2 className="text-xl font-bold">AI 分析:{name} 相對大盤</h2>
-          <p className="mt-1.5 text-[15px] leading-7 text-ink-soft">
+          <p className="mt-1.5 text-body leading-7 text-ink-soft">
             說明今天大盤對這檔的影響、這檔相對大盤是強還是弱,依序從技術面、籌碼面看到估值與股本結構。數字由程式算好,AI 只負責整理與解讀,不給買賣建議。
           </p>
         </div>
         <div className="space-y-2">
-          <label htmlFor="ai-q" className="block text-[15px] font-medium">想問什麼?<span className="ml-1 text-[13px] font-normal text-ink-faint">(選填,留空就是一般分析)</span></label>
+          <label htmlFor="ai-q" className="block text-body font-medium">想問什麼?<span className="ml-1 text-body-sm font-normal text-ink-mute">(選填,留空就是一般分析)</span></label>
           <textarea
             id="ai-q"
             value={question}
@@ -406,29 +406,29 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
             rows={3}
             disabled={busy}
             placeholder="例如：最近外資連續賣超，這是短期現象，還是趨勢轉變？請對照資料說明。"
-            className="w-full rounded-md border border-line px-3 py-2 text-[15px] leading-7"
+            className="w-full rounded-md border border-line px-3 py-2 text-body leading-7"
           />
           {question.trim() && (
             <div className="space-y-1">
-              <label htmlFor="ai-src" className="block text-[15px] font-medium">你的資訊來源<span className="ml-1 text-[13px] font-normal text-ink-faint">(選填,建議填寫)</span></label>
+              <label htmlFor="ai-src" className="block text-body font-medium">你的資訊來源<span className="ml-1 text-body-sm font-normal text-ink-mute">(選填,建議填寫)</span></label>
               <input
                 id="ai-src"
                 value={source}
                 onChange={(e) => setSource(e.target.value.slice(0, 100))}
                 disabled={busy}
                 placeholder="例如:經濟日報 10/20 報導、公司法說會、公司公告、個人判斷"
-                className="w-full rounded-md border border-line px-3 py-2 text-[15px]"
+                className="w-full rounded-md border border-line px-3 py-2 text-body"
               />
             </div>
           )}
-          <p className="text-[13px] leading-5 text-ink-faint">
+          <p className="text-body-sm leading-5 text-ink-mute">
             你提供的消息或看法,AI 會連同你標示的來源一起引用,並對照資料說明支持、不支持或無法判斷,不會預測價格。問題最多 200 字({question.length}/200)。
             {isAdmin ? '站內分析時，問過的問題與來源會匿名收進下方「大家問過的問題」，只保留一週。' : '用你自己的 AI 時，問題只會留在你的 AI 裡，不會存進站內。'}
           </p>
         </div>
         {isAdmin && (
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={() => run(false)} disabled={busy || !chart} className="rounded-md bg-brand px-5 py-2 text-[15px] font-medium text-white disabled:opacity-50">
+            <button onClick={() => run(false)} disabled={busy || !chart} className="rounded-md bg-brand px-5 py-2 text-body font-medium text-white disabled:opacity-50">
               {busy ? '分析中…' : question.trim() ? '送出問題' : result ? '重新讀取' : '產生一般分析'}
             </button>
             {result && !busy && (
@@ -436,16 +436,16 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
                 強制重寫
               </button>
             )}
-            <span className="text-[13px] text-ink-faint">管理員專用：由你的電腦代跑，不限次數</span>
+            <span className="text-body-sm text-ink-mute">管理員專用：由你的電腦代跑，不限次數</span>
           </div>
         )}
         <div className="space-y-3 rounded-md bg-paper p-4">
-          <p className="text-[15px] font-medium">用你自己的 AI（不消耗站內額度）</p>
+          <p className="text-body font-medium">用你自己的 AI（不消耗站內額度）</p>
           <p className="text-[14px] leading-6 text-ink-soft">
             按下按鈕，網站會把這檔最新的資料、分析規則和你的問題整理成一段提示詞並複製起來。到你自己的 AI（Claude、ChatGPT、Gemini 都可以）貼上，就能得到整體統整或疑問的解答，之後還可以接著追問。
           </p>
           <div className="flex flex-wrap gap-2">
-            <button onClick={() => copyPrompt('overview')} disabled={copying || !chart} className="rounded-md bg-brand px-4 py-2 text-[15px] font-medium text-white disabled:opacity-50">
+            <button onClick={() => copyPrompt('overview')} disabled={copying || !chart} className="rounded-md bg-brand px-4 py-2 text-body font-medium text-white disabled:opacity-50">
               {copying ? '整理中…' : '複製「整體統整」提示詞'}
             </button>
             <button onClick={() => copyPrompt('question')} disabled={copying || !chart || !question.trim()} title={question.trim() ? '' : '請先在上面寫下你的疑問'} className="btn-secondary">
@@ -462,22 +462,22 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
         </div>
       </section>
 
-      {error && <p className="rounded-md bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-800">{error}</p>}
+      {error && <p className="rounded-md bg-warn-soft px-3 py-2 text-sm leading-6 text-warn">{error}</p>}
 
       {busy && (
-        <div className="space-y-1 text-sm text-ink-faint">
+        <div className="space-y-1 text-sm text-ink-mute">
           <p>{wait?.status === 'running' ? 'AI 正在整理(約 1 分鐘)…' : wait ? (wait.queue ? `已排隊:前面還有 ${wait.queue} 個,預估約等 ${wait.queue + 1} 分鐘` : '已排隊,馬上輪到你…') : '正在整理這檔與大盤的資料…'}</p>
-          {wait && wait.runner === false && <p className="text-amber-700">分析程式目前沒有在執行(管理員的電腦要開著並執行分析程式)。</p>}
+          {wait && wait.runner === false && <p className="text-warn">分析程式目前沒有在執行(管理員的電腦要開著並執行分析程式)。</p>}
         </div>
       )}
 
       {result && (
         <>
           <section className="card p-5 sm:p-6">
-            {asked && <p className="mb-3 rounded-md bg-paper px-3 py-2 text-[15px] leading-7">你的問題:{asked}</p>}
+            {asked && <p className="mb-3 rounded-md bg-paper px-3 py-2 text-body leading-7">你的問題:{asked}</p>}
             <Rich text={result.content} links={newsLinks} />
           </section>
-          <p className="text-[13px] leading-5 text-ink-faint">
+          <p className="text-body-sm leading-5 text-ink-mute">
             {result.cached ? '本頁內容來自今天的快取。' : ''}本內容由 AI 依程式算出的數據與公開新聞標題整理,只供學習,不構成投資建議;AI 可能出錯或遺漏,請回頭對照各分頁的數據。「相對大盤」的計算只描述過去的關係,不預測未來。
             資料來源:日 K、法人、融資融券、當沖、借券、注意與處置股票、除權息預告為證交所與櫃買中心公開資料;大戶散戶為集保結算所股權分散表;台指期為臺灣期貨交易所;月營收、重大訊息為公開資訊觀測站;美股指數與匯率來自 Yahoo Finance(非官方,僅供參考);新聞標題來自經濟日報與工商時報。
           </p>
@@ -487,35 +487,35 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
       <section className="card space-y-3 p-5 sm:p-6">
         <h2 className="text-xl font-bold">大家問過的問題</h2>
         {qa.length === 0 ? (
-          <p className="text-[15px] leading-7 text-ink-soft">還沒有人問過問題。一般分析(不輸入問題)同一天只會產生一次,所有人共用。</p>
+          <p className="text-body leading-7 text-ink-soft">還沒有人問過問題。一般分析(不輸入問題)同一天只會產生一次,所有人共用。</p>
         ) : (
           <div className="space-y-5">
             {days.map((d) => (
               <div key={d.day} className="space-y-2">
                 <h3 className="border-b border-line pb-1 text-base font-bold text-ink">
                   {fmtYmd(d.day)}(週{WD[new Date(`${d.day}T00:00:00Z`).getUTCDay()]})
-                  <span className="ml-2 text-[13px] font-normal text-ink-faint">{d.groups.reduce((n, g) => n + g.items.length, 0)} 則</span>
+                  <span className="ml-2 text-body-sm font-normal text-ink-mute">{d.groups.reduce((n, g) => n + g.items.length, 0)} 則</span>
                 </h3>
                 <ul className="space-y-2">
                   {d.groups.map((g) => (
                     <li key={g.code} className="rounded-md border border-line/70">
                       <details open={g.code === code} className="group">
-                        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-[15px] leading-7">
-                          <span className="rounded bg-blue-50 px-2 py-0.5 text-[14px] font-bold text-brand">{g.name}({g.code})</span>
-                          <span className="text-[13px] text-ink-faint">{g.items.length} 則問題</span>
+                        <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-body leading-7">
+                          <span className="rounded bg-brand-soft px-2 py-0.5 text-[14px] font-bold text-brand">{g.name}({g.code})</span>
+                          <span className="text-body-sm text-ink-mute">{g.items.length} 則問題</span>
                         </summary>
                         <ul className="divide-y divide-line/60 border-t border-line/60">
                           {g.items.map((q) => (
                             <li key={q.id}>
                               <details className="px-4 py-3">
-                                <summary className="cursor-pointer list-none text-[15px] leading-7">
+                                <summary className="cursor-pointer list-none text-body leading-7">
                                   <span className="font-medium">{q.question}</span>
-                                  <span className="mt-0.5 block text-[13px] text-ink-faint">資訊來源:{q.source || '未標示'}</span>
+                                  <span className="mt-0.5 block text-body-sm text-ink-mute">資訊來源:{q.source || '未標示'}</span>
                                 </summary>
                                 <div className="mt-3 border-t border-line/60 pt-3">
                                   <Rich text={q.answer} links={q.code === code ? newsLinks : []} />
                                   {isAdmin && (
-                                    <button onClick={() => hide(q.id)} className="mt-3 text-[13px] text-up hover:underline">
+                                    <button onClick={() => hide(q.id)} className="mt-3 text-body-sm text-up hover:underline">
                                       隱藏這則(管理員)
                                     </button>
                                   )}
@@ -532,7 +532,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
             ))}
           </div>
         )}
-        <p className="text-[13px] leading-5 text-ink-faint">只保留最近一週,依日期分段。問題是匿名的,不會顯示是誰問的;「資訊來源」是提問的人自己標示的;回答是 AI 依當天的資料整理,可能已經不是最新,僅供學習。</p>
+        <p className="text-body-sm leading-5 text-ink-mute">只保留最近一週,依日期分段。問題是匿名的,不會顯示是誰問的;「資訊來源」是提問的人自己標示的;回答是 AI 依當天的資料整理,可能已經不是最新,僅供學習。</p>
       </section>
     </div>
   );

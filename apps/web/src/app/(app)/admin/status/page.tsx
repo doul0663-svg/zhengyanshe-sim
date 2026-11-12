@@ -53,7 +53,7 @@ const taipeiToday = () => new Date(Date.now() + 8 * 3600_000).toISOString().slic
 const daysBetween = (isoDate: string) => Math.round((Date.parse(taipeiToday()) - Date.parse(isoDate.slice(0, 10))) / 86_400_000);
 
 /** 市場資料的新鮮度:週末會自然落後 2–3 天,所以 3 天內算正常 */
-const tone = (age: number | null, ok = 3, warn = 5) => (age === null ? 'text-up' : age <= ok ? 'text-down' : age <= warn ? 'text-amber-700' : 'text-up');
+const tone = (age: number | null, ok = 3, warn = 5) => (age === null ? 'text-up' : age <= ok ? 'text-down' : age <= warn ? 'text-warn' : 'text-up');
 const dot = (age: number | null, ok = 3, warn = 5) => (age === null ? '🔴' : age <= ok ? '🟢' : age <= warn ? '🟡' : '🔴');
 
 /** 管理員專用:系統狀態。確認自動更新有沒有在跑、資料有沒有停在舊的日期。 */
@@ -126,13 +126,13 @@ export default function StatusPage() {
         const left = Math.ceil((Date.parse(`${GITHUB_TOKEN_EXPIRES}T00:00:00+08:00`) - Date.now()) / 86_400_000);
         if (left > 14) return null;
         return (
-          <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <p className="rounded-md bg-warn-soft px-3 py-2 text-sm text-warn">
             {left > 0 ? `GitHub 觸發金鑰將在 ${left} 天後(${GITHUB_TOKEN_EXPIRES})到期。` : `GitHub 觸發金鑰已在 ${GITHUB_TOKEN_EXPIRES} 到期。`}到期後定時工作會失敗,請到 GitHub 重新產生金鑰、更新 .env 的 GITHUB_DISPATCH_TOKEN 與 cron-job.org 的各個工作。
           </p>
         );
       })()}
 
-      <div className={`rounded-md px-4 py-3 text-sm ${problems.length === 0 && failedRecent.length === 0 ? 'bg-green-50 text-down' : 'bg-red-50 text-up'}`}>
+      <div className={`rounded-md px-4 py-3 text-sm ${problems.length === 0 && failedRecent.length === 0 ? 'bg-down-soft text-down' : 'bg-danger-soft text-up'}`}>
         {problems.length === 0 && failedRecent.length === 0
           ? '自動更新看起來正常:各項資料都在最近幾天內。'
           : `有 ${problems.length + failedRecent.length} 項需要留意:${[...problems.map((p) => p.label), ...failedRecent.map(([j]) => JOB_LABEL[j] ?? j)].join('、')}。請確認 Worker 有在執行。`}
@@ -148,7 +148,7 @@ export default function StatusPage() {
         <h2 className="mb-3 text-lg font-bold">資料新鮮度</h2>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-line text-left text-xs text-ink-faint">
+            <tr className="border-b border-line text-left text-xs text-ink-mute">
               <th className="py-2 font-normal">項目</th>
               <th className="font-normal">最新資料</th>
               <th className="font-normal">距今</th>
@@ -165,13 +165,13 @@ export default function StatusPage() {
                   <td className="py-2">{dot(f.ageDays, ok, warn)} {f.label}</td>
                   <td className="num">{f.value ?? '—'}</td>
                   <td className={`num ${tone(f.ageDays, ok, warn)}`}>{f.ageDays === null ? '沒有資料' : monthly ? `${Math.round(f.ageDays / 30)} 個月` : f.ageDays === 0 ? '今天' : `${f.ageDays} 天`}</td>
-                  <td className="hidden text-xs text-ink-faint md:table-cell">{f.note}</td>
+                  <td className="hidden text-xs text-ink-mute md:table-cell">{f.note}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <p className="mt-2 text-xs text-ink-faint">🟢 正常(週末資料會自然落後 2–3 天)· 🟡 偏舊 · 🔴 停了或沒有資料</p>
+        <p className="mt-2 text-xs text-ink-mute">🟢 正常(週末資料會自然落後 2–3 天)· 🟡 偏舊 · 🔴 停了或沒有資料</p>
       </section>
 
       <section className="card p-5">
@@ -182,7 +182,7 @@ export default function StatusPage() {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-xs text-ink-faint">
+              <tr className="border-b border-line text-left text-xs text-ink-mute">
                 <th className="py-2 font-normal">工作</th>
                 <th className="font-normal">最後一次成功</th>
                 <th className="font-normal">最近的失敗</th>
@@ -192,9 +192,9 @@ export default function StatusPage() {
               {[...byJob.entries()].map(([job, e]) => (
                 <tr key={job} className="border-b border-line/60 align-top">
                   <td className="py-2">{JOB_LABEL[job] ?? job}</td>
-                  <td className="num">{e.ok ? <>{fmtDateTime(e.ok.started_at)}<span className="ml-2 text-xs text-ink-faint">{e.ok.message}</span></> : '—'}</td>
+                  <td className="num">{e.ok ? <>{fmtDateTime(e.ok.started_at)}<span className="ml-2 text-xs text-ink-mute">{e.ok.message}</span></> : '—'}</td>
                   {/* 失敗之後又成功過的,算「已恢復」,用灰字;還沒恢復的才用紅字 */}
-                  <td className={e.fail ? (e.ok && e.ok.started_at > e.fail.started_at ? 'text-ink-mute' : 'text-up') : 'text-ink-faint'}>
+                  <td className={e.fail ? (e.ok && e.ok.started_at > e.fail.started_at ? 'text-ink-mute' : 'text-up') : 'text-ink-mute'}>
                     {e.fail ? (
                       <>
                         {e.ok && e.ok.started_at > e.fail.started_at && <span className="chip-neutral mr-2">已恢復</span>}
@@ -230,10 +230,10 @@ function ProfileRequests() {
   return (
     <section className="card p-5">
       <h2 className="mb-1 text-lg font-bold">待處理的公司簡介申請</h2>
-      <p className="mb-3 text-xs text-ink-faint">依申請次數排序。處理完在 SQL 編輯器執行 import_company_profile 匯入,該筆會自動標為完成。</p>
+      <p className="mb-3 text-xs text-ink-mute">依申請次數排序。處理完在 SQL 編輯器執行 import_company_profile 匯入,該筆會自動標為完成。</p>
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-line text-left text-xs text-ink-faint">
+          <tr className="border-b border-line text-left text-xs text-ink-mute">
             <th className="py-2 font-normal">公司</th>
             <th className="text-right font-normal">申請次數</th>
             <th className="pl-4 font-normal">最近申請</th>

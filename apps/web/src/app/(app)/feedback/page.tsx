@@ -84,7 +84,7 @@ export default function FeedbackPage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <header className="space-y-1">
         <h1 className="text-3xl font-bold">反應區</h1>
-        <p className="text-[15px] leading-7 text-ink-soft">用起來有問題、資料看起來不對、或是想要新功能，都可以寫在這裡。管理員會看到並回覆，你可以回到這一頁查看處理狀態。</p>
+        <p className="text-body leading-7 text-ink-soft">用起來有問題、資料看起來不對、或是想要新功能，都可以寫在這裡。管理員會看到並回覆，你可以回到這一頁查看處理狀態。</p>
       </header>
 
       <section className="card space-y-4 p-5 sm:p-6">
@@ -139,17 +139,17 @@ export default function FeedbackPage() {
             </div>
           )}
         </div>
-        {error && <p className="text-[15px] leading-7 text-amber-700">{error}</p>}
+        {error && <p className="text-body leading-7 text-warn">{error}</p>}
         {items === null ? (
           <div className="h-24 skeleton" />
         ) : shown.length === 0 ? (
-          <p className="text-[15px] leading-7 text-ink-soft">{admin ? '目前沒有意見。' : '你還沒有送出過意見。'}</p>
+          <p className="text-body leading-7 text-ink-soft">{admin ? '目前沒有意見。' : '你還沒有送出過意見。'}</p>
         ) : (
           <ul className="space-y-3">
             {shown.map((i) => (
-              <li key={i.id} className="rounded-md border border-line/70 p-4 text-[15px] leading-7">
-                <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-faint">
-                  <span className={`rounded px-2 py-0.5 text-sm font-medium ${i.status === 'done' ? 'bg-green-100 text-down' : 'bg-amber-100 text-amber-800'}`}>{i.status === 'done' ? '已處理' : '已收到'}</span>
+              <li key={i.id} className="rounded-md border border-line/70 p-4 text-body leading-7">
+                <div className="flex flex-wrap items-center gap-2 text-body-sm text-ink-mute">
+                  <span className={`rounded px-2 py-0.5 text-sm font-medium ${i.status === 'done' ? 'bg-green-100 text-down' : 'bg-warn-soft text-warn'}`}>{i.status === 'done' ? '已處理' : '已收到'}</span>
                   <span>{CATEGORY[i.category] ?? '其他'}</span>
                   <span className="num">{fmtDateTime(i.createdAt)}</span>
                   {i.page && <span>· {i.page}</span>}

@@ -39,24 +39,24 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
       </div>
 
       <div>
-        <p className="mb-2 text-[13px] leading-5 text-ink-faint">近 {recent.length} 個交易日累計(單位:張,紅為買超、綠為賣超);占成交量 = 該法人累計買賣超 ÷ 同期成交量,看是誰在主導。</p>
+        <p className="mb-2 text-body-sm leading-5 text-ink-mute">近 {recent.length} 個交易日累計(單位:張,紅為買超、綠為賣超);占成交量 = 該法人累計買賣超 ÷ 同期成交量,看是誰在主導。</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[...entities.map(([name, k]) => ({ name, n: sum(recent, k) })), { name: '三大法人合計', n: recent.reduce((a, r) => a + total(r), 0) }].map((e) => (
             <div key={e.name} className="rounded-md bg-paper px-4 py-3">
               <p className="label">{e.name}</p>
-              <p className={`num mt-1 text-lg font-medium ${trendColor(e.n)}`}>{fmtSigned(e.n, 0)}</p>
-              <p className={`num text-[13px] ${trendColor(e.n)}`}>占成交量 {share(e.n)}</p>
+              <p className={`num mt-1 text-lg font-medium ${trendColor(e.n)}`}>{e.n > 0 ? "▲ " : e.n < 0 ? "▼ " : ""}{fmtSigned(e.n, 0)}</p>
+              <p className={`num text-body-sm ${trendColor(e.n)}`}>占成交量 {share(e.n)}</p>
             </div>
           ))}
         </div>
       </div>
 
       <div>
-        <p className="mb-2 text-[13px] leading-5 text-ink-faint">每日明細:往下捲可看到約兩個月前;更久的請看上方 60 日累計。</p>
+        <p className="mb-2 text-body-sm leading-5 text-ink-mute">每日明細:往下捲可看到約兩個月前;更久的請看上方 60 日累計。</p>
         <div className="max-h-[26rem] overflow-auto rounded-md border border-line/70">
-          <table className="w-full min-w-[520px] text-[15px]">
+          <table className="w-full min-w-[520px] text-body">
             <thead className="sticky top-0 bg-white shadow-[0_1px_0_0_#d3dae4]">
-              <tr className="text-left text-[13px] text-ink-faint">
+              <tr className="text-left text-body-sm text-ink-mute">
                 <th className="px-3 py-2 font-normal">日期</th>
                 <th className="px-3 text-right font-normal">外資</th>
                 <th className="px-3 text-right font-normal">投信</th>
@@ -69,11 +69,11 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
               {list.map((r) => {
                 const t = total(r);
                 const v = volume.get(r.date) ?? 0;
-                const cell = (n: number | null) => <td className={`num px-3 py-2 text-right ${trendColor(n)}`}>{n === null ? '—' : fmtSigned(n, 0)}</td>;
+                const cell = (n: number | null) => <td className={`num px-3 py-2 text-right ${trendColor(n)}`}>{n === null ? '—' : `${n > 0 ? '▲ ' : n < 0 ? '▼ ' : ''}${fmtSigned(n, 0)}`}</td>;
                 return (
                   <tr key={r.date} className="border-b border-line/50">
                     <td className="num whitespace-nowrap px-3 py-2">
-                      {fmtYmd(r.date)} <span className="text-[13px] text-ink-faint">週{WD[new Date(`${r.date}T00:00:00Z`).getUTCDay()]}</span>
+                      {fmtYmd(r.date)} <span className="text-body-sm text-ink-mute">週{WD[new Date(`${r.date}T00:00:00Z`).getUTCDay()]}</span>
                     </td>
                     {cell(r.foreign)}
                     {cell(r.trust)}

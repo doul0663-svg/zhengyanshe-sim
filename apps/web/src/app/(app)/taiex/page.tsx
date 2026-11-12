@@ -71,7 +71,7 @@ export default function TaiexPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-ink-faint">台灣指數:加權指數(現貨)與台指期</p>
+          <p className="text-sm text-ink-mute">台灣指數:加權指數(現貨)與台指期</p>
           <h1 className="text-3xl font-bold">{mode === 'compare' ? '台指:加權指數與台指期比較' : `台指:${INDEX_KIND_LABEL[kind]}`}</h1>
         </div>
         {mode !== 'compare' && last && (
@@ -101,13 +101,13 @@ export default function TaiexPage() {
         ) : (
           <div className="space-y-4">
             <section className="card p-5 sm:p-6">
-              <p className="text-[13px] text-ink-faint">最新共同交易日 {fmtYmd(compare.last.date)}</p>
+              <p className="text-body-sm text-ink-mute">最新共同交易日 {fmtYmd(compare.last.date)}</p>
               <div className="mt-2 grid grid-cols-3 gap-4">
                 <div><p className="label">現貨</p><p className="num text-xl font-medium">{fmtPrice(compare.last.spot)}</p></div>
                 <div><p className="label">台指期</p><p className="num text-xl font-medium">{fmtPrice(compare.last.fut)}</p></div>
                 <div><p className="label">基差</p><p className={`num text-xl font-medium ${trendColor(compare.last.basis)}`}>{fmtSigned(compare.last.basis)}</p></div>
               </div>
-              <p className="mt-3 text-[15px] leading-7 text-ink-soft">基差 = 期貨收盤減現貨收盤。期貨高於現貨(正基差)通常反映市場偏樂觀或有資金成本,低於現貨(逆價差)常見於市場偏悲觀或避險需求升高;越接近到期日,兩者越會收斂。這只是描述兩者的差距,不預測後續走勢。</p>
+              <p className="mt-3 text-body leading-7 text-ink-soft">基差 = 期貨收盤減現貨收盤。期貨高於現貨(正基差)通常反映市場偏樂觀或有資金成本,低於現貨(逆價差)常見於市場偏悲觀或避險需求升高;越接近到期日,兩者越會收斂。這只是描述兩者的差距,不預測後續走勢。</p>
             </section>
             <SeriesChart title="加權指數與台指期收盤" series={compare.lines} height={300} />
             <SeriesChart title="基差(台指期 − 加權指數)" series={[compare.basis]} height={220} tight />
@@ -123,15 +123,15 @@ export default function TaiexPage() {
         <div className="space-y-4">
           <StockCharts data={main.data} panes={['price', 'macd', 'kd', 'rsi']} showBollinger />
           <StatusStrip statuses={main.data.statuses} />
-          {kind !== 'spot' && <p className="text-[13px] leading-5 text-ink-faint">台指期(TX)連續近月,把夜盤(前一天 15:00 起到當天 05:00)與日盤(08:45–13:45)合成一個交易日:開盤取夜盤開盤、收盤取日盤收盤、高低取兩者極值、成交量相加。沒有盤中即時報價,日盤收盤後才更新;換月時價格可能出現落差。</p>}
-          {kind === 'spot' && <p className="text-[13px] leading-5 text-ink-faint">加權指數沒有成交量柱(指數本身無成交股數);市場成交金額請看總體經濟頁的熱力圖。</p>}
+          {kind !== 'spot' && <p className="text-body-sm leading-5 text-ink-mute">台指期(TX)連續近月,把夜盤(前一天 15:00 起到當天 05:00)與日盤(08:45–13:45)合成一個交易日:開盤取夜盤開盤、收盤取日盤收盤、高低取兩者極值、成交量相加。沒有盤中即時報價,日盤收盤後才更新;換月時價格可能出現落差。</p>}
+          {kind === 'spot' && <p className="text-body-sm leading-5 text-ink-mute">加權指數沒有成交量柱(指數本身無成交股數);市場成交金額請看總體經濟頁的熱力圖。</p>}
         </div>
       )}
 
       <h2 className="pt-2 text-2xl font-bold">台指籌碼</h2>
       <FlowsCard />
       <MarketMarginCard />
-      <p className="text-[13px] leading-5 text-ink-faint">期貨三大法人未平倉、選擇權 Put/Call Ratio 在「總體經濟 › 台股」。以上資料來自證交所與期交所公開資料。</p>
+      <p className="text-body-sm leading-5 text-ink-mute">期貨三大法人未平倉、選擇權 Put/Call Ratio 在「總體經濟 › 台股」。以上資料來自證交所與期交所公開資料。</p>
     </div>
   );
 }

@@ -290,7 +290,7 @@ export function MarketHeatmap() {
               role="tab"
               aria-selected={mode === m.key}
               onClick={() => setMode(m.key)}
-              className="flex-1 whitespace-nowrap !px-1 text-[13px] sm:flex-none sm:!px-3 sm:text-sm"
+              className="flex-1 whitespace-nowrap !px-1 text-body-sm sm:flex-none sm:!px-3 sm:text-sm"
             >
               {m.label}
             </button>
@@ -298,9 +298,9 @@ export function MarketHeatmap() {
         </div>
       </div>
 
-      {error && <p className="text-sm text-amber-700">熱力圖載入失敗:{error}</p>}
+      {error && <p className="text-sm text-warn">熱力圖載入失敗:{error}</p>}
       {!data && !error && <div className="sk-card" role="status" aria-label="載入中" />}
-      {data === null && <p className="text-sm text-ink-faint">尚無熱力圖資料(每個交易日 14:40 後更新)。</p>}
+      {data === null && <p className="text-sm text-ink-mute">尚無熱力圖資料(每個交易日 14:40 後更新)。</p>}
 
       {data && (
         <>
@@ -312,7 +312,7 @@ export function MarketHeatmap() {
             )}
           </ChartFrame>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-ink-faint">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-ink-mute">
             <span className="flex items-center gap-1">
               {mode === 'change' ? '下跌' : '賣超'}
               <span className="inline-block h-2.5 w-28 rounded-sm" style={{ background: `linear-gradient(to right, ${colorOf(-1)}, ${colorOf(0)}, ${colorOf(1)})` }} />
@@ -322,7 +322,7 @@ export function MarketHeatmap() {
             <span>方塊大小 = 成交金額(全市場 {(totalValue / 1e8).toLocaleString('zh-TW', { maximumFractionDigits: 0 })} 億,{data.stocks.length} 檔)</span>
           </div>
 
-          {mode !== 'change' && !hasInst && <p className="text-sm text-amber-700">這一天的三大法人買賣超還沒公布(約 16:00 後),請先看「漲跌幅」,稍後再回來。</p>}
+          {mode !== 'change' && !hasInst && <p className="text-sm text-warn">這一天的三大法人買賣超還沒公布(約 16:00 後),請先看「漲跌幅」,稍後再回來。</p>}
 
           {ranking && (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -347,7 +347,7 @@ export function MarketHeatmap() {
             </div>
           )}
 
-          <details className="text-xs text-ink-faint">
+          <details className="text-xs text-ink-mute">
             <summary className="cursor-pointer select-none">說明與來源</summary>
             <p className="mt-1">
             資料來源:證交所(個股日成交資訊、上市公司產業別、三大法人買賣超),只含上市股票。買賣超金額 = 買賣超張數 × 1,000 × 當日收盤價,是估計值,不是法人實際成交金額。熱力圖呈現的是已經發生的成交與買賣超,不預測後續走勢,也不構成買賣建議。把滑鼠移到方塊上(手機請長按)可以看個股細節。手機、平板可以兩指張開放大、單指拖曳移動;電腦按住 Ctrl 加滾輪放大,或用右上角的＋－,連點兩下還原。
