@@ -130,7 +130,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
   return (
     <>
       <header className="z-20 border-b border-line bg-surface/95 backdrop-blur lg:sticky lg:top-0">
-        <div className="mx-auto flex max-w-6xl items-center gap-x-6 gap-y-2 px-4 py-2 lg:flex-wrap lg:py-2.5">
+        <div className="mx-auto flex max-w-6xl items-center gap-x-4 gap-y-2 px-4 py-2 xl:gap-x-6 lg:flex-wrap lg:py-2.5">
           <Link href="/" className="font-serif text-lg font-bold text-brand lg:order-1">
             {APP_NAME}
           </Link>
@@ -144,7 +144,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             ))}
           </nav>
 
-          <div ref={boxRef} className="relative hidden w-72 lg:order-3 lg:ml-auto lg:block">
+          <div ref={boxRef} className="relative hidden w-44 lg:order-3 xl:w-72 lg:ml-auto lg:block">
             <input
               className="input !py-2"
               placeholder="搜尋股票代號或名稱"

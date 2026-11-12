@@ -59,7 +59,7 @@ function UsIndexSection() {
         <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
         <>
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid items-start gap-3 lg:grid-cols-2">
             {view.cards.map((c) => (
               <DataCard key={c.key} title={c.name} expectedDate={expectedUsDate()} dataDate={c.bars.at(-1)?.date ?? null} updatedAt={updatedAt} source="Yahoo Finance(非官方,僅供教學參考)">
                 <div className="mb-2 flex items-baseline gap-3">
@@ -112,7 +112,7 @@ function EconSection() {
         <span className="text-xs text-ink-mute">公布時間為台北時間</span>
       </div>
       {err && <p className="text-sm text-warn">資料載入失敗:{err}</p>}
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid items-start gap-3 lg:grid-cols-2">
         {ECON.map((e) => (
           <EconCard key={e.kind} def={e} events={ov.data?.events} series={ms.data?.series[e.series]} updatedAt={latestOf(fresh.data, 'macro_actuals') ?? ms.data?.updatedAt ?? null} loading={!ov.data || !ms.data} />
         ))}

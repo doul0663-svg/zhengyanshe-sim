@@ -16,7 +16,7 @@ export function ThemeButton() {
     <button
       type="button"
       onClick={() => setMode(dark ? 'light' : 'dark')}
-      className="btn-icon"
+      className="btn-ghost !min-h-10 gap-1.5 whitespace-nowrap"
       aria-label={dark ? '切換成淺色模式' : '切換成深夜模式'}
       title={dark ? '切換成淺色模式' : '切換成深夜模式'}
     >
@@ -30,6 +30,7 @@ export function ThemeButton() {
           <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
         )}
       </svg>
+      <span className="text-body-sm">{dark ? "淺色" : "深夜"}</span>
     </button>
   );
 }
