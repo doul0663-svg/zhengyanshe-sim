@@ -76,7 +76,7 @@ export function AddToWatchlist({ watch }: { watch: ReturnType<typeof useWatchlis
       await addOne(first);
       setMsg(have.has(first.code) ? `${first.name} 已在自選股裡。` : `已加入 ${first.name}。`);
       setQ('');
-    } else if (q.trim()) setMsg('找不到符合的股票（僅限社團開放的股票清單）。');
+    } else if (q.trim()) setMsg('找不到符合的股票。目前收錄上市與上櫃的一般股票（另有 0050、0056），不含興櫃與其他 ETF。');
   };
 
   const createGroup = async (name: string) => {

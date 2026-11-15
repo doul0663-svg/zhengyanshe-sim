@@ -57,12 +57,32 @@ const daysBetween = (isoDate: string) => Math.round((Date.parse(taipeiToday()) -
 const tone = (age: number | null, ok = 3, warn = 5) => (age === null ? 'text-up' : age <= ok ? 'text-down' : age <= warn ? 'text-warn' : 'text-up');
 const dot = (age: number | null, ok = 3, warn = 5) => (age === null ? '🔴' : age <= ok ? '🟢' : age <= warn ? '🟡' : '🔴');
 
+/** 資料庫已用量(免費額度 500 MB):超過 85% 轉黃、95% 轉紅 */
+function DbUsage({ mb }: { mb: number }) {
+  const pct = (mb / 500) * 100;
+  const cls = pct >= 95 ? 'bg-up' : pct >= 85 ? 'bg-amber-500' : 'bg-down';
+  return (
+    <div className="space-y-2">
+      <p className="text-body">
+        已用 <b className="num">{mb.toLocaleString('zh-TW')}</b> MB／500 MB（<span className="num">{pct.toFixed(0)}</span>%）
+        {pct >= 85 && <span className="chip-warn ml-2">接近免費額度，請考慮縮短保留期限或升級方案</span>}
+      </p>
+      <div className="h-2 overflow-hidden rounded-full bg-sunken" role="img" aria-label={`資料庫已用 ${pct.toFixed(0)}%`}>
+        <div className={`h-full ${cls}`} style={{ width: `${Math.min(100, pct)}%` }} />
+      </div>
+      <p className="text-caption text-ink-mute">免費額度 500 MB；每晚收錄新上市公司與每天的新資料都會慢慢增加用量。</p>
+    </div>
+  );
+}
+
 /** 管理員專用:系統狀態。確認自動更新有沒有在跑、資料有沒有停在舊的日期。 */
 export default function StatusPage() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [fresh, setFresh] = useState<Fresh[]>([]);
   const [jobs, setJobs] = useState<JobRow[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // 資料庫已用 MB;'na' 代表 SQL 31 還沒執行
+  const [dbMb, setDbMb] = useState<number | 'na' | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -71,6 +91,7 @@ export default function StatusPage() {
       const admin = me?.role === 'admin';
       setIsAdmin(admin);
       if (!admin) return;
+      supabase.rpc('db_size_mb').then(({ data, error: e }) => setDbMb(e || data === null ? 'na' : Number(data)));
 
       const latest = async (table: string, col: string, code?: string) => {
         let q = supabase.from(table).select(col).order(col, { ascending: false }).limit(1);
@@ -177,6 +198,17 @@ export default function StatusPage() {
           </tbody>
         </table>
         <p className="mt-2 text-xs text-ink-mute">🟢 正常（週末資料會自然落後 2–3 天）· 🟡 偏舊 · 🔴 停了或沒有資料</p>
+      </section>
+
+      <section className="card p-5">
+        <h2 className="mb-3 text-lg font-bold">資料庫用量</h2>
+        {dbMb === null ? (
+          <div className="sk-line w-1/2" />
+        ) : dbMb === 'na' ? (
+          <p className="text-sm text-ink-soft">還讀不到用量（需要先執行 SQL 31）。也可以到 Supabase 後台的 Settings → Usage 查看。</p>
+        ) : (
+          <DbUsage mb={dbMb} />
+        )}
       </section>
 
       <section className="card p-5">

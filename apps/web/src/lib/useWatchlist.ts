@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase/client';
 
 export interface WatchRow {
@@ -17,11 +17,16 @@ export function useWatchlist() {
   const [groups, setGroups] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  // 連續加入多檔時會連續重新讀取;只採用「最後一次」的結果,避免較早發出的讀取晚回來蓋掉新的清單
+  const seq = useRef(0);
   const reload = useCallback(async () => {
+    const mine = ++seq.current;
     const full = await supabase.from('watchlist').select('code, group_name').order('created_at');
+    if (mine !== seq.current) return;
     if (full.error) {
       // 還沒有 group_name 欄位時退回只讀代號
       const basic = await supabase.from('watchlist').select('code').order('created_at');
+      if (mine !== seq.current) return;
       if (basic.error) {
         setError(basic.error.message);
         setRows([]);
@@ -33,6 +38,7 @@ export function useWatchlist() {
     }
     setError(null);
     const g = await supabase.from('watchlist_groups').select('name').order('created_at');
+    if (mine !== seq.current) return;
     setGroups(g.error ? [] : (g.data ?? []).map((r) => r.name as string));
   }, []);
 

@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首頁 10 分概念稿</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:15 27 45;--soft:74 85 104;--mute:95 107 125;--paper:238 241 245;--surface:255 255 255;--sunken:245 247 250;--line:211 218 228;--lsoft:230 235 242;--up:214 58 58;--upsoft:253 236 236;--upink:169 39 39;--down:22 138 92;--downsoft:230 245 238;--downink:15 106 69;--brand:29 78 137;--bsoft:232 239 248}
+*{box-sizing:border-box;margin:0}
+body{background:rgb(var(--paper));color:rgb(var(--ink));font:15px/1.7 "Noto Sans TC",system-ui,sans-serif}
+.c{color:rgb(var(--up))}.g{color:rgb(var(--down))}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{background:rgb(var(--surface));border-bottom:1px solid rgb(var(--line));height:64px;display:flex;align-items:center;gap:8px;padding:0 32px}
+.logo{font-family:"Noto Serif TC",serif;font-weight:700;color:rgb(var(--brand));font-size:20px;margin-right:16px}
+nav{display:flex;gap:4px;flex:1}
+nav a{padding:8px 14px;border-radius:8px;color:rgb(var(--soft));font-size:15px}
+nav a.on{background:rgb(var(--bsoft));color:rgb(var(--brand));font-weight:700}
+.tools{color:rgb(var(--mute));font-size:14px}
+main{max-width:1200px;margin:0 auto;padding:24px 32px 48px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:rgb(var(--surface));border:1px solid rgb(var(--line));border-radius:14px;box-shadow:0 1px 2px rgb(15 27 45/.05);padding:24px}
+.eyebrow{font-size:13px;color:rgb(var(--mute))}
+.hero{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-top:4px}
+.big{font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-1px}
+.big small{font-size:30px;font-weight:500}
+.chg{font-size:22px;font-weight:700;padding-bottom:6px}
+.meta{font-size:13px;color:rgb(var(--mute));margin-top:6px}
+.chart{margin-top:16px;background:rgb(var(--sunken));border-radius:10px;border:1px solid rgb(var(--lsoft));padding:12px 12px 4px}
+.ohlc{display:flex;gap:2px 16px;line-height:1.5;flex-wrap:wrap;font-size:13px;padding:0 4px 8px}
+.ohlc b{font-weight:500;color:rgb(var(--soft))}
+svg{display:block;width:100%;height:auto}
+.rank h2{font-size:20px;font-weight:700;margin-bottom:12px}
+.seg{display:flex;background:rgb(var(--sunken));border:1px solid rgb(var(--lsoft));border-radius:10px;padding:3px;margin-bottom:8px}
+.seg span{flex:1;text-align:center;padding:6px 0;font-size:14px;border-radius:8px;color:rgb(var(--soft))}
+.seg span.on{background:rgb(var(--surface));color:rgb(var(--brand));font-weight:700;box-shadow:0 1px 2px rgb(15 27 45/.1)}
+.row{display:grid;grid-template-columns:20px 1fr auto auto;gap:10px;align-items:center;min-height:48px;border-top:1px solid rgb(var(--lsoft));font-size:15px}
+.row.f{border-top:0}
+.rk{color:rgb(var(--mute));font-size:13px}
+.pc{min-width:84px;text-align:right;border-radius:6px;padding:0 6px;font-size:14px}
+.pc.c{background:rgb(var(--upsoft));color:rgb(var(--upink))}.pc.g{background:rgb(var(--downsoft));color:rgb(var(--downink))}
+.nm small{color:rgb(var(--mute));margin-right:8px;font-size:13px}
+.more{display:block;text-align:right;font-size:14px;color:rgb(var(--brand));margin-top:8px}
+.tab{display:none}
+@media(max-width:700px){
+ header{height:52px;padding:0 16px}nav,.tools{display:none}
+ main{grid-template-columns:1fr;padding:12px 16px 88px;gap:12px}
+ .card{padding:16px}.big{font-size:44px}.big small{font-size:24px}.chg{font-size:18px;padding:0 0 4px;width:100%}
+ .hero{gap:0}
+ .tab{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgb(var(--surface));border-top:1px solid rgb(var(--line));height:64px}
+ .tab div{flex:1;text-align:center;font-size:12px;padding-top:8px;color:rgb(var(--mute));line-height:1.3}
+ .tab div.on{color:rgb(var(--brand));font-weight:700}.tab i{display:block;font-style:normal;font-size:20px}
+}
+</style></head><body>
+<header><span class="logo">K 線氣象台</span>
+<nav><a class="on">首頁</a><a>自選股</a><a>行事曆</a><a>總體經濟</a><a>說明</a><a>反應區</a></nav>
+<span class="tools">搜尋　深夜　A 113% A</span></header>
+<main>
+<section class="card">
+ <div class="eyebrow">加權指數　·　2026 11/13 官方收盤</div>
+ <div class="hero"><div class="big num c">43,675<small>.12</small></div>
+ <div class="chg c">▲ 583.25（+1.35%）</div></div>
+ <div class="meta">收盤後約 14:30 自動更新。<span style="color:rgb(var(--brand))">看台指完整頁面　→</span></div>
+ <div class="chart"><div class="ohlc num"><b>2026 11/13 週五</b><span>開 <span class="c">43,719.75</span></span><span>高 <span class="c">44,489.48</span></span><span>低 <span class="c">43,534.12</span></span></div>
+ <svg viewBox="0 40 640 230" role="img" aria-label="加權指數近一個月 K 線示意">
+ <g stroke="#e6ebf2"><path d="M0 50H640M0 110H640M0 170H640M0 230H640"/></g>
+ <path d="M10 70C120 60 200 90 300 130S420 200 500 170 600 130 630 120" fill="none" stroke="#f59e0b" stroke-width="2"/>
+ <path d="M10 90C140 80 240 100 330 120S470 190 630 150" fill="none" stroke="#3b82f6" stroke-width="2"/>
+ <g stroke-width="2"><g stroke="#168a5c" fill="#168a5c"><path d="M60 60V120M120 80V130M180 100V160M300 120V190M420 190V250M470 200V260"/><rect x="54" y="75" width="12" height="35"/><rect x="114" y="90" width="12" height="30"/><rect x="174" y="115" width="12" height="35"/><rect x="294" y="135" width="12" height="40"/><rect x="414" y="205" width="12" height="35"/><rect x="464" y="215" width="12" height="35"/></g>
+ <g stroke="#d63a3a" fill="#d63a3a"><path d="M240 110V170M360 150V210M520 160V230M560 120V190M600 100V160"/><rect x="234" y="125" width="12" height="30"/><rect x="354" y="165" width="12" height="30"/><rect x="514" y="175" width="12" height="40"/><rect x="554" y="135" width="12" height="40"/><rect x="594" y="112" width="12" height="35"/></g></g>
+ <text x="630" y="58" font-size="12" fill="#5f6b7d" text-anchor="end">示意圖：實際為互動 K 線</text></svg></div>
+</section>
+<aside><section class="card rank"><h2>市場排行</h2>
+ <div class="seg"><span class="on">漲幅</span><span>跌幅</span><span>成交金額</span></div>
+ <div class="row f"><span class="rk">1</span><span class="nm"><small class="num">2454</small>聯發科</span><span class="num c">4,120.00</span><span class="pc num c">▲ 7.01%</span></div>
+ <div class="row"><span class="rk">2</span><span class="nm"><small class="num">3037</small>欣興</span><span class="num c">286.50</span><span class="pc num c">▲ 5.28%</span></div>
+ <div class="row"><span class="rk">3</span><span class="nm"><small class="num">2330</small>台積電</span><span class="num c">2,350.00</span><span class="pc num c">▲ 0.43%</span></div>
+ <div class="row"><span class="rk">4</span><span class="nm"><small class="num">2317</small>鴻海</span><span class="num c">241.00</span><span class="pc num c">▲ 0.42%</span></div>
+ <div class="row"><span class="rk">5</span><span class="nm"><small class="num">2603</small>長榮</span><span class="num g">182.50</span><span class="pc num g">▼ 1.62%</span></div>
+ <a class="more">看完整排行　→</a>
+ <div class="meta">個股數字為示意；官方資料，非投資建議。</div></section></aside>
+</main>
+<div class="tab"><div class="on"><i>⌂</i>首頁</div><div><i>☆</i>自選股</div><div><i>▦</i>行事曆</div><div><i>▥</i>總經</div><div><i>⌕</i>搜尋</div><div><i>⋯</i>更多</div></div>
+</body></html>
