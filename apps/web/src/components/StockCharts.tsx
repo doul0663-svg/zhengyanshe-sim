@@ -16,7 +16,7 @@ import {
 } from 'lightweight-charts';
 import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef, useState } from 'react';
-import { kdBlunt, relativeLine, type PatternHit } from '@zys/shared';
+import { kdBlunt, kdBluntRuns, relativeLine, type PatternHit } from '@zys/shared';
 import type { Bar } from '@zys/shared';
 import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
@@ -106,6 +106,7 @@ export function StockCharts({
   hiddenRef.current = hiddenKey;
   const dirOf = (key: string) => data.statuses.find((s) => s.key === key)?.direction;
   const blunt = kdBlunt(data.ind.map((r) => r.k));
+  const bluntRuns = kdBluntRuns(data.ind.map((r) => r.k));
   // 父層每 3 秒會因報價更新重畫,傳進來的 panes 每次都是新陣列;
   // 以字串當依賴,內容沒變就不重建圖表,否則使用者拖曳、縮放的位置會被重設。
   const paneKey = panes.join(',');
@@ -303,6 +304,14 @@ export function StockCharts({
       }
 
       if (pane === 'kd') {
+        // 鈍化區間:K 值連續 3 日以上停在 80 以上或 20 以下的每一天,在背景鋪一層淡琥珀色(用固定 0～1 的疊加刻度,高度撐滿整張圖)
+        if (bluntRuns.length > 0) {
+          const inRun = new Set<string>();
+          for (const run of bluntRuns) for (let i = run.from; i <= run.to; i++) if (data.ind[i]) inRun.add(data.ind[i]!.date);
+          const band = chart.addSeries(HistogramSeries, { priceScaleId: 'blunt', priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 1 } }) });
+          chart.priceScale('blunt').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
+          band.setData(dates.map((d) => (inRun.has(d) ? { time: d as Time, value: 1, color: 'rgba(232,163,23,0.22)' } : { time: d as Time })) as SeriesDataItemTypeMap['Histogram'][]);
+        }
         const k = chart.addSeries(LineSeries, { color: '#2f7fc1', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
         k.setData(line((r) => r.k));
         chart.addSeries(LineSeries, { color: '#e8a317', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }).setData(line((r) => r.d));
@@ -374,8 +383,14 @@ export function StockCharts({
               {TITLE[p]}
               {p !== 'rel' && <DirBadge dir={dirOf(p === 'macd' ? 'macd' : p === 'kd' ? 'kd' : 'rsi')} />}
               {p === 'kd' && blunt.state && (
-                <span className="rounded bg-warn-soft px-1.5 py-0.5 text-warn" title="K 值連續 3 日以上停在極端區，此時超買/超賣訊號失效">
-                  {blunt.state} {blunt.days} 日
+                <span className="rounded bg-warn-soft px-1.5 py-0.5 text-warn" title="K 值連續 3 日以上停在極端區，此時超買、超賣訊號失效">
+                  {blunt.state}中 {blunt.days} 日
+                </span>
+              )}
+              {p === 'kd' && bluntRuns.length > 0 && (
+                <span className="inline-flex items-center gap-1 text-ink-mute" title="K 值連續 3 日以上停在 80 以上（高檔鈍化）或 20 以下（低檔鈍化）。3 日是台灣常見的說法，沒有公定標準；鈍化本身不代表轉強或轉弱。">
+                  <i className="inline-block h-2.5 w-4 rounded-sm" style={{ background: 'rgba(232,163,23,0.35)' }} aria-hidden="true" />
+                  鈍化區間
                 </span>
               )}
             </p>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bollinger, computeIndicators, ema, KD_BLUNT_DAYS, kd, kdBlunt, macd, rsi, sma, type Bar } from './indicators';
+import { bollinger, computeIndicators, ema, KD_BLUNT_DAYS, kd, kdBlunt, kdBluntRuns, macd, rsi, sma, type Bar } from './indicators';
 
 const bar = (close: number, o: Partial<Bar> = {}): Bar => ({
   date: '2026-01-01',
@@ -160,5 +160,30 @@ describe('kdBlunt(KD 高檔/低檔鈍化)', () => {
   it('門檻可調', () => {
     expect(kdBlunt([85, 90], 2).state).toBe('高檔鈍化');
     expect(KD_BLUNT_DAYS).toBe(3);
+  });
+});
+
+describe('kdBluntRuns(整段歷史的 KD 鈍化區間)', () => {
+  it('連續 3 日以上嚴格大於 80 或小於 20 才算,段內每天都在區間裡', () => {
+    const ks = [50, 85, 90, 88, 60, 10, 15, 12, 11, 50];
+    expect(kdBluntRuns(ks)).toEqual([
+      { state: '高檔鈍化', from: 1, to: 3, days: 3 },
+      { state: '低檔鈍化', from: 5, to: 8, days: 4 },
+    ]);
+  });
+  it('不足 3 日、剛好 80 或 20、缺值都會中斷', () => {
+    expect(kdBluntRuns([85, 90, 60, 85, 90, 91])).toEqual([{ state: '高檔鈍化', from: 3, to: 5, days: 3 }]);
+    expect(kdBluntRuns([85, 90, 80, 85])).toEqual([]);
+    expect(kdBluntRuns([85, 90, null, 88, 86])).toEqual([]);
+    expect(kdBluntRuns([15, 10, 20, 5, 5, 5])).toEqual([{ state: '低檔鈍化', from: 3, to: 5, days: 3 }]);
+  });
+  it('延續到最後一筆時,和 kdBlunt 的結論一致', () => {
+    const ks = [50, 60, 85, 90, 88, 92];
+    const runs = kdBluntRuns(ks);
+    expect(runs.at(-1)).toMatchObject({ state: '高檔鈍化', to: ks.length - 1, days: kdBlunt(ks).days });
+  });
+  it('空序列與全空值回傳空陣列', () => {
+    expect(kdBluntRuns([])).toEqual([]);
+    expect(kdBluntRuns([null, null, null])).toEqual([]);
   });
 });

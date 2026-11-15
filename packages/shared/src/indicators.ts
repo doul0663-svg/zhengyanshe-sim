@@ -207,3 +207,40 @@ export function kdBlunt(ks: (number | null)[], minDays = KD_BLUNT_DAYS): KdBlunt
   }
   return { state: days >= minDays ? (high ? '高檔鈍化' : '低檔鈍化') : null, days };
 }
+
+export interface KdBluntRun {
+  state: '高檔鈍化' | '低檔鈍化';
+  /** 這一段在序列裡的起訖位置(含頭含尾) */
+  from: number;
+  to: number;
+  /** 連續天數 */
+  days: number;
+}
+
+/**
+ * 找出整段歷史裡每一次 KD 鈍化:K 值連續 minDays 日以上「嚴格大於 80」或「嚴格小於 20」。
+ * 缺值(null)會中斷連續;剛好等於 80 或 20 不算。畫圖時段內每一天都標。
+ */
+export function kdBluntRuns(ks: (number | null)[], minDays = KD_BLUNT_DAYS): KdBluntRun[] {
+  const runs: KdBluntRun[] = [];
+  let start = -1;
+  let kind: 'high' | 'low' | null = null;
+  const flush = (end: number) => {
+    if (kind && start >= 0 && end - start + 1 >= minDays) runs.push({ state: kind === 'high' ? '高檔鈍化' : '低檔鈍化', from: start, to: end, days: end - start + 1 });
+    start = -1;
+    kind = null;
+  };
+  for (let i = 0; i < ks.length; i++) {
+    const k = ks[i];
+    const now: 'high' | 'low' | null = k === null || k === undefined ? null : k > 80 ? 'high' : k < 20 ? 'low' : null;
+    if (now !== kind) {
+      flush(i - 1);
+      if (now) {
+        kind = now;
+        start = i;
+      }
+    }
+  }
+  flush(ks.length - 1);
+  return runs;
+}
