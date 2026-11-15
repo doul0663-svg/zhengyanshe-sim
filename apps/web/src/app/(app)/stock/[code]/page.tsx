@@ -276,7 +276,7 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
             <CompanyProfileTab state={profile} knownCodes={knownCodes} industry={info.industry} />
           ) : (
           <>
-          {chart.data && chart.data.bars.length > 0 && <StockCharts data={chart.data} panes={['price']} liveBar={liveBar} />}
+          {chart.data && chart.data.bars.length > 0 && <StockCharts data={chart.data} panes={['price']} liveBar={liveBar} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 300 : undefined} />}
           {chart.data && <StatusStrip statuses={chart.data.statuses} onMore={() => choose('技術面')} />}
           {chart.data && chart.data.bars.length === 0 && !chart.loading && (
             <div className="card p-5 text-sm text-ink-soft">這檔還沒有歷史日 K,K 線圖需要先回補資料。</div>
@@ -292,14 +292,14 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
                   報價更新延遲：最後更新 {quote.quote_time ?? '—'}。若現在是盤中，請稍候或重新整理；收盤後會改顯示收盤價。
                 </p>
               )}
-              <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">
+              <div className="card grid grid-cols-3 gap-x-4 gap-y-3 p-4 text-sm sm:grid-cols-4 sm:gap-x-6 sm:p-5">
                 <Cell k="開盤" v={fmtPrice(official?.open ?? quote?.open)} />
                 <Cell k="最高" v={fmtPrice(official?.high ?? quote?.high)} cls="text-up" />
                 <Cell k="最低" v={fmtPrice(official?.low ?? quote?.low)} cls="text-down" />
                 <Cell k="昨收" v={fmtPrice(prevClose)} />
                 <Cell k="成交量（張）" v={fmtInt(official?.volume ?? quote?.volume)} />
-                <Cell k="漲停" v={fmtPrice(quote?.limit_up)} cls="text-up" />
-                <Cell k="跌停" v={fmtPrice(quote?.limit_down)} cls="text-down" />
+                {quote?.limit_up != null && <Cell k="漲停" v={fmtPrice(quote.limit_up)} cls="text-up" />}
+                {quote?.limit_down != null && <Cell k="跌停" v={fmtPrice(quote.limit_down)} cls="text-down" />}
                 <Cell k={official ? '資料' : '報價時間'} v={official ? `${fmtYmd(official.date)} 收盤` : (quote?.quote_time ?? '—')} />
               </div>
               {!official && quote && <OrderBook quote={quote} />}
