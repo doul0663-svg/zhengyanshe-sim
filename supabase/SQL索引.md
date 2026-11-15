@@ -1,7 +1,7 @@
 # SQL 索引(編號、中文標題、執行狀態)
 
 Supabase 的 SQL 編輯器每次貼上都會叫「Untitled query」,那是它的預設名稱,內容沒有問題。
-每一段 SQL 都在 `supabase/migrations/` 資料夾,檔案第一行是「【編號 NN】中文標題」,和下表對得起來。
+每一段 SQL 都在 `supabase/migrations/` 資料夾,檔名是「編號_中文標題.sql」(例如 `31_資料庫用量查詢.sql`),檔案第一行也是「【編號 NN】中文標題」,和下表對得起來。
 
 ## 先看這幾件事
 
