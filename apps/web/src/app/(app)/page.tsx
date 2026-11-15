@@ -9,10 +9,8 @@ import { isStale, useQuotes, type Quote } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import { useHeatmap } from '@/lib/useHeatmap';
 import { BIG_PRICE_CLASS, BigPrice, ChangeLine } from '@/components/PriceDisplay';
-import { useWatchlist } from '@/lib/useWatchlist';
 import { usePolling } from '@/lib/hooks';
 import { useIndexChart } from '@/lib/useIndexChart';
-import { WatchlistCompact, useWatchBase, useWatchBeat } from '@/components/WatchlistSection';
 
 const StockCharts = dynamic(() => import('@/components/StockCharts').then((m) => m.StockCharts), {
   ssr: false,
@@ -21,15 +19,11 @@ const StockCharts = dynamic(() => import('@/components/StockCharts').then((m) =>
 
 /** 總覽:加權指數、自選股、今日市場排行(上市股,依熱力圖資料)。 */
 export default function DashboardPage() {
-  const watch = useWatchlist();
-  const codes = watch.codes ?? [];
-  const quotes = useQuotes(['t00', ...codes]);
+  const quotes = useQuotes(['t00']);
   const heat = useHeatmap();
   const indexOfficial = useIndexOfficial();
   const indexChart = useIndexChart('spot');
-  const base = useWatchBase(codes);
 
-  useWatchBeat(codes);
 
   const nowParts = taipeiParts();
   const closedToday = !isWeekend(nowParts) && isAfterClose(nowParts);
@@ -46,9 +40,8 @@ export default function DashboardPage() {
   const md = (d: string) => fmtYmd(d);
 
   return (
-    // 電腦版(≥lg):左邊大盤 K 線、右邊自選股,排行榜橫跨整列;手機與平板維持單欄
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
-      <section className="card order-2 p-5 lg:order-none">
+    <div className="space-y-6">
+      <section className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <Link href="/taiex" className="label hover:text-brand">加權指數 · 點此看台指完整頁面<span className="hidden sm:inline">（現貨、期貨、比較）</span>→</Link>
           {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') && <span className="text-xs text-warn">報價更新延遲</span>}
@@ -72,11 +65,7 @@ export default function DashboardPage() {
         )}
       </section>
 
-      <div className="order-1 lg:order-none">
-        <WatchlistCompact watch={watch} base={base} quotes={q} closedToday={closedToday} today={nowParts.date} />
-      </div>
-
-      <div className="order-3 lg:order-none lg:col-span-2">
+      <div>
         <Rankings stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
       </div>
     </div>
