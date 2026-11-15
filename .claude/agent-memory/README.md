@@ -5,6 +5,7 @@
 |---|---|---|---|
 | design-lead | 美編與排版規劃 | sonnet | 讀、寫（僅本資料夾）、Bash（截圖） |
 | product-security | 功能構思、資料維護、安全 | sonnet | 讀、寫（僅本資料夾）、Bash、網路搜尋 |
+| improvement-scout | 改進偵察員：挑「哪裡不夠好」、與小主管來回討論 | sonnet | 讀、寫（僅本資料夾）、Bash、網路搜尋 |
 | coordinator | 小主管：溝通與記憶整理 | haiku | 讀、寫（僅本資料夾） |
 | 主 agent | Claude Code 主對話：啟動他們、核准實作、部署、回報使用者 | — | 全部 |
 
@@ -14,6 +15,7 @@
 - `DIGEST.md`：全員共用簡報（≤120 行），開工必讀。
 - `design/notes.md`、`product/notes.md`：各自筆記（整理後只留最近 10 行）。
 - `proposals/`：提案，一案一檔，≤40 行，狀態＝待審／核准／退回／完成／否決。
+- `discussion/`：偵察員與小主管的來回討論（一輪一檔，最多 2 輪）。
 - `REPORT.md`：coordinator 給主 agent 的回報（≤15 行）。
 - `archive/`：封存的舊內容，預設不讀。
 

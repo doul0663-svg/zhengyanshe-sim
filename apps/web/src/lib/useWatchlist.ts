@@ -55,6 +55,21 @@ export function useWatchlist() {
     [rows, reload],
   );
 
+  /** 直接加入一檔並指定分類(已經在清單裡就不動) */
+  const add = useCallback(
+    async (code: string, group: string | null) => {
+      if (rows?.some((r) => r.code === code)) return;
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const payload: Record<string, unknown> = { user_id: u.user.id, code };
+      if (group) payload.group_name = group;
+      const { error: err } = await supabase.from('watchlist').insert(payload);
+      if (err) setError(err.message);
+      await reload();
+    },
+    [rows, reload],
+  );
+
   const setGroup = useCallback(
     async (code: string, group: string | null) => {
       setRows((cur) => cur?.map((r) => (r.code === code ? { ...r, group_name: group } : r)) ?? cur);
@@ -100,5 +115,5 @@ export function useWatchlist() {
     [reload],
   );
 
-  return { codes, rows, groups, error, toggle, reload, setGroup, addGroup, renameGroup, removeGroup };
+  return { codes, rows, groups, error, toggle, add, reload, setGroup, addGroup, renameGroup, removeGroup };
 }

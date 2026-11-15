@@ -18,6 +18,7 @@ interface StockLite {
 /** 電腦版頁首導覽 */
 const NAV = [
   { href: '/', label: '首頁' },
+  { href: '/watchlist', label: '自選股' },
   { href: '/calendar', label: '行事曆' },
   { href: '/macro', label: '總體經濟' },
   { href: '/help', label: '說明' },
@@ -33,6 +34,7 @@ const ICONS = {
       <path d="M3 10h18M8 3v4M16 3v4" />
     </>
   ),
+  star: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z" />,
   macro: <path d="M4 20V11M10 20V4M16 20v-7M22 20H2" />,
   search: (
     <>
@@ -56,6 +58,7 @@ const Icon = ({ d }: { d: keyof typeof ICONS }) => (
 
 const BOTTOM_TABS: { href: string; label: string; icon: keyof typeof ICONS }[] = [
   { href: '/', label: '首頁', icon: 'home' },
+  { href: '/watchlist', label: '自選股', icon: 'star' },
   { href: '/calendar', label: '行事曆', icon: 'calendar' },
   { href: '/macro', label: '總經', icon: 'macro' },
 ];
@@ -138,7 +141,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
           {/* 電腦版:橫向導覽與搜尋框 */}
           <nav className="hidden gap-1 text-sm lg:order-2 lg:flex" aria-label="主要導覽">
             {links.map((n) => (
-              <Link key={n.href} href={n.href} className={`shrink-0 rounded-md px-3 py-1.5 ${isActive(n.href) ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}>
+              <Link key={n.href} href={n.href} className={`shrink-0 rounded-md px-2 py-1.5 xl:px-3 ${isActive(n.href) ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}>
                 {n.label}
               </Link>
             ))}
@@ -171,7 +174,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             <div className="hidden lg:block">
               <TextSizeControl />
             </div>
-            <span className="hidden text-ink-soft lg:inline">{displayName}</span>
+            <span className="hidden text-ink-soft xl:inline">{displayName}</span>
             <button onClick={logout} className="hidden text-ink-mute hover:text-ink lg:inline">
               登出
             </button>
@@ -181,7 +184,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
 
       {/* 手機:底部固定分頁列(拇指就能點) */}
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <ul className="mx-auto grid max-w-md grid-cols-5">
+        <ul className="mx-auto grid max-w-md grid-cols-6">
           {BOTTOM_TABS.map((t) => (
             <li key={t.href}>
               <Link href={t.href} aria-current={isActive(t.href) ? 'page' : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-caption ${isActive(t.href) ? 'font-medium text-brand' : 'text-ink-mute'}`}>

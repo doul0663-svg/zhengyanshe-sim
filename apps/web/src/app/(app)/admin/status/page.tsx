@@ -158,14 +158,18 @@ export default function StatusPage() {
           <tbody>
             {fresh.map((f) => {
               const monthly = f.label.startsWith('月營收');
-              const ok = monthly ? 62 : f.label === '最後一次即時報價' ? 3 : 3;
-              const warn = monthly ? 95 : 5;
+              const isQuote = f.label === '最後一次即時報價';
+              // 即時報價只有開著手機報價程式才會有;盤後收盤資料正常更新時,即時報價停著是正常的,不當作異常
+              const closeOk = (fresh.find((x) => x.label === '日 K 與技術指標')?.ageDays ?? 99) <= 5;
+              const quoteIdle = isQuote && closeOk;
+              const ok = monthly ? 62 : quoteIdle ? 99999 : 3;
+              const warn = monthly ? 95 : quoteIdle ? 99999 : 5;
               return (
                 <tr key={f.label} className="border-b border-line/60 align-top">
-                  <td className="py-2">{dot(f.ageDays, ok, warn)} {f.label}</td>
+                  <td className="py-2">{quoteIdle ? '⚪' : dot(f.ageDays, ok, warn)} {f.label}</td>
                   <td className="num">{f.value ?? '—'}</td>
-                  <td className={`num ${tone(f.ageDays, ok, warn)}`}>{f.ageDays === null ? '沒有資料' : monthly ? `${Math.round(f.ageDays / 30)} 個月` : f.ageDays === 0 ? '今天' : `${f.ageDays} 天`}</td>
-                  <td className="hidden text-xs text-ink-mute md:table-cell">{f.note}</td>
+                  <td className={`num ${quoteIdle ? 'text-ink-mute' : tone(f.ageDays, ok, warn)}`}>{f.ageDays === null ? (quoteIdle ? '未開啟' : '沒有資料') : monthly ? `${Math.round(f.ageDays / 30)} 個月` : f.ageDays === 0 ? '今天' : `${f.ageDays} 天`}</td>
+                  <td className="hidden text-xs text-ink-mute md:table-cell">{quoteIdle ? '沒有開手機報價程式時不會有即時報價；盤後的收盤資料已正常更新，所以這是正常的' : f.note}</td>
                 </tr>
               );
             })}
