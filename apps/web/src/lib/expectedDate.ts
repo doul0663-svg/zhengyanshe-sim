@@ -10,6 +10,8 @@ const isWeekend = (date: string) => [0, 6].includes(new Date(`${date}T00:00:00Z`
 
 // 台股:週末與休市日(國定假日、颱風假)都不算交易日
 const isTwNonTradingDate = (date: string) => isWeekend(date) || isMarketClosed(date);
+/** 這一天台股有沒有開市(週末、國定假日、颱風假都算休市) */
+export const isTwTradingDate = (date: string) => !isTwNonTradingDate(date);
 const lastTwTradingDayOnOrBefore = (date: string) => {
   let d = date;
   while (isTwNonTradingDate(d)) d = shift(d, -1);

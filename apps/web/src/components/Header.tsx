@@ -133,16 +133,16 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
 
   return (
     <>
-      <header className="z-20 border-b border-line bg-surface/95 backdrop-blur lg:sticky lg:top-0">
+      <header className="hdr-dark z-20 border-b-[3px] border-double border-[#e3b25a] lg:sticky lg:top-0">
         <div className="mx-auto flex max-w-6xl items-center gap-x-4 gap-y-2 px-4 py-2 xl:gap-x-6 lg:flex-wrap lg:py-2.5">
-          <Link href="/" className="font-serif text-lg font-bold text-brand lg:order-1">
+          <Link href="/" className="font-serif text-lg font-bold tracking-wider text-white lg:order-1">
             {APP_NAME}
           </Link>
 
           {/* 電腦版:橫向導覽與搜尋框 */}
           <nav className="hidden gap-1 text-sm lg:order-2 lg:flex" aria-label="主要導覽">
             {links.map((n) => (
-              <Link key={n.href} href={n.href} className={`shrink-0 rounded-md px-2 py-1.5 xl:px-3 ${isActive(n.href) ? 'bg-paper font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}>
+              <Link key={n.href} href={n.href} className={`shrink-0 border-b-2 px-2 py-1.5 xl:px-3 ${isActive(n.href) ? 'border-[#e3b25a] font-bold text-white' : 'border-transparent text-ink-soft hover:text-white'}`}>
                 {n.label}
               </Link>
             ))}
@@ -189,7 +189,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
       </header>
 
       {/* 手機:底部固定分頁列(拇指就能點) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur lg:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav className="hdr-dark fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-double border-[#e3b25a] lg:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <ul className="mx-auto grid max-w-md grid-cols-6">
           {BOTTOM_TABS.map((t) => (
             <li key={t.href}>

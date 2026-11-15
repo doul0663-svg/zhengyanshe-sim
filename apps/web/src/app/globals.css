@@ -54,6 +54,15 @@
 }
 
 @layer components {
+  /* 報頭與手機底部列:深藍底。區域內改用深色變數,裡面的按鈕、輸入框、文字自動變成淺色 */
+  .hdr-dark {
+    --ink: 231 236 244; --ink-soft: 174 187 208; --ink-mute: 143 160 186; --ink-faint: 120 136 160;
+    --paper: 24 42 70; --surface: 20 36 62; --sunken: 16 30 52;
+    --line: 52 72 104; --line-strong: 78 100 136; --line-soft: 40 58 88;
+    --brand: 120 170 235; --brand-soft: 24 42 72;
+    background: #0b182c;
+    color: rgb(var(--ink));
+  }
   /* ===== 基礎元件(舊名稱保留,內部改用新 token,全站自動生效) ===== */
   .card {
     @apply rounded-lg border border-line bg-surface shadow-card;
