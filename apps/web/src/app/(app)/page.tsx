@@ -102,7 +102,7 @@ export default function DashboardPage() {
 
           {indexChart.data && (
             <div className="mt-4 border-t border-line-soft pt-3">
-              <StockCharts data={indexChart.data} panes={['price']} />
+              <StockCharts data={indexChart.data} panes={['price']} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 300 : undefined} />
               <p className="mt-2 text-right text-body-sm">
                 <Link href="/taiex" className="text-brand hover:underline">看台指完整頁面：技術指標、期貨日夜盤、期現貨基差 →</Link>
               </p>

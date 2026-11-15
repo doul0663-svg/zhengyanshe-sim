@@ -79,6 +79,7 @@ export function StockCharts({
   onPickDate,
   indexClose,
   liveBar,
+  priceHeight,
 }: {
   data: ChartData;
   panes: Pane[];
@@ -93,6 +94,8 @@ export function StockCharts({
   indexClose?: (number | null)[] | null;
   /** 盤中即時組出的「今天這根」K 棒;有值時最新一根會跟著報價跳動(不重建圖表,縮放與位置不變) */
   liveBar?: Bar | null;
+  /** 價格圖的高度(像素);沒給就用預設 500。手機首頁用較矮的圖,好讓下面的排行早點出現 */
+  priceHeight?: number;
 }) {
   const [hoverDate, setHoverDate] = useState<string | null>(null);
   const pickRef = useRef(onPickDate);
@@ -155,7 +158,7 @@ export function StockCharts({
     for (const pane of paneList) {
       const el = refs.current[pane];
       if (!el) continue;
-      const chart = base(el, HEIGHT[pane]);
+      const chart = base(el, pane === 'price' && priceHeight ? priceHeight : HEIGHT[pane]);
       charts.push(chart);
 
       // 已放大到上限還繼續往前滾:直接擋掉,否則圖表會在極限處一邊停住一邊緩慢漂移
@@ -377,7 +380,7 @@ export function StockCharts({
               )}
             </p>
           )}
-          <div ref={(el) => { refs.current[p] = el; }} style={{ height: full ? (panes.length === 1 ? 'calc(100vh - 120px)' : FULL_HEIGHT[p]) : HEIGHT[p] }} />
+          <div ref={(el) => { refs.current[p] = el; }} style={{ height: full ? (panes.length === 1 ? 'calc(100vh - 120px)' : FULL_HEIGHT[p]) : p === 'price' && priceHeight ? priceHeight : HEIGHT[p] }} />
         </div>
       ))}
     </div>
