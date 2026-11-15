@@ -132,12 +132,12 @@ function RevenueSection({ data }: { data: FundamentalData }) {
     <section className="space-y-3">
       <h2 className="text-lg font-bold">月營收</h2>
       <RevenueChart data={data} />
-      <div className="card overflow-x-auto p-5">
-        <table className="w-full min-w-[420px] text-sm">
+      <div className="card p-4 sm:p-5">
+        <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">月份</th>
-              <th className="text-right font-normal">營收（億元）</th>
+              <th className="text-right font-normal">營收（億）</th>
               <th className="text-right font-normal">年增率</th>
               <th className="text-right font-normal">月增率</th>
             </tr>
@@ -163,12 +163,12 @@ function EpsSection({ data }: { data: FundamentalData }) {
   return (
     <section className="card p-5">
       <h2 className="text-lg font-bold">最新財報 EPS</h2>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[360px] text-sm">
+      <div className="mt-3">
+        <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">財報</th>
-              <th className="text-right font-normal">累計 EPS（年初至該季）</th>
+              <th className="text-right font-normal">累計 EPS</th>
               <th className="text-right font-normal">單季 EPS</th>
             </tr>
           </thead>
@@ -177,13 +177,13 @@ function EpsSection({ data }: { data: FundamentalData }) {
               <tr key={e.yearQuarter} className="border-b border-line/60">
                 <td className="num py-2">{e.yearQuarter}</td>
                 <td className="num text-right">{e.epsYtd === null ? '—' : fmtPrice(e.epsYtd)}</td>
-                <td className="num text-right">{e.eps === null ? '—（缺上一季資料）' : fmtPrice(e.eps)}</td>
+                <td className="num text-right">{e.eps === null ? '—' : fmtPrice(e.eps)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-ink-mute">證交所的損益表給的是累計 EPS;單季 EPS = 本季累計 − 上一季累計，需要累積到上一季的資料才算得出來。</p>
+      <p className="mt-2 text-xs text-ink-mute">累計 EPS 是年初到該季的合計（證交所損益表的給法）；單季 EPS ＝ 本季累計 − 上一季累計，缺上一季資料時算不出來，顯示「—」。</p>
     </section>
   );
 }
