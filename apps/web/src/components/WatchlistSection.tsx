@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { limitState } from '@zys/shared';
-import { fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } from '@/lib/format';
+import { fmtYmd, fmtInt, fmtPct, fmtPrice, fmtSigned, limitChip, trendColor } from '@/lib/format';
 import type { Quote } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
 import type { useWatchlist } from '@/lib/useWatchlist';
@@ -16,6 +16,28 @@ export interface Base {
   volume: number | null;
 }
 
+
+/** 這份自選股現在顯示的是「即時價」還是「收盤價」:說清楚,新手才不會把收盤價當成現在的價格 */
+export function quoteSourceLabel(codes: string[], base: Map<string, Base>, quotes: Map<string, Quote> | undefined, closedToday: boolean, today: string): { text: string; live: boolean } | null {
+  if (codes.length === 0) return null;
+  const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false });
+  let liveAt = null as string | null;
+  let staleAt = null as string | null;
+  let closeDate = null as string | null;
+  for (const code of codes) {
+    const b = base.get(code);
+    const q = quotes?.get(code);
+    const official = closedToday && b?.date === today && b.close !== null;
+    if (!official && q?.price != null) {
+      const fresh = Date.now() - new Date(q.updated_at).getTime() <= 10 * 60_000;
+      if (fresh) liveAt = !liveAt || q.updated_at > liveAt ? q.updated_at : liveAt;
+      else staleAt = !staleAt || q.updated_at > staleAt ? q.updated_at : staleAt;
+    } else if (b?.date && (!closeDate || b.date > closeDate)) closeDate = b.date;
+  }
+  if (liveAt) return { text: `即時價（${hhmm(liveAt)} 更新）${staleAt || closeDate ? '；沒有即時報價的股票顯示最近收盤價' : ''}`, live: true };
+  if (staleAt) return { text: `報價程式未開啟，顯示最後一筆報價（${hhmm(staleAt)}）`, live: false };
+  return closeDate ? { text: `收盤價 ${fmtYmd(closeDate)}`, live: false } : null;
+}
 
 /** 告訴報價引擎「有人在看這些股票」,它才會抓這些股票的即時報價(個股頁也是同樣做法) */
 export function useWatchBeat(codes: string[]) {
@@ -239,7 +261,15 @@ export function WatchlistSection({ watch, base, quotes, closedToday, today }: { 
           ))}
         </div>
       )}
-      <p className="mt-3 text-xs text-ink-mute">盤中有手機報價程式在跑時顯示即時價；其他時間顯示最近一個交易日的收盤資料。</p>
+      {(() => {
+        const src = quoteSourceLabel(rows.map((r) => r.code), base, quotes, closedToday, today);
+        return (
+          <p className="mt-3 text-body-sm text-ink-mute">
+            {src && <span className={`mr-2 font-medium ${src.live ? 'text-down' : 'text-ink-soft'}`}>目前顯示：{src.text}</span>}
+            盤中有手機報價程式在跑時才有即時價，其他時間顯示最近一個交易日的收盤價。
+          </p>
+        );
+      })()}
     </section>
   );
 }
@@ -273,6 +303,11 @@ export function WatchlistCompact({ watch, base, quotes, closedToday, today }: { 
           </Link>
         </div>
       ) : (
+        <>
+        {(() => {
+          const src = quoteSourceLabel(rows.map((r) => r.code), base, quotes, closedToday, today);
+          return src ? <p className={`-mt-1 mb-2 text-caption ${src.live ? 'text-down' : 'text-ink-mute'}`}>{src.text}</p> : null;
+        })()}
         <ul className="divide-y divide-line-soft">
           {shown.map((r) => {
             const b = base.get(r.code);
@@ -298,6 +333,7 @@ export function WatchlistCompact({ watch, base, quotes, closedToday, today }: { 
             );
           })}
         </ul>
+        </>
       )}
     </section>
   );

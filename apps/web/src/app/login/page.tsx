@@ -12,7 +12,7 @@ const POINTS = ['由大盤到產業再到個股，一步步學會解讀市場', 
 
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -29,6 +29,13 @@ export default function LoginPage() {
     setError(null);
     setNotice(null);
 
+    if (mode === 'forgot') {
+      // 不論這個 Email 有沒有註冊,回應都一樣,避免被拿來探測誰有帳號
+      await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/login/reset` });
+      setNotice('如果這個 Email 已註冊，重設密碼的信會在幾分鐘內寄到。沒收到請先看垃圾信件匣，仍然沒有再找社團幹部。');
+      setBusy(false);
+      return;
+    }
     if (mode === 'login') {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setError(translate(error.message));
@@ -72,7 +79,7 @@ export default function LoginPage() {
 
         <section className="md:w-1/2">
           <form onSubmit={submit} className="mx-auto max-w-md overflow-hidden rounded-xl bg-surface text-ink shadow-pop">
-            <div className="flex border-b border-line text-sm" role="tablist">
+            <div className={`flex border-b border-line text-sm ${mode === 'forgot' ? 'hidden' : ''}`} role="tablist">
               {(['login', 'register'] as const).map((m) => (
                 <button
                   key={m}
@@ -107,22 +114,39 @@ export default function LoginPage() {
               <Field label="Email">
                 <input className={`input ${error ? 'input-error' : ''}`} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </Field>
+              {mode !== 'forgot' && (
               <Field label="密碼" hint={mode === 'register' ? '至少 6 個字元' : undefined}>
-                <div className="relative">
-                  <input
-                    className={`input pr-14 ${error ? 'input-error' : ''}`}
-                    type={showPw ? 'text' : 'password'}
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute inset-y-0 right-0 px-3 text-body-sm text-ink-mute hover:text-brand" aria-label={showPw ? '隱藏密碼' : '顯示密碼'}>
-                    {showPw ? '隱藏' : '顯示'}
+                  <div className="relative">
+                    <input
+                      className={`input pr-14 ${error ? 'input-error' : ''}`}
+                      type={showPw ? 'text' : 'password'}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <button type="button" onClick={() => setShowPw((v) => !v)} className="absolute inset-y-0 right-0 px-3 text-body-sm text-ink-mute hover:text-brand" aria-label={showPw ? '隱藏密碼' : '顯示密碼'}>
+                      {showPw ? '隱藏' : '顯示'}
+                    </button>
+                  </div>
+                </Field>
+              )}
+              {mode === 'login' && (
+                <button type="button" onClick={() => { setMode('forgot'); setError(null); setNotice(null); }} className="-mt-2 text-body-sm text-brand hover:underline">
+                  忘記密碼？
+                </button>
+              )}
+              {mode === 'forgot' && (
+                <div className="space-y-1">
+                  <p className="text-body font-medium">重設密碼</p>
+                  <p className="text-body-sm text-ink-mute">輸入註冊時的 Email，我們會寄一封重設密碼的信給你。</p>
+                  <button type="button" onClick={() => { setMode('login'); setError(null); setNotice(null); }} className="text-body-sm text-brand hover:underline">
+                    ← 回登入
                   </button>
                 </div>
-              </Field>
+              )}
+
               {error && (
                 <p role="alert" className="alert-danger">
                   {error}
@@ -140,7 +164,7 @@ export default function LoginPage() {
                     <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                   </svg>
                 )}
-                {busy ? '處理中' : mode === 'login' ? '登入' : '建立帳號'}
+                {busy ? '處理中' : mode === 'login' ? '登入' : mode === 'forgot' ? '寄送重設信' : '建立帳號'}
               </button>
             </div>
           </form>

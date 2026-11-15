@@ -96,6 +96,7 @@ export function DataCard({
     <p className="flex flex-wrap items-center gap-2 text-caption text-ink-mute">
       {dataDate ? <span>資料日 {fmtYmd(dataDate)}</span> : <span>尚無資料</span>}
       {stale && <span className="chip-warn">尚未更新：停在 {md(dataDate!)}</span>}
+      {stale && <span className="text-ink-mute">可向幹部反應</span>}
       {updated && <span>更新於 {updated}</span>}
     </p>
   );

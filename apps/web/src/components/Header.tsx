@@ -9,6 +9,7 @@ import { APP_NAME } from '@/lib/brand';
 import { InstallButton } from './InstallButton';
 import { TextSizeControl } from './TextSizeControl';
 import { ThemeButton, ThemeSegmented } from './ThemeToggle';
+import { AdminHealthDot } from './AdminHealthDot';
 
 interface StockLite {
   code: string;
@@ -168,6 +169,11 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
 
           <div className="ml-auto flex items-center gap-2 text-sm lg:order-4 lg:ml-0 lg:gap-3">
             <InstallButton />
+            {isAdmin && (
+              <div className="hidden lg:block">
+                <AdminHealthDot />
+              </div>
+            )}
             <div className="hidden lg:block">
               <ThemeButton />
             </div>

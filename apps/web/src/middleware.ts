@@ -25,12 +25,14 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const isLogin = request.nextUrl.pathname.startsWith('/login');
+  // 重設密碼頁:信裡的連結會讓使用者變成已登入,不能被導回首頁,否則沒機會設定新密碼
+  const isReset = request.nextUrl.pathname.startsWith('/login/reset');
   if (!user && !isLogin) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return NextResponse.redirect(url);
   }
-  if (user && isLogin) {
+  if (user && isLogin && !isReset) {
     const url = request.nextUrl.clone();
     url.pathname = '/';
     return NextResponse.redirect(url);

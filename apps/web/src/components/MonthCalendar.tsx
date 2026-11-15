@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { supabase } from '@/lib/supabase/client';
 
 interface Ev {
@@ -183,6 +183,17 @@ export function MonthCalendar() {
     return m;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events, sel, ym.y, ym.m]);
+
+  // 第一次載入時,今天沒有事件就自動選到之後最近一個有事件的日子(只做一次,之後尊重使用者自己點的日子)
+  const autoPicked = useRef(false);
+  useEffect(() => {
+    if (autoPicked.current || events === null) return;
+    autoPicked.current = true;
+    if ((byDay.get(todayStr)?.length ?? 0) > 0) return;
+    const next = [...byDay.keys()].filter((d) => d >= todayStr).sort()[0];
+    if (next) setDay(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [events, byDay]);
 
   const shift = (d: number) => setYm((v) => {
     const t = new Date(Date.UTC(v.y, v.m - 1 + d, 1));

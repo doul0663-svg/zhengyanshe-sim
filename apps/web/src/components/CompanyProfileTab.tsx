@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase/client';
 import type { useCompanyProfile } from '@/lib/useCompanyProfile';
 import { CompanyProfileView } from './CompanyProfileView';
 
@@ -11,6 +13,14 @@ type State = ReturnType<typeof useCompanyProfile>;
  */
 export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCodes: Set<string>; industry?: string | null }) {
   const { basic, profile, subs, parents, market, loading, requested, error, request } = state;
+  // 已整理幾家由資料庫現算,不寫死,才不會過時
+  const [done, setDone] = useState<number | null>(null);
+  useEffect(() => {
+    supabase
+      .from('company_profile')
+      .select('stock_id', { count: 'exact', head: true })
+      .then(({ count }) => setDone(count ?? null));
+  }, []);
   if (loading) return <div className="card h-64 skeleton" />;
 
   if (!basic && !profile) {
@@ -31,7 +41,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
       {!profile && (
         <div className="card p-6 text-body leading-7 text-ink-soft">
           <h2 className="mb-2 text-lg font-bold text-ink">詳細資料尚未建立</h2>
-          這家公司還沒有「子公司與轉投資、產業地位與核心產品」的整理。按下「申請建立」，我們會依申請人數排序，每週處理。
+          這家公司還沒有「子公司與轉投資、產業地位與核心產品」的整理。按下「申請建立」，幹部會參考申請人數安排處理順序，處理時間不一定。{done !== null && <>目前社團已整理 {done} 家。</>}
           <div className="mt-3">
             <button onClick={request} disabled={requested} className="btn-primary disabled:opacity-60">
               {requested ? '已送出申請' : '申請建立'}
