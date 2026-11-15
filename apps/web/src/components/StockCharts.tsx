@@ -378,8 +378,8 @@ export function StockCharts({
           {p === 'price' ? (
             <Legend items={[['MA5', COLORS.ma5], ['MA10', COLORS.ma10], ['MA20', COLORS.ma20], ['MA60', COLORS.ma60], ...(showBollinger ? ([['布林通道', COLORS.bb]] as [string, string][]) : []), ...(indexClose ? ([['加權指數（左側刻度）', chartTheme().slate]] as [string, string][]) : [])]} />
           ) : (
-            <p className="flex items-center gap-2 px-3 pt-2 text-xs text-ink-mute">
-              {TITLE[p]}
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pt-2 text-xs text-ink-mute [&>*]:whitespace-nowrap">
+              <span>{TITLE[p]}</span>
               {p !== 'rel' && <DirBadge dir={dirOf(p === 'macd' ? 'macd' : p === 'kd' ? 'kd' : 'rsi')} />}
               {p === 'kd' && blunt.state && (
                 <span className="rounded bg-warn-soft px-1.5 py-0.5 text-warn" title="K 值連續 3 日以上停在極端區，此時超買、超賣訊號失效">
