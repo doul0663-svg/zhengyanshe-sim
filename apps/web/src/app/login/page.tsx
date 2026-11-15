@@ -111,6 +111,12 @@ export default function LoginPage() {
                   </Field>
                 </>
               )}
+              {mode === 'forgot' && (
+                <div className="space-y-1">
+                  <p className="text-body font-medium">重設密碼</p>
+                  <p className="text-body-sm text-ink-mute">輸入註冊時的 Email，我們會寄一封重設密碼的信給你。</p>
+                </div>
+              )}
               <Field label="Email">
                 <input className={`input ${error ? 'input-error' : ''}`} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </Field>
@@ -138,13 +144,9 @@ export default function LoginPage() {
                 </button>
               )}
               {mode === 'forgot' && (
-                <div className="space-y-1">
-                  <p className="text-body font-medium">重設密碼</p>
-                  <p className="text-body-sm text-ink-mute">輸入註冊時的 Email，我們會寄一封重設密碼的信給你。</p>
-                  <button type="button" onClick={() => { setMode('login'); setError(null); setNotice(null); }} className="text-body-sm text-brand hover:underline">
-                    ← 回登入
-                  </button>
-                </div>
+                <button type="button" onClick={() => { setMode('login'); setError(null); setNotice(null); }} className="text-body-sm text-brand hover:underline">
+                  ← 回登入
+                </button>
               )}
 
               {error && (

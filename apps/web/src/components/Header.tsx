@@ -148,7 +148,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             ))}
           </nav>
 
-          <div ref={boxRef} className="relative hidden w-44 lg:order-3 xl:w-72 lg:ml-auto lg:block">
+          <div ref={boxRef} className="relative hidden w-44 lg:order-3 xl:w-56 2xl:w-72 lg:ml-auto lg:block">
             <input
               className="input !py-2"
               placeholder="搜尋股票代號或名稱"
@@ -180,7 +180,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             <div className="hidden lg:block">
               <TextSizeControl />
             </div>
-            <span className="hidden text-ink-soft xl:inline">{displayName}</span>
+            <span className="hidden text-ink-soft 2xl:inline">{displayName}</span>
             <button onClick={logout} className="hidden text-ink-mute hover:text-ink lg:inline">
               登出
             </button>

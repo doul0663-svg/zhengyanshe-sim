@@ -97,7 +97,7 @@ export default function FeedbackPage() {
               role="radio"
               aria-checked={category === k}
               onClick={() => setCategory(k)}
-              className={`min-h-11 rounded-md border px-3 py-2 text-left text-body-sm transition-colors ${category === k ? 'border-brand bg-brand-soft font-medium text-brand' : 'border-line-strong bg-surface text-ink-soft hover:border-brand'}`}
+              className={`flex min-h-14 items-center rounded-md border px-3 py-2 text-left text-body-sm transition-colors ${category === k ? 'border-brand bg-brand-soft font-medium text-brand' : 'border-line-strong bg-surface text-ink-soft hover:border-brand'}`}
             >
               {v}
             </button>

@@ -72,7 +72,7 @@ export default function TaiexPage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-ink-mute">台灣指數：加權指數（現貨）與台指期</p>
-          <h1 className="text-3xl font-bold">{mode === 'compare' ? '台指：加權指數與台指期比較' : `台指：${INDEX_KIND_LABEL[kind]}`}</h1>
+          <h1 className="text-3xl font-bold">{mode === 'compare' ? '現貨與期貨比較' : INDEX_KIND_LABEL[kind]}</h1>
         </div>
         {mode !== 'compare' && last && (
           <div className="text-left sm:text-right">
@@ -87,9 +87,9 @@ export default function TaiexPage() {
         )}
       </header>
 
-      <div className="flex flex-wrap gap-1" role="tablist" aria-label="現貨與期貨">
+      <div className="segmented flex w-full sm:inline-flex sm:w-auto" role="tablist" aria-label="現貨與期貨">
         {MODES.map((m) => (
-          <button key={m.key} role="tab" aria-selected={mode === m.key} onClick={() => pick(m.key)} className={`rounded-md border px-4 py-1.5 text-sm font-medium ${mode === m.key ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-soft hover:bg-paper'}`}>
+          <button key={m.key} role="tab" aria-selected={mode === m.key} onClick={() => pick(m.key)} className="flex-1 whitespace-nowrap px-2 sm:flex-none sm:px-6">
             {m.label}
           </button>
         ))}

@@ -65,18 +65,18 @@ export function CompanyProfileView({
       {basic && (
         <Section title="公司基本資料" hint="證交所、櫃買中心公開資料，每週同步">
           {self && (
-            <div className="grid grid-cols-3 gap-4 rounded-md bg-paper px-4 py-3">
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 rounded-md bg-paper px-4 py-3">
               <div>
                 <p className="label">最新收盤價</p>
-                <p className="num mt-0.5 text-lg font-medium">{self.close != null ? fmtPrice(self.close) : '—'}</p>
+                <p className="num mt-0.5 whitespace-nowrap text-base font-medium sm:text-lg">{self.close != null ? fmtPrice(self.close) : '—'}</p>
               </div>
               <div>
                 <p className="label">較前日</p>
-                <p className={`num mt-0.5 text-lg font-medium ${trendColor(self.pct)}`}>{self.pct != null ? fmtPct(self.pct) : '—'}</p>
+                <p className={`num mt-0.5 whitespace-nowrap text-base font-medium sm:text-lg ${trendColor(self.pct)}`}>{self.pct != null ? fmtPct(self.pct) : '—'}</p>
               </div>
               <div>
                 <p className="label">市值</p>
-                <p className="num mt-0.5 text-lg font-medium">{capText(self.cap)}</p>
+                <p className="num mt-0.5 whitespace-nowrap text-base font-medium sm:text-lg">{capText(self.cap)}</p>
               </div>
             </div>
           )}

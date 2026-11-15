@@ -196,14 +196,14 @@ export function WatchlistSection({ watch, base, quotes, closedToday, today }: { 
                 <p className="rounded-md bg-paper px-3 py-2 text-xs text-ink-mute">這個分類還沒有股票。在其他分類的股票右邊，用下拉選單把它換到這裡。</p>
               ) : (
                 <div className="scroll-x">
-                  <table className="w-full min-w-[640px] text-sm">
+                  <table className="w-full text-sm sm:min-w-[640px]">
                     <thead>
                       <tr className="border-b border-line text-left text-xs text-ink-mute">
                         <th className="py-2 font-normal">股票</th>
                         <th className="text-right font-normal">現價</th>
-                        <th className="text-right font-normal">漲跌</th>
+                        <th className="hidden text-right font-normal sm:table-cell">漲跌</th>
                         <th className="text-right font-normal">漲跌幅</th>
-                        <th className="text-right font-normal">成交量（張）</th>
+                        <th className="hidden text-right font-normal sm:table-cell">成交量（張）</th>
                         <th className="pl-3 font-normal">分類</th>
                         <th className="w-8" />
                       </tr>
@@ -232,9 +232,9 @@ export function WatchlistSection({ watch, base, quotes, closedToday, today }: { 
                                 {fmtPrice(price)}
                               </span>
                             </td>
-                            <td className={`num text-right ${trendColor(change)}`}>{fmtSigned(change)}</td>
+                            <td className={`num hidden text-right sm:table-cell ${trendColor(change)}`}>{fmtSigned(change)}</td>
                             <td className={`num text-right ${trendColor(change)}`}>{change !== null && prev ? fmtPct((change / prev) * 100) : '—'}</td>
-                            <td className="num text-right">{fmtInt(useLive ? live!.volume : b?.volume)}</td>
+                            <td className="num hidden text-right sm:table-cell">{fmtInt(useLive ? live!.volume : b?.volume)}</td>
                             <td className="pl-3">
                               <select value={watch.groups.includes(cur) ? cur : ''} onChange={(e) => watch.setGroup(code, e.target.value || null)} className="rounded border border-line bg-surface px-1.5 py-0.5 text-xs" aria-label="分類">
                                 <option value="">未分類</option>
