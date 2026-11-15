@@ -8,6 +8,7 @@ import { runEarningsCalendar } from './earnings-calendar';
 import { runDayTradeSblUpdate } from './daytrade-sbl';
 import { runDividendsUpdate } from './dividends';
 import { runMarketMarginUpdate } from './market-margin';
+import { runNewListings } from './new-listings';
 import { runHoldersDrip } from './holders-drip';
 import { runTdccUpdate } from './tdcc';
 import { runMarketFlowsUpdate } from './market-flows';
@@ -213,6 +214,16 @@ const JOBS: Record<string, Job> = {
     run: async () => {
       const r = await runTreasuryUpdate();
       return { ready: true, message: `${r.rows} 筆,最新 ${r.latest ?? '—'}` };
+    },
+  },
+  'new-listings': {
+    log: 'new_listings',
+    tradingDayOnly: false,
+    always: true,
+    run: async () => {
+      const r = await runNewListings();
+      if (r.failed.length > 0) throw new Error(`新增失敗：${r.failed.join('、')}${r.added.length ? `（已新增 ${r.added.join('、')}）` : ''}`);
+      return { ready: true, message: r.added.length ? `新增 ${r.added.join('、')}` : '沒有新上市上櫃公司' };
     },
   },
   'company-basic': {

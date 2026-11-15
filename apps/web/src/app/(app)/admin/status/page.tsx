@@ -32,6 +32,7 @@ const JOB_LABEL: Record<string, string> = {
   valuation_daily: '本益比等估值',
   monthly_fundamentals: '月營收與 EPS（每月）',
   company_basic: '公司基本資料（每週）',
+  new_listings: '新上市上櫃自動加入（每晚）',
   market_heatmap: '市場熱力圖',
   earnings_calendar: '財報與營收行事曆',
   treasury_daily: '美國公債殖利率',

@@ -22,6 +22,6 @@ jobs:
   run:
     uses: ./.github/workflows/_job.yml
     with:
-      jobs: extended
+      jobs: new-listings extended
       final: ${{ github.event.schedule == '20 16 * * 1-5' && 'extended' || '' }}
     secrets: inherit
