@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { changePct, isAfterClose, isWeekend, limitState, taipeiParts, type HeatStock } from '@zys/shared';
-import { fmtYmd, fmtPct, fmtPrice, trendColor } from '@/lib/format';
+import { fmtYmd, fmtPct, fmtPrice, limitChip, trendColor } from '@/lib/format';
 import { isTwTradingDate } from '@/lib/expectedDate';
 import { isStale, useQuotes, usePolling } from '@/lib/hooks';
 import { supabase } from '@/lib/supabase/client';
@@ -176,9 +176,8 @@ function RankPanel({ stocks, date, loading }: { stocks: HeatStock[] | undefined;
                 </span>
                 <span className="num text-right text-body-sm">
                   <span className="mr-2 text-ink-soft">{tab === 'value' ? `${(r.value / 1e8).toFixed(0)} 億` : fmtPrice(r.close)}</span>
-                  <span className={`font-medium ${trendColor(r.pct)}`}>
+                  <span className={`font-medium ${r.limit ? limitChip(r.limit) : trendColor(r.pct)}`} title={r.limit === 'up' ? '漲停' : r.limit === 'down' ? '跌停' : undefined}>
                     {r.pct > 0 ? '▲' : r.pct < 0 ? '▼' : ''} {fmtPct(r.pct).replace(/^[+−]/, '')}
-                    {r.limit && <span className="ml-1 text-caption font-normal">{r.limit === 'up' ? '漲停' : '跌停'}</span>}
                   </span>
                 </span>
               </Link>

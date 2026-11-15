@@ -33,15 +33,15 @@ export function roundUpToTick(price: number): number {
   return fromCents(Math.ceil(toCents(price) / tick) * tick);
 }
 
-/** 漲停價:昨收 ×1.1,依升降單位向下取整。 */
+/** 漲停價:昨收 ×1.1,依升降單位向下取整。(先以「分」無條件捨去,不能四捨五入,否則 45.045 會被進位成 45.05 而超過真正的漲停價 45.00) */
 export function limitUpPrice(prevClose: number): number {
-  const raw = Math.round(toCents(prevClose) * (1 + TRADING_CONFIG.limitPct)) / 100;
+  const raw = Math.floor(toCents(prevClose) * (1 + TRADING_CONFIG.limitPct) + 1e-9) / 100;
   return roundDownToTick(raw);
 }
 
-/** 跌停價:昨收 ×0.9,依升降單位向上取整。 */
+/** 跌停價:昨收 ×0.9,依升降單位向上取整。(先以「分」無條件進位,理由同漲停價) */
 export function limitDownPrice(prevClose: number): number {
-  const raw = Math.round(toCents(prevClose) * (1 - TRADING_CONFIG.limitPct)) / 100;
+  const raw = Math.ceil(toCents(prevClose) * (1 - TRADING_CONFIG.limitPct) - 1e-9) / 100;
   return roundUpToTick(raw);
 }
 

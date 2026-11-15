@@ -148,7 +148,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             ))}
           </nav>
 
-          <div ref={boxRef} className="relative hidden w-44 lg:order-3 xl:w-56 2xl:w-72 lg:ml-auto lg:block">
+          <div ref={boxRef} className="relative hidden w-44 lg:order-3 xl:w-56 2xl:w-72 lg:mx-auto lg:block">
             <input
               className="input !py-2"
               placeholder="搜尋股票代號或名稱"

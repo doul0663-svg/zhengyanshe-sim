@@ -81,3 +81,10 @@ describe('limitState', () => {
     expect(limitState(10, 0)).toBeNull();
   });
 });
+
+describe('漲跌停價不可先四捨五入(2026 11/13 沛爾生醫案例)', () => {
+  it('昨收 40.95:漲停 45.00(40.95×1.1=45.045,向下取整到 0.05)、跌停 36.90', () => {
+    expect(limitUpPrice(40.95)).toBe(45);
+    expect(limitDownPrice(40.95)).toBe(36.9);
+  });
+});
