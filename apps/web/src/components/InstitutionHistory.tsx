@@ -27,6 +27,7 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
   const vol = recent.reduce((a, r) => a + (volume.get(r.date) ?? 0), 0);
   const entities: [string, 'foreign' | 'trust' | 'dealer'][] = [['外資', 'foreign'], ['投信', 'trust'], ['自營商', 'dealer']];
   const list = [...withInst].slice(-SCROLL_DAYS).reverse();
+  const totalN = recent.reduce((a, r) => a + total(r), 0);
   const share = (n: number) => (vol > 0 ? `${fmtSigned((n / vol) * 100, 1)}%` : '—');
 
   return (
@@ -44,14 +45,35 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
 
       <div>
         <p className="mb-2 text-body-sm leading-5 text-ink-mute">近 {recent.length} 個交易日累計（單位：張，紅為買超、綠為賣超）；占成交量 = 該法人累計買賣超 ÷ 同期成交量，看是誰在主導。</p>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[...entities.map(([name, k]) => ({ name, n: sum(recent, k) })), { name: '三大法人合計', n: recent.reduce((a, r) => a + total(r), 0) }].map((e) => (
-            <div key={e.name} className="rounded-md bg-paper px-4 py-3">
-              <p className="label">{e.name}</p>
-              <p className={`num mt-1 text-lg font-medium ${trendColor(e.n)}`}><span className="mr-1 align-middle text-[0.6em]">{e.n > 0 ? "▲" : e.n < 0 ? "▼" : ""}</span>{fmtSigned(e.n, 0)}</p>
-              <p className={`num text-body-sm ${trendColor(e.n)}`}>占成交量 {share(e.n)}</p>
+        {/* 最上面一個長方形放「三大法人合計」,下面三個小框框是外資、投信、自營商 */}
+        <div className="space-y-2 sm:space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-md bg-paper px-4 py-3">
+            <div>
+              <p className="label">三大法人合計</p>
+              <p className={`num mt-1 text-2xl font-medium ${trendColor(totalN)}`}>
+                <span className="mr-1 align-middle text-[0.6em]">{totalN > 0 ? '▲' : totalN < 0 ? '▼' : ''}</span>
+                {fmtSigned(totalN, 0)}
+              </p>
             </div>
-          ))}
+            <p className={`num text-body-sm ${trendColor(totalN)}`}>占成交量 {share(totalN)}</p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            {entities.map(([name, k]) => {
+              const n = sum(recent, k);
+              return (
+                <div key={name} className="min-w-0 rounded-md bg-paper px-2 py-2.5 sm:px-4 sm:py-3">
+                  <p className="label">{name}</p>
+                  <p className={`num mt-1 whitespace-nowrap text-[12px] font-medium min-[380px]:text-sm sm:text-lg ${trendColor(n)}`}>
+                    <span className="mr-0.5 hidden align-middle text-[0.6em] sm:inline">{n > 0 ? '▲' : n < 0 ? '▼' : ''}</span>
+                    {fmtSigned(n, 0)}
+                  </p>
+                  <p className={`num whitespace-nowrap text-[11px] min-[380px]:text-caption sm:text-body-sm ${trendColor(n)}`}>
+                    占 {share(n)}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
