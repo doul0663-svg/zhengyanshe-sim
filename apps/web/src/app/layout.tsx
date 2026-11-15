@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#143a68',
+  themeColor: '#0b182c',
 };
 
 /** 在畫面繪製前套用已儲存的文字大小,避免載入時字體跳動 */
