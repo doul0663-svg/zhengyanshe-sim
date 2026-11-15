@@ -190,7 +190,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
 
       {/* 手機:底部固定分頁列(拇指就能點) */}
       <nav className="hdr-dark fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-double border-[#e3b25a] lg:hidden" aria-label="主要導覽" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <ul className="mx-auto grid max-w-md grid-cols-6">
+        <ul className="mx-auto grid max-w-3xl grid-cols-6">
           {BOTTOM_TABS.map((t) => (
             <li key={t.href}>
               <Link href={t.href} aria-current={isActive(t.href) ? 'page' : undefined} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-caption ${isActive(t.href) ? 'font-medium text-brand' : 'text-ink-mute'}`}>
