@@ -170,18 +170,18 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
           <div className="ml-auto flex items-center gap-2 text-sm lg:order-4 lg:ml-0 lg:gap-3">
             <InstallButton />
             {isAdmin && (
-              <div className="hidden lg:block">
+              <div className="hidden md:block">
                 <AdminHealthDot />
               </div>
             )}
-            <div className="hidden lg:block">
+            <div className="hidden md:block">
               <ThemeButton />
             </div>
-            <div className="hidden lg:block">
+            <div className="hidden md:block">
               <TextSizeControl />
             </div>
             <span className="hidden text-ink-soft 2xl:inline">{displayName}</span>
-            <button onClick={logout} className="hidden text-ink-mute hover:text-ink lg:inline">
+            <button onClick={logout} className="hidden text-ink-mute hover:text-ink md:inline">
               登出
             </button>
           </div>
