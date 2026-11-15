@@ -80,7 +80,7 @@ export default function DashboardPage() {
 
           {price !== null && idxChange !== null && idxPct !== null ? (
             <h1 className="mt-2 max-w-[30em] break-keep font-serif text-xl font-bold leading-snug sm:text-[1.65rem]">
-              加權指數{useLive ? '報' : '收'} {price.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 點，{sign(idxChange)} {Math.abs(idxChange).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 點，漲幅 {fmtPct(idxPct).replace('+', '')}。
+              {sign(idxChange)} {Math.abs(idxChange).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 點，{idxChange < 0 ? '跌幅' : '漲幅'} {fmtPct(idxPct).replace(/^[+−]/, '')}。
             </h1>
           ) : (
             <h1 className="mt-2 font-serif text-xl font-bold">加權指數</h1>

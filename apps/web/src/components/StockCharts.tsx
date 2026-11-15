@@ -5,6 +5,7 @@ import {
   CandlestickSeries,
   ColorType,
   createChart,
+  BaselineSeries,
   createSeriesMarkers,
   HistogramSeries,
   LineSeries,
@@ -16,7 +17,7 @@ import {
 } from 'lightweight-charts';
 import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef, useState } from 'react';
-import { kdBlunt, kdBluntRuns, relativeLine, type PatternHit } from '@zys/shared';
+import { kdBlunt, relativeLine, type PatternHit } from '@zys/shared';
 import type { Bar } from '@zys/shared';
 import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
@@ -106,7 +107,6 @@ export function StockCharts({
   hiddenRef.current = hiddenKey;
   const dirOf = (key: string) => data.statuses.find((s) => s.key === key)?.direction;
   const blunt = kdBlunt(data.ind.map((r) => r.k));
-  const bluntRuns = kdBluntRuns(data.ind.map((r) => r.k));
   // 父層每 3 秒會因報價更新重畫,傳進來的 panes 每次都是新陣列;
   // 以字串當依賴,內容沒變就不重建圖表,否則使用者拖曳、縮放的位置會被重設。
   const paneKey = panes.join(',');
@@ -304,14 +304,13 @@ export function StockCharts({
       }
 
       if (pane === 'kd') {
-        // 鈍化區間:K 值連續 3 日以上停在 80 以上或 20 以下的每一天,在背景鋪一層淡琥珀色(用固定 0～1 的疊加刻度,高度撐滿整張圖)
-        if (bluntRuns.length > 0) {
-          const inRun = new Set<string>();
-          for (const run of bluntRuns) for (let i = run.from; i <= run.to; i++) if (data.ind[i]) inRun.add(data.ind[i]!.date);
-          const band = chart.addSeries(HistogramSeries, { priceScaleId: 'blunt', priceLineVisible: false, lastValueVisible: false, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 1 } }) });
-          chart.priceScale('blunt').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false });
-          band.setData(dates.map((d) => (inRun.has(d) ? { time: d as Time, value: 1, color: 'rgba(232,163,23,0.22)' } : { time: d as Time })) as SeriesDataItemTypeMap['Histogram'][]);
-        }
+        // 超買超賣填色(照三竹股市的畫法):K 值高於 80 的部分,在 K 線與 80 線之間填紅色;低於 20 的部分,在 K 線與 20 線之間填綠色。
+        // 用兩條「基準線」圖層只畫填色(線本身透明),K 線與 D 線仍照原樣畫在上面。
+        const none = 'rgba(0,0,0,0)';
+        const fillHigh = chart.addSeries(BaselineSeries, { baseValue: { type: 'price', price: 80 }, topLineColor: none, bottomLineColor: none, topFillColor1: `${UP}8c`, topFillColor2: `${UP}8c`, bottomFillColor1: none, bottomFillColor2: none, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        fillHigh.setData(line((r) => r.k) as SeriesDataItemTypeMap['Baseline'][]);
+        const fillLow = chart.addSeries(BaselineSeries, { baseValue: { type: 'price', price: 20 }, topLineColor: none, bottomLineColor: none, topFillColor1: none, topFillColor2: none, bottomFillColor1: `${DOWN}8c`, bottomFillColor2: `${DOWN}8c`, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        fillLow.setData(line((r) => r.k) as SeriesDataItemTypeMap['Baseline'][]);
         const k = chart.addSeries(LineSeries, { color: '#2f7fc1', lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
         k.setData(line((r) => r.k));
         chart.addSeries(LineSeries, { color: '#e8a317', lineWidth: 1, priceLineVisible: false, lastValueVisible: false }).setData(line((r) => r.d));
@@ -387,10 +386,12 @@ export function StockCharts({
                   {blunt.state}中 {blunt.days} 日
                 </span>
               )}
-              {p === 'kd' && bluntRuns.length > 0 && (
-                <span className="inline-flex items-center gap-1 text-ink-mute" title="K 值連續 3 日以上停在 80 以上（高檔鈍化）或 20 以下（低檔鈍化）。3 日是台灣常見的說法，沒有公定標準；鈍化本身不代表轉強或轉弱。">
-                  <i className="inline-block h-2.5 w-4 rounded-sm" style={{ background: 'rgba(232,163,23,0.35)' }} aria-hidden="true" />
-                  鈍化區間
+              {p === 'kd' && (
+                <span className="inline-flex items-center gap-1.5 text-ink-mute" title="K 值高於 80 的部分填紅色、低於 20 的部分填綠色。連續 3 日以上才叫鈍化（台灣常見說法，沒有公定標準）；鈍化本身不代表轉強或轉弱。">
+                  <i className="inline-block h-2.5 w-3 rounded-sm" style={{ background: `${UP}8c` }} aria-hidden="true" />
+                  K＞80
+                  <i className="inline-block h-2.5 w-3 rounded-sm" style={{ background: `${DOWN}8c` }} aria-hidden="true" />
+                  K＜20
                 </span>
               )}
             </p>
