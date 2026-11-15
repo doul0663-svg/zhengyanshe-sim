@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>首頁概念稿 第三版（框框版）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:22 28 40;--soft:70 78 92;--mute:98 106 118;--paper:245 242 235;--surface:251 249 244;--rule:200 194 180;--hair:224 219 207;
+--up:200 42 42;--upink:160 32 32;--down:18 128 84;--downink:12 98 64;--brand:24 62 112;--deep:11 24 44;--amber:158 104 20;--shadow:0}
+[data-theme=dark]{--ink:232 232 226;--soft:184 188 194;--mute:150 158 168;--paper:12 19 30;--surface:17 26 40;--rule:58 70 90;--hair:34 45 62;
+--up:240 96 96;--upink:255 142 142;--down:52 190 135;--downink:112 222 172;--brand:120 170 235;--deep:6 12 22;--amber:224 170 80}
+*{box-sizing:border-box;margin:0}
+body{background:rgb(var(--paper));color:rgb(var(--ink));font:15px/1.7 "Noto Sans TC",system-ui,sans-serif}
+.c{color:rgb(var(--up))}.g{color:rgb(var(--down))}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.serif{font-family:"Noto Serif TC",serif}
+/* 報頭：深藍橫帶，像觀測站公告欄 */
+header{background:rgb(var(--deep));color:#e7ecf4;height:56px;display:flex;align-items:center;gap:8px;padding:0 32px;border-bottom:3px double rgb(var(--amber))}
+.logo{font-family:"Noto Serif TC",serif;font-weight:700;font-size:20px;letter-spacing:.06em;margin-right:24px;color:#fff}
+.logo i{font-style:normal;color:#e3b25a;font-size:12px;letter-spacing:.1em;margin-left:10px;font-family:"IBM Plex Mono",monospace;font-weight:500}
+nav{display:flex;gap:2px;flex:1}
+nav a{padding:17px 12px 15px;color:#aebbd0;font-size:15px;border-bottom:2px solid transparent}
+nav a.on{color:#fff;font-weight:700;border-bottom-color:#e3b25a}
+.tools{color:#8fa0ba;font-size:13px}
+/* 觀測條：日期與資料狀態 */
+.strip{max-width:1200px;margin:0 auto;padding:12px 32px 0;display:flex;gap:20px;font-size:13px;color:rgb(var(--mute));align-items:center}
+.strip b{color:rgb(var(--ink));font-weight:500}
+.dot{width:7px;height:7px;border-radius:50%;background:rgb(var(--mute));display:inline-block;margin-right:6px}
+main{max-width:1200px;margin:0 auto;padding:12px 32px 40px;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 40px;align-items:start}
+section{border-top:1px solid rgb(var(--ink));padding-top:12px}
+.kick{font-size:12px;letter-spacing:.16em;color:rgb(var(--mute));display:flex;justify-content:space-between}
+.head{font-family:"Noto Serif TC",serif;font-weight:700;font-size:26px;line-height:1.35;margin:8px 0 14px;max-width:30em}
+.hero{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+.big{font-size:60px;line-height:1;font-weight:500;letter-spacing:-2px}
+.big small{font-size:28px;letter-spacing:0}
+.chg{font-size:20px;font-weight:500}
+/* 溫度計式刻度：位置＝今日漲跌幅 */
+.gauge{margin:18px 0 6px;position:relative;height:34px}
+.gauge .ax{position:absolute;left:0;right:0;top:12px;height:1px;background:rgb(var(--ink))}
+.gauge .tk{position:absolute;top:8px;width:1px;height:9px;background:rgb(var(--ink))}
+.gauge .tk.z{height:17px;top:4px}
+.gauge .fill{position:absolute;top:10px;height:5px;background:rgb(var(--up))}
+.gauge .lb{position:absolute;top:19px;font-size:11px;color:rgb(var(--mute));transform:translateX(-50%)}
+.cap{font-size:12px;color:rgb(var(--mute))}
+.chart{margin-top:22px;border-top:1px solid rgb(var(--hair));padding-top:10px}
+.ohlc{display:flex;gap:2px 18px;flex-wrap:wrap;font-size:13px;color:rgb(var(--soft))}
+.lg{display:flex;gap:16px;font-size:12px;color:rgb(var(--mute));margin-top:2px}
+.lg i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+svg{display:block;width:100%;height:auto}
+h2{font-family:"Noto Serif TC",serif;font-size:19px;font-weight:700;line-height:1.4}
+.rh{display:flex;justify-content:space-between;align-items:baseline}
+.rh a,.more{font-size:13px;color:rgb(var(--brand))}
+/* 分段：文字頁籤加底線，不做膠囊 */
+.tabs{display:flex;gap:20px;border-bottom:1px solid rgb(var(--rule));margin:8px 0 0}
+.tabs span{padding:6px 0 7px;font-size:14px;color:rgb(var(--mute));border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:rgb(var(--ink));font-weight:700;border-bottom-color:rgb(var(--ink))}
+.row{display:grid;grid-template-columns:18px 1fr auto 78px;gap:8px;align-items:baseline;padding:9px 0;border-bottom:1px solid rgb(var(--hair));font-size:15px}
+.rk{color:rgb(var(--mute));font-size:12px}
+.nm small{color:rgb(var(--mute));margin-right:8px;font-size:12px}
+.pc{text-align:right;font-size:14px;font-weight:500}
+.up{color:rgb(var(--upink))}.dn{color:rgb(var(--downink))}
+.obs{margin-top:28px}
+.rd{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid rgb(var(--hair));font-size:14px;color:rgb(var(--soft))}
+.rd b{font-weight:500;color:rgb(var(--ink));font-size:15px}
+.wind{display:flex;height:6px;margin:8px 0 4px}
+.wind i{display:block}
+.foot{margin-top:16px;font-size:12px;color:rgb(var(--mute))}
+.tab{display:none}
+@media(max-width:700px){
+ header{height:48px;padding:0 16px}nav,.tools{display:none}
+ .logo{font-size:18px}
+ .strip{padding:10px 16px 0;gap:12px;flex-wrap:wrap}
+ main{grid-template-columns:1fr;padding:10px 16px 88px}
+ .head{font-size:17px;margin:4px 0 8px;line-height:1.5}.gc,.hm,.kick span:last-child{display:none}.gauge{margin:10px 0 2px}.lg i{width:12px}.chart{margin-top:10px}.strip span:last-child{display:none}.big{margin-top:2px}
+ .big{font-size:46px}.big small{font-size:24px}.chg{font-size:17px;width:100%}.hero{gap:4px}
+ .obs{margin-top:22px}aside section{margin-top:22px}
+ .tab{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgb(var(--deep));height:60px;border-top:3px double rgb(var(--amber))}
+ .tab div{flex:1;text-align:center;font-size:13px;padding-top:12px;color:#8fa0ba}
+ .tab div.on{color:#fff;font-weight:700;box-shadow:inset 0 3px #e3b25a}
+}
+
+/* 第三版:區塊用框框分開(沿用現在的卡片樣式與冷灰底),其餘識別(報頭、襯線標題、等寬數字、▲▼ 文字色)保留 */
+:root{--paper:238 241 245;--surface:255 255 255;--rule:208 214 224;--hair:230 234 240}
+section{border:1px solid rgb(var(--rule));border-top:1px solid rgb(var(--rule));background:rgb(var(--surface));border-radius:10px;padding:20px 22px;box-shadow:0 1px 2px rgba(15,27,45,.06)}
+main{gap:20px 24px}
+aside{display:flex;flex-direction:column;gap:20px}
+.obs{margin-top:0}
+.chart{border-top:1px solid rgb(var(--hair))}
+@media(max-width:700px){section{padding:16px}aside{gap:16px}main{gap:16px}}
+</style></head><body>
+<header><span class="logo">K 線氣象台<i>東吳證券研習社</i></span>
+<nav><a class="on">首頁</a><a>自選股</a><a>行事曆</a><a>總體經濟</a><a>說明</a><a>反應區</a></nav>
+<span class="tools">搜尋　深夜　A 113% A</span></header>
+<div class="strip"><span><span class="dot"></span><b>2026 11/15 週日</b>　休市</span><span>最新觀測　<b>2026 11/13 13:30</b></span><span>官方資料　證交所</span></div>
+<main>
+<div>
+<section>
+ <div class="kick"><span>今日盤勢　加權指數</span><span>收盤後約 14:30 自動更新</span></div>
+ <p class="head">加權指數收 43,675.12 點，上漲 583.25 點，漲幅 1.35%，近五日首度收紅。</p>
+ <div class="hero"><div class="big num c">43,675<small>.12</small></div>
+ <div class="chg num c">▲ 583.25　（+1.35%）</div></div>
+ <div class="gauge" aria-label="漲跌幅刻度">
+  <div class="ax"></div><div class="fill" style="left:50%;width:22.5%"></div>
+  <div class="tk" style="left:0"></div><div class="tk" style="left:25%"></div><div class="tk z" style="left:50%"></div><div class="tk" style="left:75%"></div><div class="tk" style="left:100%"></div>
+  <span class="lb num" style="left:2%">−3%</span><span class="lb num" style="left:25%">−1.5%</span><span class="lb num" style="left:50%">0</span><span class="lb num" style="left:75%">+1.5%</span><span class="lb num" style="left:98%">+3%</span>
+ </div>
+ <div class="cap gc">刻度為單日漲跌幅，紅為上漲、綠為下跌。這句話由當日數字自動組成，不是預測。<a class="more">　看台指完整頁面　→</a></div>
+ <div class="chart">
+  <div class="ohlc num"><b style="font-weight:500">2026 11/13 週五</b><span>開 <span class="c">43,205.30</span></span><span>高 <span class="c">43,742.10</span></span><span>低 <span class="c">43,180.55</span></span><span>收 <span class="c">43,675.12</span></span></div>
+  <div class="lg"><span><i style="border-color:rgb(var(--brand))"></i>5 日均線</span><span><i style="border-color:rgb(var(--amber));border-top-style:dashed"></i>20 日均線</span><span class="hm">近一個月　示意圖，實際為互動 K 線</span></div>
+  <svg id="k" viewBox="0 0 700 250" role="img" aria-label="加權指數近一個月 K 線示意"></svg>
+ </div>
+</section>
+</div>
+<aside>
+<section>
+ <div class="rh"><h2>市場排行</h2><a>看完整排行　→</a></div>
+ <div class="tabs"><span class="on">漲幅</span><span>跌幅</span><span>成交金額</span></div>
+ <div class="row"><span class="rk">1</span><span class="nm"><small class="num">2454</small>聯發科</span><span class="num">4,120.00</span><span class="pc num up">▲ 7.01%</span></div>
+ <div class="row"><span class="rk">2</span><span class="nm"><small class="num">3037</small>欣興</span><span class="num">286.50</span><span class="pc num up">▲ 5.28%</span></div>
+ <div class="row"><span class="rk">3</span><span class="nm"><small class="num">2330</small>台積電</span><span class="num">2,350.00</span><span class="pc num up">▲ 0.43%</span></div>
+ <div class="row"><span class="rk">4</span><span class="nm"><small class="num">2317</small>鴻海</span><span class="num">241.00</span><span class="pc num up">▲ 0.42%</span></div>
+ <div class="row"><span class="rk">5</span><span class="nm"><small class="num">2603</small>長榮</span><span class="num">182.50</span><span class="pc num dn">▼ 1.62%</span></div>
+</section>
+<section class="obs">
+ <div class="rh"><h2>市場觀測</h2><span class="cap">像氣象站的讀數</span></div>
+ <div class="rd"><span>成交金額</span><b class="num">5,128 億</b></div>
+ <div class="rd"><span>量能　相對 20 日均量</span><b class="num">1.12 倍</b></div>
+ <div style="padding:10px 0 0;font-size:14px;color:rgb(var(--soft))">漲跌家數（風向）
+  <div class="wind"><i style="width:62%;background:rgb(var(--up))"></i><i style="width:6%;background:rgb(var(--rule))"></i><i style="width:32%;background:rgb(var(--down))"></i></div>
+  <div class="num" style="display:flex;justify-content:space-between;font-size:13px"><span class="up">▲ 上漲 1,012</span><span style="color:rgb(var(--mute))">平盤 98</span><span class="dn">▼ 下跌 521</span></div></div>
+ <p class="foot">個股與觀測數字皆為示意。官方資料，非投資建議。</p>
+</section>
+</aside>
+</main>
+<div class="tab"><div class="on">首頁</div><div>自選股</div><div>行事曆</div><div>總經</div><div>搜尋</div><div>更多</div></div>
+<script>
+// 示意資料：固定數列，最後一根收在 43,675.12
+var cl=[42380,42210,42540,42790,42620,42950,43210,43020,43380,43560,43310,43720,43940,44120,43800,43650,43480,43210,43395,43180,43091.87,43675.12];
+var op=[42300,42390,42230,42550,42780,42640,42930,43230,43040,43390,43540,43330,43700,43930,44090,43820,43660,43470,43230,43380,43170,43205.30];
+var W=700,H=250,L=8,R=62,T=10,B=22,lo=42000,hi=44400;
+var y=function(v){return T+(hi-v)/(hi-lo)*(H-T-B)};
+var n=cl.length,st=(W-L-R)/n,s='';
+for(var g=42000;g<=44400;g+=800){s+='<path d="M'+L+' '+y(g)+'H'+(W-R)+'" stroke="rgb(var(--hair))" stroke-dasharray="2 4"/><text x="'+(W-R+8)+'" y="'+(y(g)+4)+'" font-size="11" fill="rgb(var(--mute))" font-family="IBM Plex Mono">'+g.toLocaleString()+'</text>'}
+function ma(k){var p='';for(var i=k-1;i<n;i++){var a=0;for(var j=0;j<k;j++)a+=cl[i-j];p+=(p?'L':'M')+(L+st*(i+.5))+' '+y(a/k)}return p}
+s+='<path d="'+ma(20>n?n:10)+'" fill="none" stroke="rgb(var(--amber))" stroke-width="1.5" stroke-dasharray="5 3"/>';
+s+='<path d="'+ma(5)+'" fill="none" stroke="rgb(var(--brand))" stroke-width="1.5"/>';
+for(var i=0;i<n;i++){var up=cl[i]>=op[i],col=up?'rgb(var(--up))':'rgb(var(--down))',x=L+st*(i+.5);
+ var hi2=Math.max(cl[i],op[i])+90+(i%3)*30,lo2=Math.min(cl[i],op[i])-90-(i%4)*25;
+ s+='<path d="M'+x+' '+y(hi2)+'V'+y(lo2)+'" stroke="'+col+'" stroke-width="1.5"/><rect x="'+(x-5)+'" y="'+y(Math.max(cl[i],op[i]))+'" width="10" height="'+Math.max(2,Math.abs(y(cl[i])-y(op[i])))+'" fill="'+col+'"/>'}
+var yl=y(43675.12);s+='<path d="M'+L+' '+yl+'H'+(W-R)+'" stroke="rgb(var(--up))" stroke-width=".8" stroke-dasharray="1 3"/><rect x="'+(W-R)+'" y="'+(yl-9)+'" width="58" height="18" fill="rgb(var(--up))"/><text x="'+(W-R+29)+'" y="'+(yl+4)+'" font-size="11" fill="#fff" text-anchor="middle" font-family="IBM Plex Mono">43,675</text>';
+document.getElementById('k').innerHTML=s;
+</script>
+</body></html>
