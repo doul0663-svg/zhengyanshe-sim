@@ -58,7 +58,7 @@ export default function LearnPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold sm:text-3xl">學習</h1>
-        <p className="mt-1 text-body text-ink-soft">用網站上的真實圖表，認識常用的指標與名詞。想學的時候再來，看盤時不會打擾你。</p>
+        <p className="mt-1 text-body text-ink-soft">完全沒接觸過也沒關係，從「新手入門」開始。每一課都會告訴你去哪裡找、怎麼看，想學的時候再來，看盤時不會打擾你。</p>
       </div>
 
       <nav className="tabs" aria-label="課程分類">
@@ -95,6 +95,19 @@ export default function LearnPage() {
           <p className="text-body-sm text-ink-mute">學習 › {lesson.category}</p>
           <h2 className="mt-1 text-2xl font-bold">{lesson.title}</h2>
           <p className="mt-1 text-body-sm text-ink-mute">約 {lesson.minutes} 分鐘</p>
+
+          {/* 一句話說明:完全沒接觸過的人,先看這一句 */}
+          <p className="mt-4 text-lg font-medium leading-8 text-ink">{lesson.plain}</p>
+
+          {/* 在網站哪裡找:照著點就找得到 */}
+          <div className="mt-4 rounded-lg bg-paper px-4 py-3">
+            <p className="text-body-sm font-medium text-ink-soft">在網站哪裡找（照著點）</p>
+            <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-body leading-7 text-ink">
+              {lesson.where.map((w, i) => (
+                <li key={i}>{w}</li>
+              ))}
+            </ol>
+          </div>
 
           {lesson.sections.map((s) => (
             <section key={s.h} className="mt-5">
