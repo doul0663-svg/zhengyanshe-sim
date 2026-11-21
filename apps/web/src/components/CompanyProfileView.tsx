@@ -27,9 +27,9 @@ const capText = (cap: number | null | undefined) => (cap == null ? '—' : cap >
 function MarketCells({ m }: { m: MarketInfo | undefined }) {
   return (
     <>
-      <td className="num text-right">{m?.close != null ? fmtPrice(m.close) : '—'}</td>
-      <td className={`num text-right ${trendColor(m?.pct)}`}>{m?.pct != null ? fmtPct(m.pct) : '—'}</td>
-      <td className="num text-right">{capText(m?.cap)}</td>
+      <td className="num pl-6 text-right">{m?.close != null ? fmtPrice(m.close) : '—'}</td>
+      <td className={`num pl-6 text-right ${trendColor(m?.pct)}`}>{m?.pct != null ? fmtPct(m.pct) : '—'}</td>
+      <td className="num whitespace-nowrap pl-6 text-right">{capText(m?.cap)}</td>
     </>
   );
 }
@@ -142,10 +142,10 @@ export function CompanyProfileView({
                   <tr className="border-b border-line text-left text-body-sm leading-5 text-ink-mute">
                     <th className="py-2 font-normal">公司</th>
                     <th className="font-normal">關係</th>
-                    <th className="text-right font-normal">持股比例</th>
-                    <th className="text-right font-normal">收盤價</th>
-                    <th className="text-right font-normal">漲跌幅</th>
-                    <th className="text-right font-normal">市值</th>
+                    <th className="pl-6 text-right font-normal">持股比例</th>
+                    <th className="pl-6 text-right font-normal">收盤價</th>
+                    <th className="pl-6 text-right font-normal">漲跌幅</th>
+                    <th className="pl-6 text-right font-normal">市值</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -157,7 +157,7 @@ export function CompanyProfileView({
                         {s.business && <span className="block text-body-sm font-normal text-ink-mute">{s.business}</span>}
                       </td>
                       <td className="pr-3 text-ink-soft">{s.relation ?? '—'}</td>
-                      <td className="num text-right">{s.stake === null ? '—' : `${s.stake.toFixed(2)}%`}</td>
+                      <td className="num pl-6 text-right">{s.stake === null ? '—' : `${s.stake.toFixed(2)}%`}</td>
                       <MarketCells m={s.sub_stock_id ? market.get(s.sub_stock_id) : undefined} />
                     </tr>
                   ))}
