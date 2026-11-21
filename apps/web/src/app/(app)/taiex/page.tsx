@@ -16,10 +16,10 @@ const StockCharts = dynamic(() => import('@/components/StockCharts').then((m) =>
 });
 
 type Mode = IndexKind | 'compare';
-const MODES: { key: Mode; label: string }[] = [
-  { key: 'spot', label: '加權指數' },
-  { key: 'futures', label: '台指期（日夜盤合併）' },
-  { key: 'compare', label: '比較（基差）' },
+const MODES: { key: Mode; label: string; short: string }[] = [
+  { key: 'spot', label: '加權指數', short: '加權指數' },
+  { key: 'futures', label: '台指期（日夜盤合併）', short: '台指期' },
+  { key: 'compare', label: '比較（基差）', short: '比較' },
 ];
 const STORE = 'zys-taiex-mode';
 
@@ -90,7 +90,8 @@ export default function TaiexPage() {
       <div className="segmented flex w-full sm:inline-flex sm:w-auto" role="tablist" aria-label="現貨與期貨">
         {MODES.map((m) => (
           <button key={m.key} role="tab" aria-selected={mode === m.key} onClick={() => pick(m.key)} className="flex-1 whitespace-nowrap px-2 sm:flex-none sm:px-6">
-            {m.label}
+            <span className="sm:hidden">{m.short}</span>
+            <span className="hidden sm:inline">{m.label}</span>
           </button>
         ))}
       </div>
@@ -102,10 +103,10 @@ export default function TaiexPage() {
           <div className="space-y-4">
             <section className="card p-5 sm:p-6">
               <p className="text-body-sm text-ink-mute">最新共同交易日 {fmtYmd(compare.last.date)}</p>
-              <div className="mt-2 grid grid-cols-3 gap-4">
+              <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 <div><p className="label">現貨</p><p className="num text-xl font-medium">{fmtPrice(compare.last.spot)}</p></div>
                 <div><p className="label">台指期</p><p className="num text-xl font-medium">{fmtPrice(compare.last.fut)}</p></div>
-                <div><p className="label">基差</p><p className={`num text-xl font-medium ${trendColor(compare.last.basis)}`}>{fmtSigned(compare.last.basis)}</p></div>
+                <div className="col-span-2 sm:col-span-1"><p className="label">基差</p><p className={`num text-xl font-medium ${trendColor(compare.last.basis)}`}>{fmtSigned(compare.last.basis)}</p></div>
               </div>
               <p className="mt-3 text-body leading-7 text-ink-soft">基差 = 期貨收盤減現貨收盤。期貨高於現貨（正基差）通常反映市場偏樂觀或有資金成本，低於現貨（逆價差）常見於市場偏悲觀或避險需求升高；越接近到期日，兩者越會收斂。這只是描述兩者的差距，不預測後續走勢。</p>
             </section>
