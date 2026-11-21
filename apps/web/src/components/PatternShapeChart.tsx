@@ -123,7 +123,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
       {(full) => (
     <div className="card overflow-hidden">
       <OhlcBar bars={bars} date={hoverDate} />
-      <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-xs text-ink-soft">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 py-0 pl-3 pr-24 pt-2 text-xs text-ink-soft">
         {[
           ['頸線 / 上緣 / 下緣', '#e8a317'],
           ['關鍵轉折連線', '#0f1b2d'],

@@ -86,7 +86,30 @@ export function DividendsSection({ code }: { code: string }) {
               </div>
             )}
             {rows.length > 0 ? (
-              <div className="scroll-x">
+              <>
+              {/* 手機:每一期股利一個小區塊,不用左右滑 */}
+              <ul className="divide-y divide-line-soft rounded-md border border-line/70 sm:hidden">
+                {rows.map((r) => (
+                  <li key={`${r.dividend_year}|${r.period}|${r.term}`} className="px-3 py-2.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span>
+                        {Number(r.dividend_year) + 1911} 年 {r.period}
+                      </span>
+                      <span className="num whitespace-nowrap font-medium">
+                        {money(r.cash)}
+                        <span className="ml-1 text-body-sm font-normal text-ink-mute">元／股</span>
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-body-sm text-ink-soft">
+                      配股 {stockText(r.stock)}・{r.status ?? '—'}
+                    </p>
+                    <p className="num text-body-sm text-ink-mute">
+                      董事會 {r.board_date ? fmtYmd(r.board_date) : '—'}・股東會 {r.agm_date ? fmtYmd(r.agm_date) : '—'}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div className="scroll-x hidden sm:block">
                 <table className="w-full min-w-[560px]">
                   <thead>
                     <tr className="border-b border-line text-left text-body-sm leading-5 text-ink-mute">
@@ -114,6 +137,7 @@ export function DividendsSection({ code }: { code: string }) {
                   </tbody>
                 </table>
               </div>
+              </>
             ) : (
               notices.length === 0 && <p className="text-ink-soft">目前沒有這檔的股利資料（可能是上櫃公司、ETF，或公司尚未公布）。</p>
             )}

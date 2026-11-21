@@ -34,7 +34,7 @@ export function TreasurySection() {
       {!data ? (
         <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
-        <div className="grid items-start gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
           {TREASURY_TENORS.map((t) => {
             const pts = data[t.key];
             const last = pts.at(-1);

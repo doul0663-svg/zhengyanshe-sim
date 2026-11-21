@@ -225,7 +225,7 @@ export function MonthCalendar() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[16rem_1fr]">
+      <div className="grid gap-4 lg:grid-cols-[16rem_1fr]">
         <aside className={`card space-y-3 p-4 ${panel ? '' : 'hidden'} md:block`}>
           <div>
             <p className="mb-1 flex items-center justify-between text-sm font-bold">美國經濟數據</p>

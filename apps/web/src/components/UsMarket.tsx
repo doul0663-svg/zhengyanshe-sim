@@ -59,7 +59,7 @@ function UsIndexSection() {
         <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
         <>
-          <div className="grid items-start gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
             {view.cards.map((c) => (
               <DataCard key={c.key} title={c.name} expectedDate={expectedUsDate()} dataDate={c.bars.at(-1)?.date ?? null} updatedAt={updatedAt} source="Yahoo Finance（非官方，僅供教學參考）">
                 <div className="mb-2 flex items-baseline gap-3">
@@ -112,7 +112,7 @@ function EconSection() {
         <span className="text-xs text-ink-mute">公布時間為台北時間</span>
       </div>
       {err && <p className="text-sm text-warn">資料載入失敗：{err}</p>}
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
         {ECON.map((e) => (
           <EconCard key={e.kind} def={e} events={ov.data?.events} series={ms.data?.series[e.series]} updatedAt={latestOf(fresh.data, 'macro_actuals') ?? ms.data?.updatedAt ?? null} loading={!ov.data || !ms.data} />
         ))}
@@ -162,7 +162,7 @@ function EconCard({ def, events, series, updatedAt, loading }: { def: (typeof EC
         <>
           <div className="mb-3 grid grid-cols-3 gap-3 text-sm">
             <div>
-              <p className="label">最新公布{released ? `(${label(released) || taipei(released.release_at)})` : ''}</p>
+              <p className="label">最新公布{released ? `（${label(released) || taipei(released.release_at)}）` : ''}</p>
               <p className="num mt-0.5 text-xl font-medium">{released ? fmtVal(released.actual, info.unit, info.decimals) : '—'}</p>
               <p className="num text-xs text-ink-mute">{released ? taipei(released.release_at) : '近一個月沒有公布'}</p>
             </div>
@@ -172,7 +172,7 @@ function EconCard({ def, events, series, updatedAt, loading }: { def: (typeof EC
               <p className="num text-xs text-ink-soft">{released ? diffText(released.actual, released.previous, info.decimals) : ''}</p>
             </div>
             <div>
-              <p className="label">下次公布{next ? `(${label(next) || '決策'})` : ''}</p>
+              <p className="label">下次公布{next ? `（${label(next) || '決策'}）` : ''}</p>
               <p className="num mt-0.5 text-sm">{next ? taipei(next.release_at) : '—'}</p>
               <p className="num text-xs text-ink-mute">{next && next.previous !== null ? `前值 ${fmtVal(next.previous, info.unit, info.decimals)}` : ''}</p>
             </div>

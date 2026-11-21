@@ -97,7 +97,7 @@ export function RiverChart({ data }: { data: FundamentalData }) {
     <ChartFrame title="本益比河流圖">
       {(full) => (
     <div className="card overflow-hidden">
-      <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-xs text-ink-soft">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 py-0 pl-3 pr-24 pt-2 text-xs text-ink-soft">
         {[['收盤價', '#0f1b2d'], ...(data.bands ? ([['保守（P20）', '#2f7fc1'], ['中性（P50）', '#8e44ad'], ['樂觀（P80）', '#e8a317']] as [string, string][]) : [])].map(([n, c]) => (
           <span key={n} className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-3" style={{ background: c }} />

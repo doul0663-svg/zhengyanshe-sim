@@ -136,7 +136,31 @@ export function CompanyProfileView({
             </div>
           )}
           {subs.length > 0 ? (
-            <div className="scroll-x">
+            <>
+            {/* 手機:每家公司一個小區塊(名稱、關係與持股、收盤價漲跌幅市值),不用左右滑 */}
+            <ul className="divide-y divide-line-soft sm:hidden">
+              {subs.map((s) => {
+                const m = s.sub_stock_id ? market.get(s.sub_stock_id) : undefined;
+                return (
+                  <li key={s.sub_name} className="py-3">
+                    <p className="font-medium">
+                      {link(s.sub_stock_id, s.sub_name)}
+                      {s.sub_stock_id && <span className="num ml-1.5 text-body-sm font-normal text-ink-mute">{s.sub_stock_id}</span>}
+                    </p>
+                    {s.business && <p className="text-body-sm text-ink-mute">{s.business}</p>}
+                    <p className="mt-0.5 text-body-sm text-ink-soft">
+                      {s.relation ?? '—'}・持股 <span className="num">{s.stake === null ? '—' : `${s.stake.toFixed(2)}%`}</span>
+                    </p>
+                    <p className="num mt-0.5 flex flex-wrap gap-x-4 text-body-sm">
+                      <span>收盤 {m?.close != null ? fmtPrice(m.close) : '—'}</span>
+                      <span className={trendColor(m?.pct)}>{m?.pct != null ? fmtPct(m.pct) : '—'}</span>
+                      <span className="whitespace-nowrap">市值 {capText(m?.cap)}</span>
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="scroll-x hidden sm:block">
               <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="border-b border-line text-left text-body-sm leading-5 text-ink-mute">
@@ -164,6 +188,7 @@ export function CompanyProfileView({
                 </tbody>
               </table>
             </div>
+            </>
           ) : (
             <p>
               <Empty>沒有可確認為上市櫃的子公司或轉投資（財報列出的台灣被投資公司，和證交所、櫃買的上市櫃名單比對後，都不在名單內）</Empty>

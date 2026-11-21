@@ -159,7 +159,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
       {(full) => (
     <div className="card overflow-hidden">
       <OhlcBar bars={bars} date={hoverDate} />
-      <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-xs text-ink-soft">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 py-0 pl-3 pr-24 pt-2 text-xs text-ink-soft">
         {[
           ['轉折線（ZigZag）', '#0f1b2d'],
           ['迴歸線', '#8e44ad'],

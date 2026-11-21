@@ -413,7 +413,7 @@ function DirBadge({ dir }: { dir: string | undefined }) {
 
 function Legend({ items }: { items: [string, string][] }) {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 px-3 pt-2 text-xs text-ink-soft">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 py-0 pl-3 pr-24 pt-2 text-xs text-ink-soft">
       {items.map(([name, color]) => (
         <span key={name} className="inline-flex items-center gap-1.5">
           <span className="inline-block h-0.5 w-3" style={{ background: color }} />

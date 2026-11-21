@@ -31,7 +31,7 @@ function List({ items, empty }: { items: Item[]; empty: string }) {
           <a href={r.link} target="_blank" rel="noopener noreferrer" className="font-medium text-brand hover:underline">
             {r.title}
           </a>
-          <span className="ml-2 whitespace-nowrap text-body-sm text-ink-mute">({r.source},{fmtYmd(r.date)})</span>
+          <span className="ml-2 text-body-sm text-ink-mute">({r.source},{fmtYmd(r.date)})</span>
         </li>
       ))}
     </ul>
@@ -77,14 +77,14 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
                   <details>
                     <summary className="cursor-pointer font-medium text-brand hover:underline">
                       {a.subject}
-                      <span className="ml-2 whitespace-nowrap text-body-sm font-normal text-ink-mute">（公開資訊觀測站，{fmtYmd(a.date)}），點開看公告全文</span>
+                      <span className="ml-2 text-body-sm font-normal text-ink-mute">（公開資訊觀測站，{fmtYmd(a.date)}），點開看公告全文</span>
                     </summary>
                     <p className="mt-2 whitespace-pre-wrap rounded-md bg-paper px-3 py-2 text-[14px] leading-6 text-ink-soft">{a.detail}</p>
                   </details>
                 ) : (
                   <>
                     {a.subject}
-                    <span className="ml-2 whitespace-nowrap text-body-sm text-ink-mute">（公開資訊觀測站，{fmtYmd(a.date)}）</span>
+                    <span className="ml-2 text-body-sm text-ink-mute">（公開資訊觀測站，{fmtYmd(a.date)}）</span>
                   </>
                 )}
               </li>
