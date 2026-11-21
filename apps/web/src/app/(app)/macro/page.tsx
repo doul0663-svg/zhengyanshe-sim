@@ -38,6 +38,9 @@ export default function MacroPage() {
       const v = localStorage.getItem(STORE);
       if (v === 'tw' || v === 'us' || v === 'oil') setTab(v);
     } catch {}
+    // 從「學習」等頁面連過來時,網址的 ?tab= 優先(例如 /macro?tab=us 直接看美國)
+    const q = new URLSearchParams(window.location.search).get('tab');
+    if (q === 'tw' || q === 'us' || q === 'oil') setTab(q);
   }, []);
   const pick = (t: Tab) => {
     setTab(t);

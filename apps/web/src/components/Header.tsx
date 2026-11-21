@@ -22,6 +22,7 @@ const NAV = [
   { href: '/watchlist', label: '自選股' },
   { href: '/calendar', label: '行事曆' },
   { href: '/macro', label: '總體經濟' },
+  { href: '/learn', label: '學習' },
   { href: '/help', label: '說明' },
   { href: '/feedback', label: '反應區' },
 ];
@@ -206,7 +207,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             </button>
           </li>
           <li>
-            <button onClick={() => setSheet(sheet === 'more' ? null : 'more')} aria-expanded={sheet === 'more'} className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-caption ${sheet === 'more' || ['/help', '/feedback', '/admin'].some((p) => pathname.startsWith(p)) ? 'font-medium text-brand' : 'text-ink-mute'}`}>
+            <button onClick={() => setSheet(sheet === 'more' ? null : 'more')} aria-expanded={sheet === 'more'} className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-caption ${sheet === 'more' || ['/learn', '/help', '/feedback', '/admin'].some((p) => pathname.startsWith(p)) ? 'font-medium text-brand' : 'text-ink-mute'}`}>
               <Icon d="more" />
               更多
             </button>
@@ -243,7 +244,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
                   <ThemeSegmented />
                 </div>
                 <ul className="divide-y divide-line-soft">
-                  {[{ href: '/help', label: '說明' }, { href: '/feedback', label: '反應區' }, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])].map((n) => (
+                  {[{ href: '/learn', label: '學習' }, { href: '/help', label: '說明' }, { href: '/feedback', label: '反應區' }, ...(isAdmin ? [{ href: '/admin/status', label: '系統狀態' }] : [])].map((n) => (
                     <li key={n.href}>
                       <Link href={n.href} className="flex min-h-12 items-center text-body text-ink">
                         {n.label}

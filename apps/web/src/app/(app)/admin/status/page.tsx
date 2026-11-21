@@ -6,8 +6,8 @@ import { RunnerStatus } from '@/components/RunnerStatus';
 import { fmtDateTime } from '@/lib/format';
 import { supabase } from '@/lib/supabase/client';
 
-/** GitHub 觸發金鑰(cron-job.org 用它定時觸發收盤後工作)的到期日。換新金鑰時請同步更新這個日期。 */
-const GITHUB_TOKEN_EXPIRES = '2027-01-18';
+/** GitHub 觸發金鑰(cron-job.org 用它定時觸發收盤後工作)的到期日。換新金鑰時請同步更新這個日期；金鑰沒有到期日（2026 11/21 起使用的 zys-cron-dispatch）就設為 null。 */
+const GITHUB_TOKEN_EXPIRES: string | null = null;
 
 interface Fresh {
   label: string;
@@ -145,6 +145,7 @@ export default function StatusPage() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">系統狀態</h1>
       {(() => {
+        if (!GITHUB_TOKEN_EXPIRES) return null;
         const left = Math.ceil((Date.parse(`${GITHUB_TOKEN_EXPIRES}T00:00:00+08:00`) - Date.now()) / 86_400_000);
         if (left > 14) return null;
         return (
