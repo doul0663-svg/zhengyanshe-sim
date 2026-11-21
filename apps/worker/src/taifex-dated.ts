@@ -36,6 +36,35 @@ async function postCsv(path: string, params: Record<string, string>): Promise<st
 }
 
 const slash = (iso: string) => iso.replaceAll('-', '/');
+
+/** 台指期下載的 CSV → 資料庫列(日盤與夜盤各一筆) */
+function futCsvToRows(fut: string[][]): object[] {
+  const futRaw = fut.map((c) => ({
+    Date: compact(c[0] ?? ''), Contract: (c[1] ?? '').trim(), 'ContractMonth(Week)': (c[2] ?? '').trim(), Open: c[3], High: c[4], Low: c[5], Last: c[6], Volume: c[9],
+    SettlementPrice: c[10], OpenInterest: c[11], TradingSession: (c[17] ?? '').trim(),
+  }));
+  return parseFuturesDaily(futRaw).map((b) => ({
+    trade_date: b.date, contract: 'TX', session: b.session, open: b.open, high: b.high, low: b.low, close: b.close, settle: b.settle, volume: b.volume, open_interest: b.openInterest,
+  }));
+}
+
+/**
+ * 台指期日夜盤:結束日期從「今天往後 4 天」開始往前試,取第一個被期交所接受的。
+ * 夜盤收盤(凌晨 05:00)後,期交所就會提供「下一個交易日」的夜盤資料,例如週六早上就能查到標為週一的週五夜盤。
+ * 全部被拒絕(或查無資料)就回傳空陣列,不影響原本的流程。
+ */
+async function fetchFuturesForward(today: string): Promise<object[]> {
+  for (let fwd = 4; fwd >= 1; fwd--) {
+    try {
+      const csv = await postCsv('futDataDown', { down_type: '1', commodity_id: 'TX', commodity_id2: '', queryStartDate: slash(shift(today, -6)), queryEndDate: slash(shift(today, fwd)) });
+      const rows = futCsvToRows(csv);
+      if (rows.length > 0) return rows;
+    } catch {
+      /* 這個結束日期被拒絕(晚於最新資料日),往前一天再試 */
+    }
+  }
+  return [];
+}
 const shift = (iso: string, days: number) => new Date(new Date(`${iso}T00:00:00Z`).getTime() + days * 86_400_000).toISOString().slice(0, 10);
 
 export interface DatedTaifex {
@@ -48,19 +77,15 @@ export interface DatedTaifex {
 /** 近 7 天的台指期日夜盤、三大法人期貨未平倉、PCR(用期交所下載介面)。全部被拒絕就丟出錯誤。 */
 export async function fetchDatedTaifex(): Promise<DatedTaifex> {
   const today = taipeiParts().date;
+  // 期交所把夜盤算在「下一個交易日」(週五晚上的夜盤標在下週一),結束日期只查到今天會漏掉它,所以先往後多試幾天
+  const forwardRows = await fetchFuturesForward(today);
   let lastErr: unknown;
   for (let back = 0; back <= 3; back++) {
     const end = shift(today, -back);
     const range = { queryStartDate: slash(shift(end, -6)), queryEndDate: slash(end) };
     try {
       const fut = await postCsv('futDataDown', { down_type: '1', commodity_id: 'TX', commodity_id2: '', ...range });
-      const futRaw = fut.map((c) => ({
-        Date: compact(c[0] ?? ''), Contract: (c[1] ?? '').trim(), 'ContractMonth(Week)': (c[2] ?? '').trim(), Open: c[3], High: c[4], Low: c[5], Last: c[6], Volume: c[9],
-        SettlementPrice: c[10], OpenInterest: c[11], TradingSession: (c[17] ?? '').trim(),
-      }));
-      const futRows = parseFuturesDaily(futRaw).map((b) => ({
-        trade_date: b.date, contract: 'TX', session: b.session, open: b.open, high: b.high, low: b.low, close: b.close, settle: b.settle, volume: b.volume, open_interest: b.openInterest,
-      }));
+      const futRows = [...forwardRows, ...futCsvToRows(fut)];
 
       await sleep(1500);
       const ic = await postCsv('futContractsDateDown', { ...range, commodityId: 'TXF' });

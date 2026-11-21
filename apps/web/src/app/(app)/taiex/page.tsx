@@ -124,7 +124,7 @@ export default function TaiexPage() {
         <div className="space-y-4">
           <StockCharts data={main.data} panes={['price', 'macd', 'kd', 'rsi']} showBollinger />
           <StatusStrip statuses={main.data.statuses} />
-          {kind !== 'spot' && <p className="text-body-sm leading-5 text-ink-mute">台指期（TX）連續近月，把夜盤（前一天 15:00 起到當天 05:00）與日盤（08:45–13:45）合成一個交易日：開盤取夜盤開盤、收盤取日盤收盤、高低取兩者極值、成交量相加。沒有盤中即時報價，日盤收盤後才更新；換月時價格可能出現落差。</p>}
+          {kind !== 'spot' && <p className="text-body-sm leading-5 text-ink-mute">台指期（TX）連續近月，把夜盤（前一天 15:00 起到當天 05:00）與日盤（08:45–13:45）合成一個交易日：開盤取夜盤開盤、收盤取日盤收盤、高低取兩者極值、成交量相加。夜盤收盤（凌晨 05:00）後就會更新，所以週五晚上的夜盤會在週六早上出現，並標在下週一：週末最右邊那根只有夜盤的 K 棒，等週一日盤開盤、收盤後會自動補齊。沒有盤中即時報價；換月時價格可能出現落差。</p>}
           {kind === 'spot' && <p className="text-body-sm leading-5 text-ink-mute">加權指數沒有成交量柱（指數本身無成交股數）；市場成交金額請看總體經濟頁的熱力圖。</p>}
         </div>
       )}

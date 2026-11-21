@@ -47,9 +47,11 @@ export function useIndexChart(kind: IndexKind) {
         if (err) return fail(err.message);
         bars = (rows ?? []).map((r) => ({ date: r.date as string, open: Number(r.open), high: Number(r.high), low: Number(r.low), close: Number(r.close), volume: 0 }));
       } else {
-        // 台指期把日盤與夜盤合成「一個交易日」的一根 K 棒:夜盤(前一天 15:00 起到當天 05:00)接著當天的日盤。
-        // 資料裡夜盤的日期是它開始的那一天,所以第 D 天的合併 K = 前一個夜盤 + 第 D 天日盤:
-        // 開 = 夜盤開、高 = 兩者最高、低 = 兩者最低、收 = 日盤收盤、量 = 兩者相加。
+        // 台指期把夜盤與日盤合成「一個交易日」的一根 K 棒。
+        // 期交所把夜盤算在「下一個交易日」:資料裡標 D 日的夜盤,是 D 日日盤開盤前一晚(D-1 下午 15:00 到 D 凌晨 05:00),
+        // 所以第 D 天的合併 K = 標 D 日的夜盤 + 第 D 天日盤:開 = 夜盤開、高 = 兩者最高、低 = 兩者最低、收 = 日盤收盤、量 = 兩者相加。
+        // (開盤價可以驗證:標 D 日夜盤的開盤價,會接在前一個交易日的日盤收盤附近。)
+        // 週五晚上的夜盤標在下週一;週一日盤還沒開時,那一天只有夜盤,就先畫成只有夜盤的一根(日盤開盤後自動補齊)。
         const { data: rows, error: err } = await supabase
           .from('futures_daily')
           .select('trade_date, session, open, high, low, close, volume')
@@ -59,23 +61,20 @@ export function useIndexChart(kind: IndexKind) {
         if (!alive) return;
         if (err) return fail(err.message);
         const day = new Map<string, Bar>();
-        const night: Bar[] = [];
+        const night = new Map<string, Bar>();
         for (const r of rows ?? []) {
           if (r.open === null || r.high === null || r.low === null || r.close === null) continue;
           const bar = { date: r.trade_date as string, open: Number(r.open), high: Number(r.high), low: Number(r.low), close: Number(r.close), volume: Number(r.volume ?? 0) };
           if (r.session === 'day') day.set(bar.date, bar);
-          else night.push(bar);
+          else night.set(bar.date, bar);
         }
-        night.sort((x, y) => x.date.localeCompare(y.date));
-        const days = [...day.keys()].sort();
-        for (const d of days) {
-          const dayBar = day.get(d)!;
-          const prevNight = [...night].reverse().find((nb) => nb.date < d);
-          bars.push(
-            prevNight
-              ? { date: d, open: prevNight.open, high: Math.max(prevNight.high, dayBar.high), low: Math.min(prevNight.low, dayBar.low), close: dayBar.close, volume: prevNight.volume + dayBar.volume }
-              : dayBar,
-          );
+        const dates = [...new Set([...day.keys(), ...night.keys()])].sort();
+        for (const d of dates) {
+          const dayBar = day.get(d);
+          const nightBar = night.get(d);
+          if (dayBar && nightBar) {
+            bars.push({ date: d, open: nightBar.open, high: Math.max(nightBar.high, dayBar.high), low: Math.min(nightBar.low, dayBar.low), close: dayBar.close, volume: nightBar.volume + dayBar.volume });
+          } else bars.push((dayBar ?? nightBar)!);
         }
         bars.reverse();
         bars = bars.slice(0, N);

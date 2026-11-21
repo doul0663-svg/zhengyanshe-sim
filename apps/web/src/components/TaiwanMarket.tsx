@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { PCR_NOTE } from '@zys/shared';
-import { fmtInt, fmtSigned, trendColor } from '@/lib/format';
+import { fmtInt, fmtSigned, fmtYmd, trendColor } from '@/lib/format';
 import { latestOf, useFreshness } from '@/lib/useFreshness';
 import { useMarketHistory, type MarketHistory } from '@/lib/useMarketHistory';
 import { useMarketOverview, type FuturesRow, type InstRow, type MarketOverviewData } from '@/lib/useMarketOverview';
@@ -51,7 +51,7 @@ function Loading() {
 // ───────────── 台指期日夜盤 ─────────────
 
 function FuturesCard({ ov, hist, updatedAt }: Props) {
-  const days = ov ? [...new Set(ov.futures.map((r) => r.trade_date))].sort().reverse() : [];
+  const days = ov ? [...new Set(ov.futures.filter((r) => r.session === 'day').map((r) => r.trade_date))].sort().reverse() : [];
   const latest = days[0] ?? null;
 
   const series = useMemo<SeriesSpec[] | null>(() => {
@@ -66,23 +66,27 @@ function FuturesCard({ ov, hist, updatedAt }: Props) {
   }, [hist]);
 
   return (
-    <DataCard title="台指期（近月）日夜盤" fold="open" foldId="fut" summary={(() => { const d = ov?.futures.find((r) => r.trade_date === latest && r.session === "day"); const n = ov?.futures.find((r) => r.trade_date === latest && r.session === "night"); return d?.close != null ? <>日盤 <b className="num text-body font-medium text-ink">{fmtInt(d.close)}</b>{n?.close != null && <><br />夜盤 <b className="num text-body font-medium text-ink">{fmtInt(n.close)}</b></>}</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="夜盤的日期歸屬為開盤當天（例如 10/16 夜盤在 10/17 凌晨收盤）。">
+    <DataCard title="台指期（近月）日夜盤" fold="open" foldId="fut" summary={(() => { const d = ov?.futures.find((r) => r.trade_date === latest && r.session === "day"); const n = ov?.futures.filter((r) => r.session === "night").sort((a, b) => b.trade_date.localeCompare(a.trade_date))[0]; return d?.close != null ? <>日盤 <b className="num text-body font-medium text-ink">{fmtInt(d.close)}</b>{n?.close != null && <><br />夜盤 <b className="num text-body font-medium text-ink">{fmtInt(n.close)}</b></>}</> : undefined; })()} expectedDate={expectedTwDate()} dataDate={latest} updatedAt={updatedAt} source={TAIFEX} note="期交所把夜盤算在「下一個交易日」：標 10/17 的夜盤，是 10/16 下午 15:00 開盤、10/17 凌晨 05:00 收盤；所以週五晚上的夜盤，會標在下週一。夜盤收盤後（凌晨 05:00 起）期交所才公布，因此週末也看得到週五夜盤。">
       {!ov ? <Loading /> : <FuturesBody futures={ov.futures} latest={latest} days={days} series={series} />}
     </DataCard>
   );
 }
 
 function FuturesBody({ futures, latest, days, series }: { futures: FuturesRow[]; latest: string | null; days: string[]; series: SeriesSpec[] | null }) {
-  const day = futures.find((r) => r.trade_date === latest && r.session === 'day');
+  // 夜盤的日期是「它所屬的交易日」:標 D 日的夜盤,是 D 日日盤開盤前一晚(D-1 下午 15:00 到 D 凌晨 05:00)
   const night = futures.find((r) => r.trade_date === latest && r.session === 'night');
+  const newNight = latest ? futures.filter((r) => r.session === 'night' && r.trade_date > latest).sort((x, y) => y.trade_date.localeCompare(x.trade_date))[0] : undefined;
+  const day = futures.find((r) => r.trade_date === latest && r.session === 'day');
   const prevDay = futures.find((r) => r.trade_date === days[1] && r.session === 'day');
   const dayChg = day?.close != null && prevDay?.close != null ? day.close - prevDay.close : null;
-  const nightChg = night?.close != null && day?.close != null ? night.close - day.close : null;
+  const nightChg = night?.close != null && prevDay?.close != null ? night.close - prevDay.close : null;
+  const newNightChg = newNight?.close != null && day?.close != null ? newNight.close - day.close : null;
   return (
     <div className="grid gap-4 md:grid-cols-[17rem_1fr]">
       <dl className="space-y-4 text-sm">
+        {newNight && <Session label={`最新夜盤（算在 ${fmtYmd(newNight.trade_date)} 交易日，日盤尚未開盤）`} row={newNight} change={newNightChg} changeNote="較最近一個日盤收盤" />}
         <Session label="日盤 08:45–13:45" row={day} change={dayChg} changeNote="較前一日日盤" />
-        <Session label="夜盤 15:00–次日 05:00" row={night} change={nightChg} changeNote="較同日日盤收盤" />
+        <Session label="夜盤 15:00–次日 05:00（這天日盤開盤前一晚）" row={night} change={nightChg} changeNote="較前一日日盤收盤" />
       </dl>
       {series ? <SeriesChart bare title="台指期近月 日盤 K 線與夜盤收盤" series={series} height={230} /> : <p className="text-sm text-ink-mute">尚無歷史資料</p>}
     </div>
