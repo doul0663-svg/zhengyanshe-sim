@@ -170,7 +170,7 @@ function RankPanel({ stocks, date, loading }: { stocks: HeatStock[] | undefined;
             <li key={r.code}>
               <Link href={`/stock/${r.code}`} className="grid min-h-11 grid-cols-[1.25rem_1fr_auto] items-center gap-2 py-1.5 hover:text-brand">
                 <span className="num text-caption text-ink-mute">{i + 1}</span>
-                <span className="min-w-0 break-words leading-snug">
+                <span className="min-w-0 truncate text-[13px] min-[400px]:text-sm sm:text-base">
                   <span className="num mr-1.5 text-body-sm text-ink-mute">{r.code}</span>
                   {r.name}
                 </span>

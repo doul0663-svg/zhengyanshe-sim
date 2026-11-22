@@ -297,8 +297,10 @@ async function main(): Promise<number> {
     console.log('今天不是交易日,跳過。');
     return 0;
   }
-  if (job.maxDayOfMonth && Number(date.slice(8, 10)) > job.maxDayOfMonth) {
-    console.log(`每月 ${job.maxDayOfMonth} 日以後不需要執行,跳過。`);
+  // 財報旺季(3、5、8、11 月)申報期限常順延到 15 日以後(例如 11/14 是週六 → 11/16),整個月都要檢查
+  const dayLimit = [3, 5, 8, 11].includes(Number(date.slice(5, 7))) ? 31 : job.maxDayOfMonth;
+  if (dayLimit && Number(date.slice(8, 10)) > dayLimit) {
+    console.log(`每月 ${dayLimit} 日以後不需要執行,跳過。`);
     return 0;
   }
   if (!job.always && process.env.FORCE !== '1' && (await alreadyDone(job, date))) {
