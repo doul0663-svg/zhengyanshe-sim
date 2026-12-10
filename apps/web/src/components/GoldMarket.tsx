@@ -82,73 +82,86 @@ export function GoldMarket() {
   if (!view) return <p className="text-body-sm text-ink-mute">黃金資料還沒有進來，系統每天會自動抓取。</p>;
 
   const { last, usd, tLast, tChange, tPct, rows, candle, twdLine } = view;
+  const year = rows[3];
+  const tdBase = 'border-t border-line-soft px-2 py-2 text-right';
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
-        <DataCard title={GOLD_FUT.name} dataDate={last.date} updatedAt={updatedAt} expectedDate={expectedUsDate()} source={GOLD_FUT.source} note={GOLD_FUT.note}>
-          <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className={`num text-num-lg ${trendColor(usd.change)}`}>{num(usd.close)}</span>
-            <span className="text-caption text-ink-mute">{GOLD_FUT.unit}</span>
-            {usd.change !== null && usd.pct !== null && (
-              <span className={`num text-body-sm ${trendColor(usd.change)}`}>
-                {signed(usd.change)}（{signed(usd.pct)}%）
-              </span>
-            )}
-          </div>
-          <SeriesChart bare title={GOLD_FUT.name} series={[candle]} height={220} />
-        </DataCard>
-
-        <DataCard
-          title="換算成新台幣"
-          dataDate={tLast?.date ?? null}
-          updatedAt={updatedAt}
-          note={`用當天的國際金價（美元/盎司）乘上美元兌新台幣匯率，再除以 1 盎司約 31.1 公克換算而來；1 台錢 = ${GRAMS_PER_TAI_CHIEN} 公克。這是換算值，不含銀行買賣價差與手續費，和臺灣銀行黃金存摺或銀樓牌價不同。`}
-        >
-          {tLast ? (
-            <>
-              <div className="mb-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className={`num text-num-lg ${trendColor(tChange)}`}>{num(tLast.value, 0)}</span>
-                <span className="text-caption text-ink-mute">元／公克</span>
-                {tChange !== null && tPct !== null && (
-                  <span className={`num text-body-sm ${trendColor(tChange)}`}>
-                    {signed(tChange, 0)}（{signed(tPct)}%）
-                  </span>
-                )}
-              </div>
-              <p className="mb-2 text-body-sm text-ink-soft">
-                約 <span className="num text-ink">{num(tLast.value * GRAMS_PER_TAI_CHIEN, 0)}</span> 元／台錢・匯率 <span className="num text-ink">{num(tLast.rate, 3)}</span>
-              </p>
-              <SeriesChart bare title="換算成新台幣" series={[twdLine]} height={180} />
-            </>
-          ) : (
-            <p className="text-body-sm text-ink-mute">匯率資料還沒有進來，暫時無法換算。</p>
-          )}
-        </DataCard>
-      </div>
-
       <DataCard
-        title="美元與新台幣計價的漲跌幅"
+        title="同樣的黃金，用美元和新台幣看不一樣"
         dataDate={last.date}
         updatedAt={updatedAt}
-        note="同一段期間，用美元計價和換算成新台幣計價的金價漲跌幅可能不同，差距來自匯率：新台幣貶值時，新台幣計價的漲幅會比較大；新台幣升值時則比較小。期間以最新資料日往回推算。"
+        expectedDate={expectedUsDate()}
+        source={GOLD_FUT.source}
+        note={`國際金價是 COMEX 黃金期貨近月的收盤價。新台幣價格是用當天金價乘上美元兌新台幣匯率、再除以 1 盎司約 31.1 公克換算；1 台錢 = ${GRAMS_PER_TAI_CHIEN} 公克。換算值不含銀行買賣價差與手續費，和臺灣銀行黃金存摺或銀樓牌價不同。期間以最新資料日往回推算。`}
       >
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">
-          {rows.map((r) => (
-            <div key={r.label} className="bg-surface px-3 py-3">
-              <dt className="text-body-sm font-medium text-ink-soft">{r.label}</dt>
-              <dd className="mt-1.5 flex items-baseline justify-between gap-2 text-body-sm">
-                <span className="text-ink-mute">美元</span>
-                <span className={`num ${trendColor(r.usd)}`}>{r.usd === null ? '—' : `${signed(r.usd)}%`}</span>
-              </dd>
-              <dd className="mt-0.5 flex items-baseline justify-between gap-2 text-body-sm">
-                <span className="text-ink-mute">新台幣</span>
-                <span className={`num ${trendColor(r.twd)}`}>{r.twd === null ? '—' : `${signed(r.twd)}%`}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-2 text-caption text-ink-mute">計算到 {fmtYmd(last.date)}。</p>
+        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-md border border-line bg-line min-[480px]:grid-cols-2">
+          <div className="bg-surface px-4 py-4">
+            <p className="text-caption text-ink-mute">國際金價・{GOLD_FUT.unit}</p>
+            <p className={`num text-num-lg ${trendColor(usd.change)}`}>{num(usd.close)}</p>
+            {usd.change !== null && usd.pct !== null && (
+              <p className={`num text-body-sm ${trendColor(usd.change)}`}>
+                {signed(usd.change)}（{signed(usd.pct)}%）
+              </p>
+            )}
+          </div>
+          <div className="bg-surface px-4 py-4">
+            <p className="text-caption text-ink-mute">換算新台幣・元／公克</p>
+            {tLast ? (
+              <>
+                <p className={`num text-num-lg ${trendColor(tChange)}`}>{num(tLast.value, 0)}</p>
+                <p className="text-body-sm text-ink-soft">
+                  {tChange !== null && tPct !== null && (
+                    <span className={`num ${trendColor(tChange)}`}>
+                      {signed(tChange, 0)}（{signed(tPct)}%）
+                    </span>
+                  )}
+                  <span className="num ml-2">約 {num(tLast.value * GRAMS_PER_TAI_CHIEN, 0)} 元／台錢・匯率 {num(tLast.rate, 3)}</span>
+                </p>
+              </>
+            ) : (
+              <p className="text-body-sm text-ink-mute">匯率資料還沒有進來，暫時無法換算。</p>
+            )}
+          </div>
+        </div>
+
+        {year && year.usd !== null && year.twd !== null && (
+          <p className="mt-3 rounded-md border border-warn-line bg-warn-soft px-3.5 py-2.5 text-body-sm text-ink">
+            近 1 年用美元算 <b className={`num ${trendColor(year.usd)}`}>{signed(year.usd)}%</b>，用新台幣算{' '}
+            <b className={`num ${trendColor(year.twd)}`}>{signed(year.twd)}%</b>，相差 <b className="num">{num(Math.abs(year.twd - year.usd))}</b> 個百分點，這就是匯率的影響。
+          </p>
+        )}
+
+        <table className="mt-3 w-full border-collapse text-body-sm">
+          <thead>
+            <tr className="text-caption text-ink-mute">
+              <th scope="col" className="py-2 pr-2 text-left font-normal">期間</th>
+              <th scope="col" className="px-2 py-2 text-right font-normal">美元</th>
+              <th scope="col" className="px-2 py-2 text-right font-normal">新台幣</th>
+              <th scope="col" className="py-2 pl-2 text-right font-normal">匯率影響</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.label}>
+                <th scope="row" className="border-t border-line-soft py-2 pr-2 text-left font-normal text-ink-soft">{r.label}</th>
+                <td className={`num ${tdBase} ${trendColor(r.usd)}`}>{r.usd === null ? '—' : `${signed(r.usd)}%`}</td>
+                <td className={`num ${tdBase} ${trendColor(r.twd)}`}>{r.twd === null ? '—' : `${signed(r.twd)}%`}</td>
+                <td className="num border-t border-line-soft py-2 pl-2 text-right text-ink">{r.usd === null || r.twd === null ? '—' : signed(r.twd - r.usd)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-caption text-ink-mute">「匯率影響」是新台幣減美元的差距（百分點）；正數代表匯率讓台灣投資人少跌或多漲。計算到 {fmtYmd(last.date)}。</p>
       </DataCard>
+
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+        <DataCard title="黃金期貨 日 K（美元）" dataDate={last.date} updatedAt={updatedAt} source={GOLD_FUT.source} note={GOLD_FUT.note}>
+          <SeriesChart bare title={GOLD_FUT.name} series={[candle]} height={220} />
+        </DataCard>
+        <DataCard title="換算新台幣走勢（元／公克）" dataDate={tLast?.date ?? null} updatedAt={updatedAt}>
+          {tLast ? <SeriesChart bare title="換算成新台幣" series={[twdLine]} height={220} /> : <p className="text-body-sm text-ink-mute">匯率資料還沒有進來，暫時無法換算。</p>}
+        </DataCard>
+      </div>
     </div>
   );
 }
