@@ -12,6 +12,7 @@ import {
   type IChartApi,
   type ISeriesApi,
   type ISeriesMarkersPluginApi,
+  type LogicalRange,
   type SeriesDataItemTypeMap,
   type Time,
 } from 'lightweight-charts';
@@ -22,7 +23,7 @@ import type { Bar } from '@zys/shared';
 import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { applyInitialRange, MAX_SPACING, MIN_SPACING, tickPrices } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a'; // 台股:紅漲
@@ -142,7 +143,7 @@ export function StockCharts({
     const base = (el: HTMLDivElement, h: number) =>
       createChart(el, {
         autoSize: true,
-        localization: { timeFormatter: (t: Time) => (typeof t === 'string' ? fmtYmd(t) : '') },
+        localization: { timeFormatter: (t: Time) => (typeof t === 'string' ? fmtYmd(t) : ''), tickmarksPriceFormatter: tickPrices },
         height: h,
         layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
         grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
@@ -326,10 +327,11 @@ export function StockCharts({
       }
     }
 
-    // 預設顯示最近 25 根(最後一根貼齊右緣);可縮放、可往左拖曳看更早
+    // 預設依圖表寬度顯示最近幾根(最後一根貼齊右緣);可縮放、可往左拖曳看更早。
+    // 切換全螢幕等重建時,沿用使用者原本看的範圍。
     const saved = rangeRef.current;
-    const initial = saved && saved.len === dates.length ? ({ from: saved.from, to: saved.to } as ReturnType<typeof defaultRange>) : defaultRange(dates.length);
-    charts.forEach((c) => c.timeScale().setVisibleLogicalRange(initial));
+    const keep = saved && saved.len === dates.length ? ({ from: saved.from, to: saved.to } as unknown as LogicalRange) : undefined;
+    cleanups.push(applyInitialRange(charts, refs.current[paneList[0]!], dates.length, keep));
 
     // 僅開發模式:讓自動化測試能讀取圖表狀態
     if (process.env.NODE_ENV !== 'production') (window as unknown as { __zysCharts?: IChartApi[] }).__zysCharts = charts;

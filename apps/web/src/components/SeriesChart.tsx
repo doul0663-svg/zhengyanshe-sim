@@ -13,7 +13,7 @@ import {
 import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useMemo, useRef } from 'react';
 import { ChartFrame } from './ChartFrame';
-import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { applyInitialRange, MAX_SPACING, MIN_SPACING, tickPrices } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a'; // 台股慣例:紅漲
@@ -64,6 +64,7 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
     if (!host) return;
     const chart: IChartApi = createChart(host, {
       autoSize: true,
+      localization: { tickmarksPriceFormatter: tickPrices },
       height,
       layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
       grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
@@ -104,13 +105,14 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
       }
       first = false;
     }
-    if (total > 0) chart.timeScale().setVisibleLogicalRange(defaultRange(total));
+    const stopRange = total > 0 ? applyInitialRange([chart], host, total) : () => {};
 
     if (process.env.NODE_ENV !== 'production') {
       const w = window as unknown as { __zysSeriesCharts?: Record<string, IChartApi> };
       (w.__zysSeriesCharts ??= {})[title] = chart;
     }
     return () => {
+      stopRange();
       detachTip();
       host.removeEventListener('wheel', guard, true);
       chart.remove();
@@ -122,9 +124,10 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
     <ChartFrame title={title}>
       {(full) => (
         <div className={bare ? 'overflow-hidden rounded-md border border-line' : 'card overflow-hidden'}>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 pt-2 pr-20 text-xs">
-            <span className="font-medium text-ink-soft">{title}</span>
-            {series.map((s) => (
+          {/* 標題一行不折行；只有一條線且名稱和標題相同時不重複顯示圖例，同排兩張卡的圖表才會切齊 */}
+          <div className="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap px-3 pt-2 pr-24 text-xs">
+            <span className="truncate font-medium text-ink-soft">{title}</span>
+            {(series.length === 1 && series[0]!.label === title ? [] : series).map((s) => (
               <span key={s.id} className="flex items-center gap-1 text-ink-mute">
                 <span className="inline-block h-2 w-3 rounded-sm" style={{ background: s.kind === 'line' ? s.color : s.kind === 'candle' ? UP : '#999' }} />
                 {s.label}

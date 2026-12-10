@@ -159,7 +159,7 @@ export function WatchlistSection({ watch, base, quotes, closedToday, today }: { 
       ) : rows.length === 0 && watch.groups.length === 0 ? (
         <div className="empty">
           <h3>還沒有自選股</h3>
-          <p>在上方輸入股票代號或名稱就能加入。</p>
+          <p>在下方「加入自選股」輸入股票代號或名稱就能加入。</p>
         </div>
       ) : (
         <div className="space-y-5">

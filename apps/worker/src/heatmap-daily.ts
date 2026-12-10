@@ -28,6 +28,14 @@ export async function runHeatmapUpdate(expectDate?: string): Promise<{ ready: bo
   if (!day.date) day = parseHeatDayAll(await fetchJson(DAY_ALL));
   if (!day.date || (expectDate && day.date !== expectDate)) return { ready: false, inst: false, count: 0, date: day.date };
 
+  // 不比價(除權息當天等)的股票:官方漲跌是 0,改用資料庫裡前一個交易日的收盤價計算,和個股頁的漲跌一致
+  for (const r of day.rows) {
+    if (!r.noCompare) continue;
+    const { data } = await db.from('daily_bars').select('close').eq('code', r.code).lt('date', day.date).order('date', { ascending: false }).limit(1);
+    const prev = (data?.[0] as { close: number } | undefined)?.close;
+    if (prev && prev > 0) r.change = Math.round((r.close - prev) * 100) / 100;
+  }
+
   if (!companiesCache || companiesCache.day !== day.date) {
     const map = parseCompanyIndustry(await fetchJson(COMPANIES));
     if (map.size < 500) throw new Error(`上市公司清單只有 ${map.size} 筆,格式可能改了`);

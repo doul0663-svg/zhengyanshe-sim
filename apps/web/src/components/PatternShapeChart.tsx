@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Bar, ChartPattern } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { defaultRange, MAX_SPACING, MIN_SPACING, phonePriceHeight } from '@/lib/chartConfig';
+import { applyInitialRange, MAX_SPACING, MIN_SPACING, phonePriceHeight, tickPrices } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a';
@@ -40,6 +40,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
     if (!ref.current) return;
     const chart = createChart(ref.current, {
       autoSize: true,
+      localization: { tickmarksPriceFormatter: tickPrices },
       height: 400,
       layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
       grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
@@ -63,10 +64,11 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
     el.addEventListener('wheel', guard, { capture: true, passive: false });
     const detachTip = attachCloseTip(el, chart, bars.map((b) => ({ time: b.date, close: b.close })));
 
-    chart.timeScale().setVisibleLogicalRange(defaultRange(bars.length));
+    const stopRange = applyInitialRange([chart], el, bars.length);
     if (process.env.NODE_ENV !== 'production') (window as unknown as { __zysCharts?: IChartApi[] }).__zysCharts = [chart];
 
     return () => {
+      stopRange();
       detachTip();
       el.removeEventListener('wheel', guard, true);
       api.current = null;

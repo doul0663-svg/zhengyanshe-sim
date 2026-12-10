@@ -103,7 +103,7 @@ export function DataCard({
   const footer = (source || note) && (
     <details className="mt-3 text-xs text-ink-mute">
       <summary className="cursor-pointer select-none">說明與來源</summary>
-      <p className="mt-1">
+      <p className="prose-cap mt-1">
         {note}
         {note && source ? ' ' : ''}
         {source && <span>資料來源：{source}</span>}

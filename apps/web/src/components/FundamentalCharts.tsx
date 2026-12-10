@@ -13,7 +13,7 @@ import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef } from 'react';
 import type { FundamentalData } from '@/lib/useFundamentalData';
 import { ChartFrame } from './ChartFrame';
-import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { applyInitialRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
 
 const UP = '#d63a3a';
 const DOWN = '#168a5c';
@@ -71,8 +71,7 @@ export function RiverChart({ data }: { data: FundamentalData }) {
     }
     eps.addSeries(LineSeries, { ...opts, color: '#168a5c', lineWidth: 2 }).setData(data.epsTtmSeries.map((s) => point(s.date, s.value)) as SeriesDataItemTypeMap['Line'][]);
 
-    const initial = defaultRange(data.series.length);
-    charts.forEach((c) => c.timeScale().setVisibleLogicalRange(initial));
+    cleanups.push(applyInitialRange(charts, riverRef.current, data.series.length));
 
     let syncing = false;
     charts.forEach((src) => {

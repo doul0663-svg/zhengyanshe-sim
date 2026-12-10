@@ -41,10 +41,10 @@ const DEFAULT_SEL = ['jobs', 'cpi', 'pce', 'gdp', 'fomc', 'tw_rev'];
 const STORE = 'zys-cal-sel';
 const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const TONE = {
-  econ: 'bg-slate-100 text-slate-700',
+  econ: 'bg-sunken text-ink-soft',
   fomc: 'bg-warn-soft text-warn',
   earn: 'bg-brand-soft text-brand',
-  tw: 'bg-emerald-50 text-emerald-800',
+  tw: 'bg-down-soft text-down-ink',
 } as const;
 
 const DOT = { econ: 'bg-slate-500', fomc: 'bg-amber-500', earn: 'bg-blue-500', tw: 'bg-emerald-500' } as const;
@@ -263,11 +263,11 @@ export function MonthCalendar() {
                 <button
                   key={d}
                   onClick={() => setDay(d)}
-                  className={`min-h-16 border-b border-r border-line/60 p-0.5 text-left md:min-h-36 md:p-1 align-top hover:bg-paper ${inMonth ? '' : 'bg-paper/60 text-ink-mute'} ${d === day ? 'bg-brand-soft' : ''}`}
+                  className={`flex min-h-16 flex-col items-stretch justify-start border-b border-r border-line/60 p-0.5 text-left md:min-h-36 md:p-1 align-top hover:bg-paper ${inMonth ? '' : 'bg-paper/60 text-ink-mute'} ${d === day ? 'bg-brand-soft' : ''}`}
                 aria-pressed={d === day}
                 aria-label={`${d.slice(5, 7)}/${d.slice(8, 10)}${isToday ? ' 今天' : ''}${list.length ? `，${list.length} 項` : ''}`}
                 >
-                  <span className={`num mb-0.5 inline-block rounded-full px-1.5 text-xs ${isToday ? 'bg-brand text-white' : ''}`}>{Number(d.slice(8, 10))}</span>
+                  <span className={`num mb-0.5 inline-block self-start rounded-full px-1.5 text-xs ${isToday ? 'bg-brand text-white' : ''}`}>{Number(d.slice(8, 10))}</span>
                   <span className="flex flex-wrap gap-0.5 md:hidden">{list.slice(0, 6).map((it, i) => (<span key={i} className={`h-2 w-2 rounded-full ${DOT[it.tone]}`} />))}</span>
                   <span className="hidden space-y-0.5 md:block">
                     {list.slice(0, 5).map((it, i) => (

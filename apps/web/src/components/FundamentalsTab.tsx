@@ -133,22 +133,22 @@ function RevenueSection({ data }: { data: FundamentalData }) {
       <h2 className="text-lg font-bold">月營收</h2>
       <RevenueChart data={data} />
       <div className="card p-4 sm:p-5">
-        <table className="w-full text-sm">
+        <table className="w-full max-w-2xl text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">月份</th>
-              <th className="text-right font-normal">營收（億）</th>
-              <th className="text-right font-normal">年增率</th>
-              <th className="text-right font-normal">月增率</th>
+              <th className="pl-3 text-right font-normal">營收（億）</th>
+              <th className="pl-3 text-right font-normal">年增率</th>
+              <th className="pl-3 text-right font-normal">月增率</th>
             </tr>
           </thead>
           <tbody>
             {[...rows].reverse().map((r) => (
-              <tr key={r.yearMonth} className="border-b border-line/60">
-                <td className="num py-2">{r.yearMonth}</td>
-                <td className="num text-right">{oku(r.revenue)}</td>
-                <td className={`num text-right ${trendColor(r.yoy)}`}>{r.yoy === null ? '—' : fmtPct(r.yoy)}</td>
-                <td className={`num text-right ${trendColor(r.mom)}`}>{r.mom === null ? '—' : fmtPct(r.mom)}</td>
+              <tr key={r.yearMonth} className="border-b border-line/60 hover:bg-sunken/60">
+                <td className="num whitespace-nowrap py-2">{r.yearMonth.replace(/^(\d{4})-(\d{2})$/, (_, y, m) => `${y} ${Number(m)}月`)}</td>
+                <td className="num pl-3 text-right">{oku(r.revenue)}</td>
+                <td className={`num pl-3 text-right ${trendColor(r.yoy)}`}>{r.yoy === null ? '—' : fmtPct(r.yoy)}</td>
+                <td className={`num pl-3 text-right ${trendColor(r.mom)}`}>{r.mom === null ? '—' : fmtPct(r.mom)}</td>
               </tr>
             ))}
           </tbody>
@@ -164,20 +164,20 @@ function EpsSection({ data }: { data: FundamentalData }) {
     <section className="card p-5">
       <h2 className="text-lg font-bold">最新財報 EPS</h2>
       <div className="mt-3">
-        <table className="w-full text-sm">
+        <table className="w-full max-w-2xl text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-ink-mute">
               <th className="py-2 text-left font-normal">財報</th>
-              <th className="text-right font-normal">累計 EPS</th>
-              <th className="text-right font-normal">單季 EPS</th>
+              <th className="pl-3 text-right font-normal">累計 EPS</th>
+              <th className="pl-3 text-right font-normal">單季 EPS</th>
             </tr>
           </thead>
           <tbody>
             {data.eps.map((e) => (
-              <tr key={e.yearQuarter} className="border-b border-line/60">
+              <tr key={e.yearQuarter} className="border-b border-line/60 hover:bg-sunken/60">
                 <td className="num py-2">{e.yearQuarter}</td>
-                <td className="num text-right">{e.epsYtd === null ? '—' : fmtPrice(e.epsYtd)}</td>
-                <td className="num text-right">{e.eps === null ? '—' : fmtPrice(e.eps)}</td>
+                <td className="num pl-3 text-right">{e.epsYtd === null ? '—' : fmtPrice(e.epsYtd)}</td>
+                <td className="num pl-3 text-right">{e.eps === null ? '—' : fmtPrice(e.eps)}</td>
               </tr>
             ))}
           </tbody>

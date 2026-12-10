@@ -276,12 +276,16 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
             <CompanyProfileTab state={profile} knownCodes={knownCodes} industry={info.industry} />
           ) : (
           <>
+          {/* 日 K 還在載入時先顯示骨架,不要誤顯示成「沒有報價」 */}
+          {chart.loading && !chart.data && <div className="card h-80 skeleton" role="status" aria-label="載入中" />}
           {chart.data && chart.data.bars.length > 0 && <StockCharts data={chart.data} panes={['price']} liveBar={liveBar} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 300 : undefined} />}
           {chart.data && <StatusStrip statuses={chart.data.statuses} onMore={() => choose('技術面')} />}
           {chart.data && chart.data.bars.length === 0 && !chart.loading && (
             <div className="card p-5 text-sm text-ink-soft">這檔還沒有歷史日 K,K 線圖需要先回補資料。</div>
           )}
-          {!quote && !official ? (
+          {!quote && !official && chart.loading ? (
+            <div className="card h-28 skeleton" />
+          ) : !quote && !official ? (
             <div className="card p-6 text-sm text-ink-soft">
               尚無這檔股票的報價。盤中（09:00–13:30）開啟本頁後，約幾秒內會開始更新；非盤中時間可能沒有資料。
             </div>
@@ -333,8 +337,14 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
 
   return (
     <div className="space-y-5">
-      <StatusPanel statuses={chart.data.statuses} date={chart.data.statusDate} pendingDate={chart.data.pendingDate} />
+      {/* 先看圖，再看一列狀態標籤，詳細說明放在下面 */}
       <StockCharts data={chart.data} panes={['price', 'macd', 'kd', 'rsi']} showBollinger liveBar={liveBar} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 340 : undefined} />
+      <StatusStrip statuses={chart.data.statuses} moreLabel="看各指標說明 ↓" onMore={() => document.getElementById('status-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+      {chart.data.pendingDate && (
+        <p className="rounded-md border border-warn-line bg-warn-soft px-3 py-2 text-xs text-ink-soft">
+          {fmtYmd(chart.data.pendingDate)} 的收盤價已經進來，上面的指標狀態還是 {chart.data.statusDate ? fmtYmd(chart.data.statusDate) : '前一天'} 的，正在計算中（通常幾分鐘內完成）。
+        </p>
+      )}
       {last && (
         <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">
           <Cell k="MA5 / MA10" v={`${f(last.ma5)} / ${f(last.ma10)}`} />
@@ -347,6 +357,7 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
           <Cell k="布林下軌" v={f(last.bb_lower)} />
         </div>
       )}
+      <StatusPanel id="status-detail" statuses={chart.data.statuses} date={chart.data.statusDate} pendingDate={chart.data.pendingDate} />
       <SignalCards signals={chart.data.signals.filter((s) => s.category === '技術面')} date={chart.data.signalDate} />
     </div>
   );

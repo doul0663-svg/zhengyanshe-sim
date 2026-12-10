@@ -39,6 +39,8 @@ export interface HeatDayRow {
   close: number;
   change: number;
   value: number;
+  /** 證交所標「X」不比價(多半是除權息當天),官方漲跌價差給 0,要用前一天收盤價自己算 */
+  noCompare?: boolean;
 }
 
 /** 證交所 STOCK_DAY_ALL → 當日日期與每檔收盤、漲跌、成交金額。沒有成交(收盤價空白)的略過。 */

@@ -58,7 +58,9 @@ export function parseMiIndexHeat(json: unknown): { date: string | null; rows: He
     if (!code || close === null || close <= 0 || diff === null || value === null || value <= 0) continue;
     const sign = String(r[iSign!] ?? '');
     const change = sign.includes('-') ? -Math.abs(diff) : Math.abs(diff);
-    rows.push({ code, name: String(r[iName!] ?? '').trim(), close, change, value });
+    // 「X」= 不比價(除權息等),官方價差是 0,不能當成平盤
+    const noCompare = sign.replace(/<[^>]*>/g, '').trim().toUpperCase() === 'X';
+    rows.push({ code, name: String(r[iName!] ?? '').trim(), close, change, value, ...(noCompare ? { noCompare } : {}) });
   }
   return { date, rows };
 }

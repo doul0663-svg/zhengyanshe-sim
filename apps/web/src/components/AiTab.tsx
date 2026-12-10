@@ -396,7 +396,8 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
           <p className="mt-1.5 text-body leading-7 text-ink-soft">整理這檔相對大盤是強還是弱。數字由程式算好，AI 只負責解讀，不給買賣建議。</p>
         </div>
 
-        <ol className="space-y-5">
+        <div className="lg:grid lg:grid-cols-5 lg:gap-8">
+        <ol className="space-y-5 lg:col-span-3">
           <li className="space-y-2">
             <label htmlFor="ai-q" className="block text-body font-medium">
               <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand text-body-sm text-white">1</span>
@@ -451,7 +452,25 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
           </li>
         </ol>
 
-        <details className="text-body-sm text-ink-mute">
+        {/* 平板橫放與電腦：右欄說明 AI 會看到哪些資料，避免右邊整片空白 */}
+        <aside className="hidden rounded-md border border-line bg-paper/60 p-4 lg:col-span-2 lg:block">
+          <h3 className="text-body font-bold">提示詞裡會放哪些資料</h3>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5 text-body-sm leading-6 text-ink-soft">
+            <li>日 K、技術指標與相對大盤強弱{chart?.statusDate ? `（資料日 ${fmtYmd(chart.statusDate)}）` : ''}</li>
+            <li>三大法人、融資融券、當沖與借券</li>
+            <li>集保大戶與散戶持股</li>
+            <li>月營收與重大訊息</li>
+            <li>台指期、美股指數與匯率</li>
+            <li>注意、處置股票與除權息預告</li>
+            <li>近期新聞標題</li>
+          </ul>
+          <p className="mt-3 text-body-sm leading-6 text-ink-mute">
+            按下複製後，網站會把這些資料、分析規則和你的問題整理成一段提示詞。貼到你自己的 AI 就能得到統整或解答，之後還可以接著追問；AI 會對照資料說明支持、不支持或無法判斷，不會預測價格。
+          </p>
+        </aside>
+        </div>
+
+        <details className="text-body-sm text-ink-mute lg:hidden">
           <summary className="cursor-pointer select-none">這是怎麼運作的？</summary>
           <p className="mt-2 leading-6">
             按下複製後，網站會把這檔最新的資料、分析規則和你的問題整理成一段提示詞放進剪貼簿。貼到你自己的 AI 就能得到統整或疑問的解答，之後還可以接著追問。你提供的消息或看法，AI 會連同你標示的來源一起引用，並對照資料說明支持、不支持或無法判斷，不會預測價格。

@@ -28,7 +28,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
           {date ? '這一天沒有觸發任何訊號，代表各項指標都沒有出現明確的穿越或極端值。' : '還沒有計算結果，收盤後會自動更新。'}
         </div>
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2">
           {sorted.map((s) => (
             <li key={s.key} className="card flex overflow-hidden">
               <div className={`w-1.5 shrink-0 ${DIR[s.direction].bar}`} aria-hidden />
