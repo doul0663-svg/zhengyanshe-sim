@@ -31,6 +31,29 @@ export function useOil() {
   return usePolling(fetcher, 600_000);
 }
 
+export interface GoldData {
+  gold: OilBar[];
+  /** 美元兌新台幣收盤(換算新台幣金價用) */
+  usdtwd: { date: string; close: number }[];
+}
+
+/** 載入黃金期貨與美元兌新台幣最近約 1 年,由舊到新。10 分鐘重讀一次。 */
+export function useGold() {
+  const fetcher = useCallback(async (): Promise<GoldData> => {
+    const [g, fx] = await Promise.all([
+      supabase.from('commodity_daily').select('date, open, high, low, close').eq('symbol', 'gold_fut').order('date', { ascending: false }).limit(260),
+      supabase.from('commodity_daily').select('date, close').eq('symbol', 'usdtwd').order('date', { ascending: false }).limit(280),
+    ]);
+    const err = g.error ?? fx.error;
+    if (err) throw new Error(err.message);
+    return {
+      gold: (g.data ?? []).map((r) => ({ date: r.date as string, open: n(r.open), high: n(r.high), low: n(r.low), close: Number(r.close) })).reverse(),
+      usdtwd: (fx.data ?? []).map((r) => ({ date: r.date as string, close: Number(r.close) })).reverse(),
+    };
+  }, []);
+  return usePolling(fetcher, 600_000);
+}
+
 export interface YieldPoint {
   date: string;
   value: number;

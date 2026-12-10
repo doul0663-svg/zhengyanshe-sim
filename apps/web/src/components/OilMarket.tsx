@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { OIL_SERIES, type OilKey } from '@zys/shared';
 import { expectedUsDate } from '@/lib/expectedDate';
-import { trendColor } from '@/lib/format';
+import { fmtYmd, trendColor } from '@/lib/format';
 import { latestOf, useFreshness } from '@/lib/useFreshness';
 import { useOil, type OilBar } from '@/lib/useOilTreasury';
 import { DataCard } from './DataCard';
@@ -42,7 +42,7 @@ export function OilMarket() {
     return { wti: mk('wti_fut', 'wti_spot', 'WTI '), brent: mk('brent_fut', 'brent_spot', '布蘭特') };
   }, [data]);
 
-  if (error) return <p className="text-sm text-warn">原油資料載入失敗：{error}（資料表可能尚未建立）</p>;
+  if (error) return <p className="text-body-sm text-warn">原油資料暫時讀不到，請稍後按「更新資料」再試。</p>;
   if (!data) return <div className="sk-card" role="status" aria-label="載入中" />;
 
   return (
@@ -61,11 +61,11 @@ export function OilMarket() {
           return (
             <DataCard key={s.key} title={s.name} fold={isFut ? undefined : "closed"} foldId={isFut ? undefined : `oil-${s.key}`} summary={c ? <><b className={`num text-body font-medium ${trendColor(c.change)}`}>{num(c.close)}</b><br />{signed(c.change)}（{signed(c.pct)}%）</> : undefined} dataDate={bars.at(-1)?.date ?? null} updatedAt={updatedAt} expectedDate={isFut ? expectedUsDate() : undefined} source={s.source} note={s.note}>
               <div className="mb-2 flex items-baseline gap-3">
-                <span className={`num text-2xl font-medium ${trendColor(c?.change)}`}>{c ? num(c.close) : '—'}</span>
-                <span className="text-xs text-ink-mute">{s.unit}</span>
-                <span className={`num text-sm ${trendColor(c?.change)}`}>{c ? `${signed(c.change)}(${signed(c.pct)}%)` : ''}</span>
+                <span className={`num text-num-lg ${trendColor(c?.change)}`}>{c ? num(c.close) : '—'}</span>
+                <span className="text-caption text-ink-mute">{s.unit}</span>
+                <span className={`num text-body-sm ${trendColor(c?.change)}`}>{c ? `${signed(c.change)}（${signed(c.pct)}%）` : ''}</span>
               </div>
-              {spec ? <SeriesChart bare title={s.name} series={[spec]} height={200} /> : <p className="text-sm text-ink-mute">尚無資料（每天自動更新）</p>}
+              {spec ? <SeriesChart bare title={s.name} series={[spec]} height={200} /> : <p className="text-body-sm text-ink-mute">尚無資料（每天自動更新）</p>}
             </DataCard>
           );
         })}
@@ -75,10 +75,10 @@ export function OilMarket() {
         <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
           {([["wti", "WTI 期貨與現貨對照", compare.wti], ["brent", "布蘭特期貨與現貨對照", compare.brent]] as const).map(([cid, title, c]) => (
             <DataCard key={title} title={title} fold="closed" foldId={`oil-cmp-${cid}`} summary={c.common ? <>基差<br /><b className={`num text-body font-medium ${trendColor(c.basis)}`}>{signed(c.basis!)}</b></> : undefined} dataDate={c.common} updatedAt={updatedAt} note="期貨是約定未來交割的價格，現貨是當下交易的價格，兩者的差距稱為基差。現貨資料有 1 到數日的延遲，所以基差用「兩邊都有資料的最新一天」計算；期貨連續合約換月時也會讓基差暫時變大。">
-              <p className="mb-2 text-sm text-ink-soft">
+              <p className="mb-2 text-body-sm text-ink-soft">
                 {c.common ? (
                   <>
-                    {c.common} 期貨 <span className="num text-ink">{num(c.fut!)}</span>、現貨 <span className="num text-ink">{num(c.spot!)}</span>，基差（期貨 − 現貨）{' '}
+                    {fmtYmd(c.common)} 期貨 <span className="num text-ink">{num(c.fut!)}</span>、現貨 <span className="num text-ink">{num(c.spot!)}</span>，基差（期貨 − 現貨）{' '}
                     <span className={`num ${trendColor(c.basis)}`}>{signed(c.basis!)}</span> 美元/桶
                   </>
                 ) : (
