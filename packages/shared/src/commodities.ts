@@ -16,6 +16,25 @@ export type OilKey = (typeof OIL_SERIES)[number]['key'];
 /** 匯率(和原油期貨同一個來源與資料表) */
 export const FX_USDTWD = { key: 'usdtwd', symbol: 'TWD=X', name: '美元兌新台幣', source: 'Yahoo Finance(非官方,僅供教學參考)', note: '1 美元可以換多少新台幣。數字變大代表新台幣貶值、變小代表新台幣升值。這是國際外匯市場的收盤報價,和臺灣銀行牌告匯率不完全相同。' } as const;
 
+/** 黃金(和原油期貨同一個來源與資料表) */
+export const GOLD_FUT = {
+  key: 'gold_fut',
+  symbol: 'GC=F',
+  name: '黃金期貨（COMEX 近月）',
+  unit: '美元/盎司',
+  source: 'Yahoo Finance(非官方,僅供教學參考)',
+  note: '紐約商品交易所(COMEX)的黃金近月期貨,是國際金價最常被引用的報價,單位是每金衡盎司(約 31.1 公克)的美元價格。連續合約換月時價格可能出現跳空,不代表真實漲跌。',
+} as const;
+
+/** 1 金衡盎司 = 31.1034768 公克;台灣習慣的 1 台錢 = 3.75 公克 */
+export const GRAMS_PER_TROY_OZ = 31.1034768;
+export const GRAMS_PER_TAI_CHIEN = 3.75;
+
+/** 美元/盎司 × 美元兌新台幣 → 新台幣/公克(換算值,不是任何銀行的牌價) */
+export function goldTwdPerGram(usdPerOz: number, usdTwd: number): number {
+  return (usdPerOz * usdTwd) / GRAMS_PER_TROY_OZ;
+}
+
 /** 美國公債各天期:資料欄位名稱、顯示名稱,以及「這個天期代表什麼」的說明 */
 export const TREASURY_TENORS = [
   { key: '3m', header: '3 Mo', name: '3 個月期', role: '短期利率的代表,最貼近聯準會的政策利率,也是貨幣市場的基準。' },

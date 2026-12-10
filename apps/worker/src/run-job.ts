@@ -1,4 +1,4 @@
-import { afterCloseDate, recordCoversDate, tagJobMessage, taipeiParts } from '@zys/shared';
+import { afterCloseDate, isRealFinal, recordCoversDate, tagJobMessage, taipeiParts } from '@zys/shared';
 import { runChipsUpdate } from './chips-daily';
 import { runDailyUpdate } from './daily';
 import { db, logJob } from './db';
@@ -286,11 +286,12 @@ async function main(): Promise<number> {
     console.error(`未知的工作「${name}」。可用:${Object.keys(JOBS).join('、')}`);
     return 2;
   }
-  const final = process.env.FINAL === '1';
   const p = taipeiParts();
   // GitHub 的排程常常延遲數小時:收盤後的工作如果拖到隔天凌晨(台北 06:00 前)才執行,處理的應該是「前一天」的資料,
   // 不能把隔天當成今天(否則會抓錯日期、前一天的資料永遠漏掉)。期貨、總經、美股指數不看日期,不受影響。
   const date = job.tradingDayOnly ? afterCloseDate(p) : p.date;
+  const final = process.env.FINAL === '1' && (!job.tradingDayOnly || isRealFinal(date, p));
+  process.env.FINAL = final ? '1' : '0'; // 個別工作也會讀這個值
   console.log(`[${name}] 處理日期 ${date},台北時間 ${p.date} ${String(Math.floor(p.minutesOfDay / 60)).padStart(2, '0')}:${String(p.minutesOfDay % 60).padStart(2, '0')}${final ? '(今天最後一次機會)' : ''}`);
 
   if (job.tradingDayOnly && !(await isTradingDay(date))) {

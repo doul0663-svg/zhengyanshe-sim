@@ -37,6 +37,8 @@ export async function runDailyUpdate(today: string): Promise<{ ready: boolean; u
   const todays = [...twse, ...tpex].filter((r) => r.bar.date === today && wanted.has(r.code));
   // 一檔都沒有今天的資料 → 來源尚未更新(或今天休市)
   if (todays.length === 0) return { ready: false, updated: 0 };
+  // 上市(主要市場)今天的資料還沒公布 → 絕不能只寫上櫃就記為完成,否則之後的時段會跳過,上市整天缺漏(2026-12-02 實際發生過)
+  if (!twse.some((r) => r.bar.date === today)) return { ready: false, updated: 0 };
   // 有啟用的上櫃股票,但上櫃今天的資料還沒公布 → 等下一個時段(FINAL=1 當天最後一次機會才只寫上市的,避免上櫃整天缺漏)
   if (process.env.FINAL !== '1' && tpex.every((t) => t.bar.date !== today) && (await hasActiveOtc())) return { ready: false, updated: 0 };
 

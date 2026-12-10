@@ -1,4 +1,4 @@
-import { FX_USDTWD, OIL_SERIES, parseEiaSpotHtml, parseTreasuryCsv, parseYahooChart } from '@zys/shared';
+import { FX_USDTWD, GOLD_FUT, OIL_SERIES, parseEiaSpotHtml, parseTreasuryCsv, parseYahooChart } from '@zys/shared';
 import { db } from './db';
 
 /**
@@ -42,8 +42,8 @@ export async function runCommoditiesUpdate(now = new Date()): Promise<{ futures:
   let futures = 0;
   let spot = 0;
   const ny = newYork(now);
-  // 美元兌新台幣也走同一個 Yahoo 介面(同一張表,symbol = usdtwd)
-  for (const s of [...OIL_SERIES.filter((x) => x.kind === 'futures'), { key: FX_USDTWD.key, symbol: FX_USDTWD.symbol }]) {
+  // 美元兌新台幣、黃金期貨也走同一個 Yahoo 介面(同一張表,symbol = usdtwd / gold_fut)
+  for (const s of [...OIL_SERIES.filter((x) => x.kind === 'futures'), { key: FX_USDTWD.key, symbol: FX_USDTWD.symbol }, { key: GOLD_FUT.key, symbol: GOLD_FUT.symbol }]) {
     const json = JSON.parse(await getText(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(s.symbol)}?range=1y&interval=1d`));
     const bars = parseYahooChart(json).filter((b) => !(b.date === ny.date && ny.minutes < 17 * 60 + 5));
     if (!bars.length) throw new Error(`${s.symbol} 沒有解析出任何資料(來源格式可能改了)`);

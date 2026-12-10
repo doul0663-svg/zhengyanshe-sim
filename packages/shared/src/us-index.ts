@@ -24,7 +24,8 @@ export interface UsBar {
 
 /**
  * Yahoo chart API 回應 → 每日 K 線。時間戳加上交易所時區偏移(gmtoffset)換算成當地日期;
- * 開高低收任何一個缺值(例如休市日)的那天略過。
+ * 開高低收任何一個缺值(例如休市日)的那天略過。同一天出現兩筆時(盤中即時那根和前一根換算成同一個日期)只留最後一筆,
+ * 否則一次寫入兩筆同日期的資料,資料庫會整批拒絕(HTTP 500)。
  */
 export function parseYahooChart(json: unknown): UsBar[] {
   const r = (json as { chart?: { result?: { meta?: { gmtoffset?: number }; timestamp?: number[]; indicators?: { quote?: Record<string, (number | null)[]>[] } }[] } })?.chart?.result?.[0];
@@ -32,7 +33,7 @@ export function parseYahooChart(json: unknown): UsBar[] {
   const q = r?.indicators?.quote?.[0];
   if (!r || !ts || !q) return [];
   const off = r.meta?.gmtoffset ?? 0;
-  const out: UsBar[] = [];
+  const byDate = new Map<string, UsBar>();
   ts.forEach((t, i) => {
     const o = q.open?.[i];
     const h = q.high?.[i];
@@ -40,9 +41,10 @@ export function parseYahooChart(json: unknown): UsBar[] {
     const c = q.close?.[i];
     if (typeof o !== 'number' || typeof h !== 'number' || typeof l !== 'number' || typeof c !== 'number') return;
     const r2 = (v: number) => Math.round(v * 100) / 100; // Yahoo 回傳單精度浮點數(例 7659.43994…),存到小數 2 位
-    out.push({ date: new Date((t + off) * 1000).toISOString().slice(0, 10), open: r2(o), high: r2(h), low: r2(l), close: r2(c) });
+    const date = new Date((t + off) * 1000).toISOString().slice(0, 10);
+    byDate.set(date, { date, open: r2(o), high: r2(h), low: r2(l), close: r2(c) });
   });
-  return out;
+  return [...byDate.values()];
 }
 
 /** 現在的美東日期與分鐘數(自動處理夏令時間) */

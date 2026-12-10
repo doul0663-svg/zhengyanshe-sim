@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { afterCloseDate, previousDate, recordCoversDate, tagJobMessage } from './job-date';
+import { afterCloseDate, isRealFinal, previousDate, recordCoversDate, tagJobMessage } from './job-date';
+
+describe('isRealFinal(是否真的是最後一次機會)', () => {
+  it('前一晚的排程延遲到隔天下午:今天資料還沒公布,不算', () => {
+    expect(isRealFinal('2026-12-01', { date: '2026-12-01', minutesOfDay: 13 * 60 + 38 })).toBe(false);
+  });
+  it('當天傍晚以後、或延遲到隔天凌晨處理前一天:算', () => {
+    expect(isRealFinal('2026-12-01', { date: '2026-12-01', minutesOfDay: 17 * 60 + 40 })).toBe(true);
+    expect(isRealFinal('2026-12-01', { date: '2026-12-02', minutesOfDay: 20 })).toBe(true);
+  });
+});
 
 describe('previousDate', () => {
   it('跨月、跨年', () => {

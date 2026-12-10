@@ -10,6 +10,15 @@ export const previousDate = (d: string): string => new Date(new Date(`${d}T00:00
 export const AFTER_CLOSE_CUTOFF_MIN = 13 * 60 + 30;
 export const afterCloseDate = (p: { date: string; minutesOfDay: number }): string => (p.minutesOfDay < AFTER_CLOSE_CUTOFF_MIN ? previousDate(p.date) : p.date);
 
+/** 台北時間幾點以前,當天的收盤後資料可能還沒公布完 */
+export const FINAL_EARLIEST_MIN = 17 * 60 + 30;
+/**
+ * 標成「今天最後一次機會」的排程,是否真的是最後一次。
+ * 前一晚的排程可能延遲到隔天下午才執行,這時處理日期已經變成「今天」,但今天的資料根本還沒公布,
+ * 不能因此寄失敗通知,更不能把今天判定成休市(2026-12-01 實際發生過,整天資料漏掉)。
+ */
+export const isRealFinal = (date: string, p: { date: string; minutesOfDay: number }): boolean => !(p.date === date && p.minutesOfDay < FINAL_EARLIEST_MIN);
+
 /** 工作紀錄訊息開頭的「[處理日期]」標記 */
 export const JOB_TAG = /^\[(\d{4}-\d{2}-\d{2})\]\s*/;
 export const tagJobMessage = (date: string, message: string): string => `[${date}] ${message}`;

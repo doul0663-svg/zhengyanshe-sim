@@ -64,6 +64,8 @@ async function latestOfficialTradeDate(): Promise<string | null> {
 
 /** 這一天(平日)官方確認沒有交易 → 寫入日曆為休市,回傳 true */
 export async function detectClosure(date: string): Promise<boolean> {
+  const { count, error: indexError } = await db.from('index_daily').select('date', { count: 'exact', head: true }).eq('date', date);
+  if (indexError || (count ?? 0) > 0) return false;
   const latest = await latestOfficialTradeDate();
   if (!latest || latest >= date) return false;
   const { error } = await db.from('trading_calendar').upsert({ date, is_open: false, note: '無交易(颱風假或臨時休市,依證交所官方資料判斷)' }, { onConflict: 'date' });

@@ -26,6 +26,11 @@ describe('parseYahooChart', () => {
     const bars = parseYahooChart(chart([sec('2026-10-16T13:30:00Z')], { open: [7659.43994140625], high: [7700.123], low: [7600.005], close: [7659.43994140625] }));
     expect(bars[0]).toMatchObject({ open: 7659.44, high: 7700.12, close: 7659.44 });
   });
+  it('同一天出現兩筆時只留最後一筆(盤中即時那根),日期不重複、順序由舊到新', () => {
+    const live = sec('2026-10-15T19:00:00Z'); // 美東 10/15 下午 3 點,和 t2 同一天
+    const bars = parseYahooChart(chart([t1, t2, live], { open: [1, 2, 3], high: [1, 2, 3], low: [1, 2, 3], close: [1, 2, 3] }));
+    expect(bars.map((b) => [b.date, b.close])).toEqual([['2026-10-14', 1], ['2026-10-15', 3]]);
+  });
   it('格式不對回傳空陣列', () => {
     expect(parseYahooChart(null)).toEqual([]);
     expect(parseYahooChart({ chart: { result: null } })).toEqual([]);
