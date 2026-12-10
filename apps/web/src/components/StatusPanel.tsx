@@ -37,7 +37,7 @@ export function StatusStrip({ statuses, onMore }: { statuses: IndicatorStatus[];
 }
 
 /** 各指標目前狀態的完整面板:每個指標一列,標出偏多/偏空/中性、目前數值、判斷原因與限制。 */
-export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; date: string | null }) {
+export function StatusPanel({ statuses, date, pendingDate = null }: { statuses: IndicatorStatus[]; date: string | null; pendingDate?: string | null }) {
   if (statuses.length === 0) {
     return <div className="card p-5 text-sm text-ink-soft">歷史資料還不夠長，暫時無法判讀各指標（至少需要約 60 個交易日）。</div>;
   }
@@ -55,6 +55,11 @@ export function StatusPanel({ statuses, date }: { statuses: IndicatorStatus[]; d
           綜合來看{' '}
           <b className={OVERALL_CLS[s.overall]}>{s.overall === '訊號分歧' ? '各指標訊號分歧，沒有一致方向' : `指標傾向${s.overall}`}</b>。
         </p>
+        {pendingDate && (
+          <p className="mt-2 rounded-md border border-warn-line bg-warn-soft px-3 py-2 text-xs text-ink-soft">
+            {fmtYmd(pendingDate)} 的收盤價已經進來，指標與訊號正在計算（通常幾分鐘內完成），完成後這裡和下方訊號會一起更新。
+          </p>
+        )}
       </div>
 
       <ul className="card divide-y divide-line">

@@ -23,7 +23,7 @@ export function buildChartData(bars: Bar[]): ChartData {
     bb_upper: r.bbUpper, bb_mid: r.bbMid, bb_lower: r.bbLower,
     rsi14: r.rsi14, vol_ma5: r.volMa5,
   }));
-  return { bars, ind: rows, signals: [], signalDate: null, statuses: indicatorStatuses(bars, ind) };
+  return { bars, ind: rows, signals: [], signalDate: null, statuses: indicatorStatuses(bars, ind), statusDate: bars[bars.length - 1]?.date ?? null, pendingDate: null };
 }
 
 /** 載入加權指數或台指期的日 K(由舊到新)與指標。盤後才變動,載入一次即可。 */

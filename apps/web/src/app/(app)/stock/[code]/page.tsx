@@ -333,7 +333,7 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
 
   return (
     <div className="space-y-5">
-      <StatusPanel statuses={chart.data.statuses} date={chart.data.bars[chart.data.bars.length - 1]?.date ?? null} />
+      <StatusPanel statuses={chart.data.statuses} date={chart.data.statusDate} pendingDate={chart.data.pendingDate} />
       <StockCharts data={chart.data} panes={['price', 'macd', 'kd', 'rsi']} showBollinger liveBar={liveBar} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 340 : undefined} />
       {last && (
         <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">

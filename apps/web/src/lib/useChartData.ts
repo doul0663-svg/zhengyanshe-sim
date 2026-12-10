@@ -21,6 +21,10 @@ export interface ChartData {
   signalDate: string | null;
   /** 各指標目前狀態(偏多/偏空/中性),以最新一根 K 線判讀 */
   statuses: IndicatorStatus[];
+  /** 各指標狀態與訊號共同依據的日期:指標與訊號都已算好的最新一天(和技術面訊號同一天,前後文才對得上) */
+  statusDate: string | null;
+  /** 最新日 K 已進來、但指標或訊號還在計算時,最新日 K 的日期(否則 null) */
+  pendingDate: string | null;
 }
 
 const N = 260; // 約一年交易日
@@ -89,12 +93,22 @@ export function useChartData(code: string) {
           rsi14: r?.rsi14 ?? null, volMa5: r?.vol_ma5 ?? null, volMa20: null,
         };
       });
+      // 收盤後的工作是「先寫日 K、再算指標、最後寫訊號」,中間有幾分鐘三者日期不同。
+      // 各指標狀態與技術面訊號一律以「指標與訊號都已算好」的同一天判讀,避免同一頁出現兩個日期、結論互相矛盾。
+      const signalDate = (s.data?.[0]?.date as string) ?? null;
+      const lastBar = bars[bars.length - 1]?.date ?? null;
+      const lastInd = ind[ind.length - 1]?.date ?? null;
+      const basis = [lastBar, lastInd, signalDate].filter((d): d is string => d !== null).sort()[0] ?? null;
+      const cut = basis ? bars.findIndex((b) => b.date > basis) : -1;
+      const n = cut === -1 ? bars.length : cut;
       setData({
         bars,
         ind,
         signals: (s.data?.[0]?.signals as Signal[]) ?? [],
-        signalDate: (s.data?.[0]?.date as string) ?? null,
-        statuses: indicatorStatuses(bars, aligned),
+        signalDate,
+        statuses: indicatorStatuses(bars.slice(0, n), aligned.slice(0, n)),
+        statusDate: basis,
+        pendingDate: lastBar && basis && lastBar > basis ? lastBar : null,
       });
       lastDate.current = bars[bars.length - 1]?.date ?? null;
       setError(null);
