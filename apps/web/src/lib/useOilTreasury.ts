@@ -42,7 +42,7 @@ export function useGold() {
   const fetcher = useCallback(async (): Promise<GoldData> => {
     const [g, fx] = await Promise.all([
       supabase.from('commodity_daily').select('date, open, high, low, close').eq('symbol', 'gold_fut').order('date', { ascending: false }).limit(260),
-      supabase.from('commodity_daily').select('date, close').eq('symbol', 'usdtwd').order('date', { ascending: false }).limit(280),
+      supabase.from('commodity_daily').select('date, close').eq('symbol', 'usdtwd').order('date', { ascending: false }).limit(330),
     ]);
     const err = g.error ?? fx.error;
     if (err) throw new Error(err.message);
