@@ -84,7 +84,7 @@ const SECTIONS = ['這個網站能做什麼', '資料更新時間（台北時間
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section id={title} className="card scroll-mt-20 space-y-3 p-5 sm:p-6">
-      <h2 className="text-xl font-bold">{title}</h2>
+      <h2 className="text-h2">{title}</h2>
       {children}
     </section>
   );
@@ -102,7 +102,7 @@ function Item({ name, text }: { name: string; text: string }) {
 function Group({ title, rows }: { title: string; rows: Row[] }) {
   return (
     <div className="space-y-2">
-      <h3 className="text-base font-bold text-brand">{title}</h3>
+      <h3 className="text-h3 font-bold text-brand">{title}</h3>
       <ul className="divide-y divide-line/60 rounded-md border border-line/70">
         {rows.map((r) => (
           <li key={r.name} className="space-y-1 px-4 py-3.5">

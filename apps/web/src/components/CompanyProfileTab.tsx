@@ -26,7 +26,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
   if (!basic && !profile) {
     return (
       <div className="card p-6 text-body leading-7 text-ink-soft">
-        <h2 className="mb-2 text-lg font-bold text-ink">這家公司的基本資料還沒有同步</h2>
+        <h2 className="mb-2 text-h2 text-ink">這家公司的基本資料還沒有同步</h2>
         公司基本資料每週由證交所、櫃買中心的公開資料自動同步，這檔可能是新上市櫃或不屬於一般公司（例如 ETF），所以沒有資料。
       </div>
     );
@@ -40,7 +40,7 @@ export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCo
 
       {!profile && (
         <div className="card p-6 text-body leading-7 text-ink-soft">
-          <h2 className="mb-2 text-lg font-bold text-ink">詳細資料尚未建立</h2>
+          <h2 className="mb-2 text-h2 text-ink">詳細資料尚未建立</h2>
           這家公司還沒有「子公司與轉投資、產業地位與核心產品」的整理。按下「申請建立」，幹部會參考申請人數安排處理順序，處理時間不一定。{done !== null && <>目前社團已整理 {done} 家。</>}
           <div className="mt-3">
             <button onClick={request} disabled={requested} className="btn-primary disabled:opacity-60">

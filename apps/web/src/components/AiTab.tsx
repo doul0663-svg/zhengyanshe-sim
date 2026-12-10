@@ -392,7 +392,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
     <div className="space-y-4">
       <section className="card space-y-5 p-5 sm:p-6">
         <div className="min-w-0">
-          <h2 className="text-xl font-bold">AI 分析：{name} 相對大盤</h2>
+          <h2 className="text-h2">AI 分析：{name} 相對大盤</h2>
           <p className="mt-1.5 text-body leading-7 text-ink-soft">整理這檔相對大盤是強還是弱。數字由程式算好，AI 只負責解讀，不給買賣建議。</p>
         </div>
 
@@ -521,14 +521,14 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
 
       {(isAdmin || qa.length > 0) && (
       <section className="card space-y-3 p-5 sm:p-6">
-        <h2 className="text-xl font-bold">大家問過的問題</h2>
+        <h2 className="text-h2">大家問過的問題</h2>
         {qa.length === 0 ? (
           <p className="text-body leading-7 text-ink-soft">還沒有人問過問題。一般分析（不輸入問題）同一天只會產生一次，所有人共用。</p>
         ) : (
           <div className="space-y-5">
             {days.map((d) => (
               <div key={d.day} className="space-y-2">
-                <h3 className="border-b border-line pb-1 text-base font-bold text-ink">
+                <h3 className="border-b border-line pb-1 text-h3 font-bold text-ink">
                   {fmtYmd(d.day)}（週{WD[new Date(`${d.day}T00:00:00Z`).getUTCDay()]}）
                   <span className="ml-2 text-body-sm font-normal text-ink-mute">{d.groups.reduce((n, g) => n + g.items.length, 0)} 則</span>
                 </h3>

@@ -215,7 +215,7 @@ export function MonthCalendar() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">數據行事曆</h1>
+        <h1 className="text-h1">數據行事曆</h1>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => shift(-1)} className="rounded-md border border-line bg-surface px-3 py-1 text-sm hover:bg-paper" aria-label="上個月">‹</button>
           <span className="num min-w-28 text-center font-medium">{ym.y} {pad(ym.m)} 月</span>

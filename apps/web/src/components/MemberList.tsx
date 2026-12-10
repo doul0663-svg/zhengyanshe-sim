@@ -32,7 +32,7 @@ export function MemberList() {
   return (
     <section className="card space-y-3 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-bold">會員名單</h2>
+        <h2 className="text-h2">會員名單</h2>
         <p className="text-body-sm text-ink-mute">{members ? `共 ${members.length} 人 · 只有管理員看得到` : ''}</p>
       </div>
       {error && <p className="text-sm text-warn">{error}</p>}

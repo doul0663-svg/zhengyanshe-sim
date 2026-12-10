@@ -147,7 +147,7 @@ function RankPanel({ stocks, date, loading }: { stocks: HeatStock[] | undefined;
   return (
     <section className="card p-5">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">市場排行</h2>
+        <h2 className="text-h2">市場排行</h2>
         {date && <span className="text-caption text-ink-mute">資料日 {fmtYmd(date)}</span>}
       </div>
       <div className="tabs mt-2" role="tablist" aria-label="排行種類">
@@ -213,7 +213,7 @@ function ObservePanel({ stocks, date }: { stocks: HeatStock[] | undefined; date:
   return (
     <section className="card p-5">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">市場觀測</h2>
+        <h2 className="text-h2">市場觀測</h2>
         {date && <span className="text-caption text-ink-mute">資料日 {fmtYmd(date)}</span>}
       </div>
       <dl className="mt-2 divide-y divide-line-soft text-body-sm">

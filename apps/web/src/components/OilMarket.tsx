@@ -49,7 +49,7 @@ export function OilMarket() {
     <div className="space-y-4">
       {/* 期貨（有圖的展開卡）一排、現貨（收合的摘要卡）另一排：兩種卡不並排，才不會出現一大塊空白卡 */}
       {[OIL_SERIES.filter((s) => s.kind === 'futures'), OIL_SERIES.filter((s) => s.kind !== 'futures')].map((group, gi) => (
-      <div key={gi} className={`grid grid-cols-1 gap-3 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2 ${gi === 1 ? 'lg:items-start' : ''}`}>
+      <div key={gi} className="card-grid grid grid-cols-1 gap-3 lg:grid-cols-2">
         {group.map((s) => {
           const bars = data[s.key];
           const c = change(bars);
@@ -75,7 +75,7 @@ export function OilMarket() {
       ))}
 
       {compare && (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start">
+        <div className="card-grid grid grid-cols-1 gap-3 lg:grid-cols-2">
           {([["wti", "WTI 期貨與現貨對照", compare.wti], ["brent", "布蘭特期貨與現貨對照", compare.brent]] as const).map(([cid, title, c]) => (
             <DataCard key={title} title={title} fold="closed" foldId={`oil-cmp-${cid}`} summary={c.common ? <>基差<br /><b className={`num text-body font-medium ${trendColor(c.basis)}`}>{signed(c.basis!)}</b></> : undefined} dataDate={c.common} updatedAt={updatedAt} note="期貨是約定未來交割的價格，現貨是當下交易的價格，兩者的差距稱為基差。現貨資料有 1 到數日的延遲，所以基差用「兩邊都有資料的最新一天」計算；期貨連續合約換月時也會讓基差暫時變大。">
               <p className="mb-2 text-body-sm text-ink-soft">

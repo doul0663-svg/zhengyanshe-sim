@@ -61,7 +61,7 @@ export function MarketMarginCard() {
   return (
     <section className="card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-bold">整體市場融資融券（上市）</h2>
+        <h2 className="text-h2">整體市場融資融券（上市）</h2>
         <p className="text-body-sm text-ink-mute">資料日 {fmtYmd(last.date)}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

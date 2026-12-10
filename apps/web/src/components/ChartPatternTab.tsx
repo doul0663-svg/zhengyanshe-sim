@@ -53,7 +53,7 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
   return (
     <div className="space-y-5">
       <section className="card space-y-2 p-5">
-        <h2 className="text-lg font-bold">價格形態</h2>
+        <h2 className="text-h2">價格形態</h2>
         <p className="text-sm leading-relaxed text-ink-soft">程式自動辨識近 {CP.maxAge} 個交易日內的 W 底、M 頭、頭肩頂、頭肩底與三角收斂。點下方的形態卡片可切換圖上顯示的形態。</p>
         <details className="text-body-sm text-ink-mute">
           <summary className="cursor-pointer select-none">這些形態可靠嗎？</summary>

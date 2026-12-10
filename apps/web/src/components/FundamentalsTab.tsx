@@ -48,7 +48,7 @@ function ValuationCards({ data, industry }: { data: FundamentalData; industry: s
   return (
     <section className="card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">估值</h2>
+        <h2 className="text-h2">估值</h2>
         <p className="text-xs text-ink-mute">{l ? `${fmtYmd(l.date)} 收盤` : '尚無資料'}{industry ? ` · ${industry}` : ''}</p>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
@@ -69,7 +69,7 @@ function TargetPriceBlock({ data }: { data: FundamentalData }) {
   return (
     <section className="card overflow-hidden">
       <div className="border-b border-line bg-paper px-5 py-3">
-        <h2 className="text-lg font-bold">模型目標價（本益比河流圖法）</h2>
+        <h2 className="text-h2">模型目標價（本益比河流圖法）</h2>
       </div>
       <div className="space-y-4 p-5">
         {t.status === 'loss_making' && <p className="text-sm text-ink-soft">這檔近四季合計虧損，<b>虧損公司不適用本益比法</b>，因此不計算模型目標價。</p>}
@@ -123,16 +123,18 @@ function RevenueSection({ data }: { data: FundamentalData }) {
   if (rows.length === 0)
     return (
       <section className="card p-5 text-sm text-ink-soft">
-        <h2 className="mb-2 text-lg font-bold">月營收</h2>
+        <h2 className="mb-2 text-h2">月營收</h2>
         這檔沒有月營收資料（ETF 與金融業不公布一般產業的月營收）。
       </section>
     );
   const oku = (v: number) => (v / 100_000).toLocaleString('zh-TW', { maximumFractionDigits: 1 });
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-bold">月營收</h2>
-      <RevenueChart data={data} />
-      <div className="card p-4 sm:p-5">
+      <h2 className="text-h2">月營收</h2>
+      {/* 平板橫放與電腦：左圖右表，少捲動、對照方便 */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5 lg:items-start">
+      <div className="min-w-0 lg:sticky lg:top-20 lg:col-span-3"><RevenueChart data={data} /></div>
+      <div className="card p-4 sm:p-5 lg:col-span-2">
         <table className="w-full max-w-2xl text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-ink-mute">
@@ -154,6 +156,7 @@ function RevenueSection({ data }: { data: FundamentalData }) {
           </tbody>
         </table>
       </div>
+      </div>
     </section>
   );
 }
@@ -162,7 +165,7 @@ function EpsSection({ data }: { data: FundamentalData }) {
   if (data.eps.length === 0) return null;
   return (
     <section className="card p-5">
-      <h2 className="text-lg font-bold">最新財報 EPS</h2>
+      <h2 className="text-h2">最新財報 EPS</h2>
       <div className="mt-3">
         <table className="w-full max-w-2xl text-sm">
           <thead>

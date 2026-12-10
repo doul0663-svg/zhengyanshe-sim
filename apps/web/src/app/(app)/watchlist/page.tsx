@@ -18,7 +18,7 @@ export default function WatchlistPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">自選股</h1>
+      <h1 className="text-h1">自選股</h1>
       <WatchlistSection watch={watch} base={base} quotes={quotes.data} closedToday={closedToday} today={nowParts.date} />
       <AddToWatchlist watch={watch} />
     </div>

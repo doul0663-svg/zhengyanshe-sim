@@ -124,8 +124,8 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
     <ChartFrame title={title}>
       {(full) => (
         <div className={bare ? 'overflow-hidden rounded-md border border-line' : 'card overflow-hidden'}>
-          {/* 標題一行不折行；只有一條線且名稱和標題相同時不重複顯示圖例，同排兩張卡的圖表才會切齊 */}
-          <div className="flex items-center gap-x-4 overflow-x-auto whitespace-nowrap px-3 pt-2 pr-24 text-xs">
+          {/* 標題一行不折行（w-0 min-w-full：圖例太長時在卡片內橫向捲動，不會把整頁撐寬）；只有一條線且名稱和標題相同時不重複顯示圖例，同排兩張卡的圖表才會切齊 */}
+          <div className="flex w-0 min-w-full items-center gap-x-4 overflow-x-auto whitespace-nowrap px-3 pt-2 pr-24 text-xs">
             <span className="truncate font-medium text-ink-soft">{title}</span>
             {(series.length === 1 && series[0]!.label === title ? [] : series).map((s) => (
               <span key={s.id} className="flex items-center gap-1 text-ink-mute">

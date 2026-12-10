@@ -143,7 +143,7 @@ export default function StatusPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">系統狀態</h1>
+      <h1 className="text-h1">系統狀態</h1>
       {(() => {
         if (!GITHUB_TOKEN_EXPIRES) return null;
         const left = Math.ceil((Date.parse(`${GITHUB_TOKEN_EXPIRES}T00:00:00+08:00`) - Date.now()) / 86_400_000);
@@ -168,7 +168,7 @@ export default function StatusPage() {
       <ProfileRequests />
 
       <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold">資料新鮮度</h2>
+        <h2 className="mb-3 text-h2">資料新鮮度</h2>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs text-ink-mute">
@@ -202,7 +202,7 @@ export default function StatusPage() {
       </section>
 
       <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold">資料庫用量</h2>
+        <h2 className="mb-3 text-h2">資料庫用量</h2>
         {dbMb === null ? (
           <div className="sk-line w-1/2" />
         ) : dbMb === 'na' ? (
@@ -213,7 +213,7 @@ export default function StatusPage() {
       </section>
 
       <section className="card p-5">
-        <h2 className="mb-3 text-lg font-bold">Worker 工作紀錄</h2>
+        <h2 className="mb-3 text-h2">Worker 工作紀錄</h2>
         {error && <p className="mb-2 text-sm text-up">{error}</p>}
         {byJob.size === 0 ? (
           <p className="text-sm text-ink-soft">還沒有任何執行紀錄。Worker 在盤後完成更新時才會寫入；如果一直是空的，代表 Worker 沒有在跑。</p>
@@ -267,7 +267,7 @@ function ProfileRequests() {
   if (!rows || rows.length === 0) return null;
   return (
     <section className="card p-5">
-      <h2 className="mb-1 text-lg font-bold">待處理的公司簡介申請</h2>
+      <h2 className="mb-1 text-h2">待處理的公司簡介申請</h2>
       <p className="mb-3 text-xs text-ink-mute">依申請次數排序。處理完在 SQL 編輯器執行 import_company_profile 匯入，該筆會自動標為完成。</p>
       <table className="w-full text-sm">
         <thead>

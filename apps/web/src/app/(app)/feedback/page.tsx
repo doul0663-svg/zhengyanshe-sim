@@ -88,7 +88,7 @@ export default function FeedbackPage() {
       </header>
 
       <section className="card space-y-4 p-5 sm:p-6">
-        <h2 className="text-xl font-bold">送出意見</h2>
+        <h2 className="text-h2">送出意見</h2>
         {/* 類型:手機排成兩欄、整齊對齊;選中的用淡藍底加品牌色邊 */}
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="radiogroup" aria-label="意見類型">
           {Object.entries(CATEGORY).map(([k, v]) => (
@@ -128,7 +128,7 @@ export default function FeedbackPage() {
 
       <section className="card space-y-3 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-bold">{admin ? `所有意見（未處理 ${newCount} 則）` : '我送出的意見'}</h2>
+          <h2 className="text-h2">{admin ? `所有意見（未處理 ${newCount} 則）` : '我送出的意見'}</h2>
           {admin && (
             <div className="flex gap-2 text-sm">
               {(['new', 'all'] as const).map((f) => (

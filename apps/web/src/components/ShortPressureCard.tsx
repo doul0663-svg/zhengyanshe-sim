@@ -32,7 +32,7 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
   if (view.ratio.length === 0 && view.sbl.length === 0) {
     return (
       <section className="card space-y-2 p-5 sm:p-6">
-        <h2 className="text-xl font-bold">當沖與借券賣出</h2>
+        <h2 className="text-h2">當沖與借券賣出</h2>
         <p className="text-body leading-7 text-ink-soft">這檔目前沒有資料。可能是上櫃股票（這兩項目前只提供上市股），或這檔近期沒有當沖與借券賣出。</p>
       </section>
     );
@@ -51,7 +51,7 @@ export function ShortPressureCard({ code, volume }: { code: string; volume: Map<
   return (
     <section className="card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-bold">當沖與借券賣出</h2>
+        <h2 className="text-h2">當沖與借券賣出</h2>
         <p className="text-body-sm text-ink-mute">資料日 {fmtYmd((lastR?.date ?? lastS?.date)!)} · 僅上市股</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

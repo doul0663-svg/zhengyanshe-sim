@@ -66,7 +66,7 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
   return (
     <div className="space-y-4">
       <section className="card space-y-3 p-5 sm:p-6">
-        <h2 className="text-xl font-bold">公司重大訊息</h2>
+        <h2 className="text-h2">公司重大訊息</h2>
         {data.announcements.length === 0 ? (
           <p className="text-body leading-7 text-ink-soft">最近一個公布日沒有 {name} 的重大訊息。</p>
         ) : (
@@ -95,12 +95,12 @@ export function NewsTab({ code, name }: { code: string; name: string }) {
       </section>
 
       <section className="card space-y-3 p-5 sm:p-6">
-        <h2 className="text-xl font-bold">媒體報導</h2>
+        <h2 className="text-h2">媒體報導</h2>
         <List items={data.media} empty={`近 30 天沒有找到 ${name} 的媒體報導。`} />
       </section>
 
       <section className="card space-y-3 p-5 sm:p-6">
-        <h2 className="text-xl font-bold">外資與法人目標價報導</h2>
+        <h2 className="text-h2">外資與法人目標價報導</h2>
         <List items={data.reports} empty={`近 4 個月沒有找到提到 ${name} 目標價或法人看法的報導。`} />
       </section>
 

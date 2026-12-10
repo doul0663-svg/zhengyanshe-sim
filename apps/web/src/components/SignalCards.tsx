@@ -17,7 +17,7 @@ export function SignalCards({ signals, date, title = '技術面訊號' }: { sign
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-bold">{title}</h2>
+        <h2 className="text-h2">{title}</h2>
         <p className="text-xs text-ink-mute">
           {date ? `依 ${fmtYmd(date)} 收盤資料計算` : '尚無資料'} · 偏多 {count('偏多')} · 偏空 {count('偏空')} · 中性 {count('中性')}
         </p>

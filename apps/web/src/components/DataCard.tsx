@@ -92,35 +92,44 @@ export function DataCard({
     };
   }, [foldable, foldId, save]);
 
+  // 對使用者有意義的是「資料日」;「更新於」平常收進說明裡,只有資料過期時才在卡片上顯示
   const meta = (
-    <p className="flex flex-wrap items-center gap-2 text-caption text-ink-mute">
-      {dataDate ? <span>資料日 {fmtYmd(dataDate)}</span> : <span>尚無資料</span>}
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-mute">
+      {dataDate ? <span className="whitespace-nowrap">資料日 {fmtYmd(dataDate)}</span> : <span>尚無資料</span>}
       {stale && <span className="chip-warn">尚未更新：停在 {md(dataDate!)}</span>}
+      {stale && updated && <span className="whitespace-nowrap">更新於 {updated}</span>}
       {stale && <span className="text-ink-mute">可向幹部反應</span>}
-      {updated && <span>更新於 {updated}</span>}
     </p>
   );
-  const footer = (source || note) && (
+  const hasFooter = !!(source || note || updated);
+  const footer = hasFooter && (
     <details className="mt-3 text-xs text-ink-mute">
       <summary className="cursor-pointer select-none">說明與來源</summary>
       <p className="prose-cap mt-1">
         {note}
         {note && source ? ' ' : ''}
         {source && <span>資料來源：{source}</span>}
+        {updated && <span className="block">最後更新於 {updated}</span>}
       </p>
     </details>
+  );
+  // 標題固定一行(太長以 … 結尾,滑過可看完整標題),同排兩張卡的高度才一致
+  const heading = (
+    <h3 className="truncate text-h3 font-bold" title={title}>
+      {title}
+    </h3>
   );
 
   if (!foldable) {
     return (
-      <section className="card p-4">
-        {/* 標題與日期固定上下排(和可折疊卡片一樣),並排兩欄時兩張卡的內容才會對齊 */}
-        <div className="mb-3">
-          <h3 className="text-base font-bold">{title}</h3>
+      // data-card="static":放在 CardGrid 裡時,同排兩張卡等高,說明貼齊底部(見 globals.css 的 .card-grid)
+      <section data-card="static" className="card p-4">
+        <div className="mb-3 min-w-0">
+          {heading}
           {meta}
         </div>
-        {children}
-        {footer}
+        <div className="min-w-0">{children}</div>
+        <div>{footer}</div>
       </section>
     );
   }
@@ -135,14 +144,15 @@ export function DataCard({
         }}
         aria-expanded={open}
         aria-controls={`${foldId}-body`}
-        className="flex w-full items-center justify-between gap-3 rounded-lg p-4 text-left"
+        className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 rounded-lg p-4 text-left"
       >
+        {/* 上:標題一行;下:左邊資料日、右邊最新數字(收合時) */}
         <span className="min-w-0">
-          <h3 className="text-base font-bold">{title}</h3>
+          {heading}
           {meta}
         </span>
-        <span className="flex shrink-0 items-center gap-2">
-          {!open && summary && <span className="text-right text-body-sm leading-5 text-ink-soft">{summary}</span>}
+        <span className="text-right text-body-sm leading-5 text-ink-soft">{!open && summary}</span>
+        <span className="flex items-center">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`text-ink-mute transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true">
             <path d="m6 9 6 6 6-6" />
           </svg>

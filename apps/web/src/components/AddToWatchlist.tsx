@@ -89,7 +89,7 @@ export function AddToWatchlist({ watch }: { watch: ReturnType<typeof useWatchlis
 
   return (
     <section className="card space-y-3 p-5" aria-label="加入自選股">
-      <h2 className="text-lg font-bold">加入自選股</h2>
+      <h2 className="text-h2">加入自選股</h2>
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative min-w-0 flex-1">
           <input

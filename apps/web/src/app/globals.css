@@ -56,6 +56,14 @@
 @layer components {
   /* 說明段落寬度上限:約 40 個中文字一行,大螢幕上才不會一行太長、眼睛要大幅橫移 */
   .prose-cap { max-width: 42em; }
+  /* 兩欄卡片格線(CardGrid):奇數張最後一張跨兩欄;資料卡三段用子格線切齊;可收合的卡靠上 */
+  @media (min-width: 1024px) {
+    .card-grid > :last-child:nth-child(odd) { grid-column: span 2 / span 2; }
+    /* 資料卡上下排:標題一行、圖例一行,同排兩張卡的內容自然切齊;「說明與來源」推到卡片底部(不用子格線,子格線會讓圖表量不到寬度而空白) */
+    .card-grid > [data-card='static'] { display: flex; flex-direction: column; }
+    .card-grid > [data-card='static'] > :last-child { margin-top: auto; }
+    .card-grid > [data-fold] { align-self: start; }
+  }
   /* 報頭與手機底部列:深藍底。區域內改用深色變數,裡面的按鈕、輸入框、文字自動變成淺色 */
   .hdr-dark {
     --ink: 231 236 244; --ink-soft: 174 187 208; --ink-mute: 143 160 186; --ink-faint: 120 136 160;

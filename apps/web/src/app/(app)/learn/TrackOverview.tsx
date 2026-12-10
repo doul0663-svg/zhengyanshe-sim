@@ -41,7 +41,7 @@ export function TrackOverview({ trackId, done, ready }: { trackId: TrackId; done
   return (
     <div className="space-y-5">
       <header className="space-y-1">
-        <h1 className="text-2xl font-bold sm:text-3xl">學習</h1>
+        <h1 className="text-h1">學習</h1>
         <p className="max-w-[42rem] text-body text-ink-soft">兩條路線：先用「APP 教學」認識網站，再從「股票專業教學」第 1 級開始，一步一步學。想學的時候再來，看盤時不會打擾你。</p>
       </header>
 

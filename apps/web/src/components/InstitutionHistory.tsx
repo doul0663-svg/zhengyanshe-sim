@@ -33,7 +33,7 @@ export function InstitutionHistory({ rows, volume }: { rows: ChipRow[]; volume: 
   return (
     <section className="card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">三大法人買賣超</h2>
+        <h2 className="text-h2">三大法人買賣超</h2>
         <div className="flex gap-1" role="tablist" aria-label="累計天數">
           {WINDOWS.map((w) => (
             <button key={w} role="tab" aria-selected={win === w} onClick={() => setWin(w)} className={`rounded-md border px-3 py-1.5 text-sm ${win === w ? 'border-brand bg-brand text-white' : 'border-line bg-surface text-ink-soft hover:bg-paper'}`}>

@@ -84,7 +84,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
     <div className="space-y-5">
       <div className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold">K 線型態</h2>
+          <h2 className="text-h2">K 線型態</h2>
           <p className="text-xs text-ink-mute">近 {LOOKBACK} 個交易日 · 點圖上的記號可看說明</p>
         </div>
         <p className="mt-2 text-sm text-ink-soft">

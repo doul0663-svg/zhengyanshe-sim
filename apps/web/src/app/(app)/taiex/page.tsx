@@ -130,7 +130,7 @@ export default function TaiexPage() {
         </div>
       )}
 
-      <h2 className="pt-2 text-2xl font-bold">台指籌碼</h2>
+      <h2 className="pt-2 text-h2">台指籌碼</h2>
       <FlowsCard />
       <MarketMarginCard />
       <p className="text-body-sm leading-5 text-ink-mute">期貨三大法人未平倉、選擇權 Put/Call Ratio 在「總體經濟 › 台股」。以上資料來自證交所與期交所公開資料。</p>

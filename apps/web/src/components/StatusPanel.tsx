@@ -46,7 +46,7 @@ export function StatusPanel({ statuses, date, pendingDate = null, id }: { status
     <section id={id} className="scroll-mt-20 space-y-3">
       <div className="card p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-lg font-bold">各指標目前狀態</h2>
+          <h2 className="text-h2">各指標目前狀態</h2>
           {date && <p className="text-xs text-ink-mute">依 {fmtYmd(date)} 收盤資料</p>}
         </div>
         <p className="mt-2 text-sm text-ink-soft">

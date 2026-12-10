@@ -40,8 +40,12 @@ export function ChipsTab({ data, code }: { data: ChipData; code: string }) {
       <HoldersCard code={code} />
       <ShortPressureCard code={code} volume={data.volume} />
       <UpdateInfo kind="margin" date={ms.date} />
-      <MarginCards s={ms} />
-      <ChipCharts rows={data.rows} />
+      {/* 平板橫放與電腦：左邊融資融券走勢圖、右邊最新數字 */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5 lg:items-start">
+        {/* 手機維持先看數字再看圖 */}
+        <div className="min-w-0 lg:sticky lg:top-20 lg:order-2 lg:col-span-2"><MarginCards s={ms} /></div>
+        <div className="min-w-0 lg:order-1 lg:col-span-3"><ChipCharts rows={data.rows} /></div>
+      </div>
       <SignalCards title="籌碼面訊號" signals={data.signals} date={s.date} />
       <p className="text-xs text-ink-mute">
         資料日依公布時間而不同：法人買賣超約 17:00 後、融資融券約 21:00 後才有當天資料，公布前顯示的是前一個交易日。資料來源為證交所公開資料（三大法人買賣超、融資融券餘額），單位為張。買超、賣超只反映資金流向，不等於看多或看空。目前僅涵蓋上市股票。
@@ -59,7 +63,7 @@ function MarginCards({ s }: { s: ChipSummary }) {
   );
   return (
     <section className="card p-5">
-      <h2 className="text-lg font-bold">
+      <h2 className="text-h2">
         融資融券
         <span className="text-xs font-normal text-ink-mute">
           {' '}
@@ -67,7 +71,7 @@ function MarginCards({ s }: { s: ChipSummary }) {
           <StaleBadge date={s.date} publishHour={21} />
         </span>
       </h2>
-      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3 lg:grid-cols-2">
         {item('融資餘額（張）', s.margin.balance === null ? '—' : fmtInt(s.margin.balance))}
         {item('融資今日增減', s.margin.change1 === null ? '—' : fmtSigned(s.margin.change1, 0), trendColor(s.margin.change1))}
         {item('融資近 5 日增減', s.margin.change5Pct === null ? '—' : `${fmtSigned(s.margin.change5Pct, 1)}%`, trendColor(s.margin.change5Pct))}

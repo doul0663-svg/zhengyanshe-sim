@@ -53,13 +53,13 @@ function UsIndexSection() {
 
   return (
     <section id="us-idx" className="scroll-mt-20 space-y-3">
-      <h2 className="text-lg font-bold">美股指數</h2>
+      <h2 className="text-h2">美股指數</h2>
       {error && <p className="text-sm text-warn">美股指數載入失敗：{error}</p>}
       {!view ? (
         <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
+          <div className="card-grid grid grid-cols-1 gap-3 lg:grid-cols-2">
             {view.cards.map((c) => (
               <DataCard key={c.key} title={c.name} expectedDate={expectedUsDate()} dataDate={c.bars.at(-1)?.date ?? null} updatedAt={updatedAt} source="Yahoo Finance（非官方，僅供教學參考）">
                 <div className="mb-2 flex items-baseline gap-3">
@@ -108,11 +108,11 @@ function EconSection() {
   return (
     <section id="econ" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
-        <h2 className="text-lg font-bold">美國重大經濟數據</h2>
+        <h2 className="text-h2">美國重大經濟數據</h2>
         <span className="text-xs text-ink-mute">公布時間為台北時間</span>
       </div>
       {err && <p className="text-sm text-warn">資料載入失敗：{err}</p>}
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
+      <div className="card-grid grid grid-cols-1 gap-3 lg:grid-cols-2">
         {ECON.map((e) => (
           <EconCard key={e.kind} def={e} events={ov.data?.events} series={ms.data?.series[e.series]} updatedAt={latestOf(fresh.data, 'macro_actuals') ?? ms.data?.updatedAt ?? null} loading={!ov.data || !ms.data} />
         ))}

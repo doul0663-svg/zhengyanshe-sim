@@ -9,7 +9,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-bold">{title}</h2>
+        <h2 className="text-h2">{title}</h2>
         {hint && <p className="text-body-sm leading-5 text-ink-mute">{hint}</p>}
       </div>
       <div className="mt-4 space-y-4 text-body leading-7">{children}</div>

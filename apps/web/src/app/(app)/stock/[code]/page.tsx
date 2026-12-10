@@ -10,7 +10,6 @@ import { CompanyProfileTab } from '@/components/CompanyProfileTab';
 import { NewsTab } from '@/components/NewsTab';
 import { TradingStatusBadge } from '@/components/TradingStatusBadge';
 import { ShareButton } from '@/components/ShareButton';
-import { BIG_PRICE_CLASS, BigPrice, ChangeLine } from '@/components/PriceDisplay';
 import { DividendsSection } from '@/components/DividendsSection';
 import { FundamentalsTab } from '@/components/FundamentalsTab';
 import { PatternTab } from '@/components/PatternTab';
@@ -168,56 +167,42 @@ export default function StockPage({ params }: { params: Promise<{ code: string }
 
   return (
     <div className="space-y-5">
-      {tab !== '報價' && (
-        // 非報價分頁:名稱與價格縮成一列,內容更早出現
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="min-w-0 text-xl font-bold">
-            {info.name} <span className="num text-body font-normal text-ink-mute">{info.code}</span>
-            <button
-              onClick={() => watch.toggle(code)}
-              disabled={watch.codes === null}
-              title={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
-              aria-label={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
-              className={`ml-2 align-middle text-xl ${watch.codes?.includes(code) ? 'text-amber-500' : 'text-ink-mute hover:text-amber-500'}`}
-            >
-              {watch.codes?.includes(code) ? '★' : '☆'}
-            </button>
-          </h1>
-          <div className="flex shrink-0 items-baseline gap-2">
-            <span className={`num text-xl font-medium ${trendColor(change)}`}>{fmtPrice(price)}</span>
-            <span className={`num text-body-sm ${trendColor(change)}`}>{change === null || pct === null ? '' : `${change > 0 ? '▲' : change < 0 ? '▼' : ''}${Math.abs(pct).toFixed(2)}%`}</span>
-          </div>
-        </div>
-      )}
-      <div className={`flex flex-wrap items-end justify-between gap-3 ${tab !== '報價' ? 'hidden' : ''}`}>
-        <div>
+      {/* 頂部：每個分頁都用同一個精簡列（名稱、代號、自選、分享、價格與漲跌），切換分頁時不會跳動 */}
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+        <div className="min-w-0">
           <p className="label">
             {info.market === 'tse' ? '上市' : '上櫃'}
             {info.industry ? ` · ${info.industry}` : ''}
             {info.is_etf ? ' · ETF' : ''}
           </p>
-          <h1 className="text-3xl font-bold">
-            {info.name} <span className="num text-xl font-normal text-ink-mute">{info.code}</span>
+          <h1 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-h1">
+            <span>{info.name}</span>
+            <span className="num text-body font-normal text-ink-mute">{info.code}</span>
             <button
               onClick={() => watch.toggle(code)}
               disabled={watch.codes === null}
               title={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
               aria-label={watch.codes?.includes(code) ? '從自選股移除' : '加入自選股'}
-              className={`ml-3 align-middle text-2xl ${watch.codes?.includes(code) ? 'text-amber-500' : 'text-ink-mute hover:text-amber-500'}`}
+              className={`inline-flex min-h-9 min-w-9 items-center justify-center text-xl ${watch.codes?.includes(code) ? 'text-warn' : 'text-ink-mute hover:text-warn'}`}
             >
               {watch.codes?.includes(code) ? '★' : '☆'}
             </button>
             <ShareButton code={code} name={info.name} price={price} pct={pct} />
           </h1>
         </div>
-        <div className="flex flex-col items-start gap-1.5 sm:items-end sm:text-right">
+        <div className="flex flex-col items-start gap-1 sm:items-end sm:text-right">
           <TradingStatusBadge code={code} />
-          <p className={BIG_PRICE_CLASS} style={{ letterSpacing: 0 }}>
-            <span className={limitState(price, prevClose) ? `${limitChip(limitState(price, prevClose))} px-2.5` : trendColor(change)} title={limitState(price, prevClose) === 'up' ? '漲停' : limitState(price, prevClose) === 'down' ? '跌停' : undefined}>
-              <BigPrice value={price} />
+          <p className="flex items-baseline gap-2">
+            <span
+              className={`num text-num-lg ${limitState(price, prevClose) ? `${limitChip(limitState(price, prevClose))} px-2` : trendColor(change)}`}
+              title={limitState(price, prevClose) === 'up' ? '漲停' : limitState(price, prevClose) === 'down' ? '跌停' : undefined}
+            >
+              {fmtPrice(price)}
+            </span>
+            <span className={`num text-body-sm ${trendColor(change)}`}>
+              {change === null || pct === null ? '' : `${change > 0 ? '▲' : change < 0 ? '▼' : ''}${Math.abs(change).toFixed(2)}（${Math.abs(pct).toFixed(2)}%）`}
             </span>
           </p>
-          <ChangeLine change={change} pct={pct} />
         </div>
       </div>
 

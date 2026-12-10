@@ -21,7 +21,7 @@ export function RunnerStatus() {
   }, []);
   return (
     <section className="card space-y-2 p-5 sm:p-6">
-      <h2 className="text-xl font-bold">AI 分析處理程式</h2>
+      <h2 className="text-h2">AI 分析處理程式</h2>
       {!s ? (
         <p className="text-body text-ink-mute">讀取中…</p>
       ) : s.alive ? (

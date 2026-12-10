@@ -62,7 +62,7 @@ export default function MacroPage() {
     <div className="space-y-6">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold">總體經濟</h1>
+          <h1 className="text-h1">總體經濟</h1>
           <button onClick={refresh} className="btn-ghost !min-h-10 whitespace-nowrap">
             更新資料
           </button>

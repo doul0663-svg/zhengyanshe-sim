@@ -120,7 +120,7 @@ export function WatchlistSection({ watch, base, quotes, closedToday, today }: { 
   return (
     <section className="card p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">我的清單</h2>
+        <h2 className="text-h2">我的清單</h2>
         {adding ? (
           <span className="flex items-center gap-2">
             <input

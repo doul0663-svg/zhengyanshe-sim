@@ -27,14 +27,14 @@ export function TreasurySection() {
   return (
     <section id="treasury" className="scroll-mt-20 space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-1">
-        <h2 className="text-lg font-bold">美國公債殖利率</h2>
+        <h2 className="text-h2">美國公債殖利率</h2>
         <span className="text-xs text-ink-mute">殖利率 = 持有公債到期的年化報酬；價格漲則殖利率降</span>
       </div>
       {error && <p className="text-sm text-warn">公債資料載入失敗：{error}（資料表可能尚未建立）</p>}
       {!data ? (
         <div className="sk-card" role="status" aria-label="載入中" />
       ) : (
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
+        <div className="card-grid grid grid-cols-1 gap-3 lg:grid-cols-2">
           {TREASURY_TENORS.map((t) => {
             const pts = data[t.key];
             const last = pts.at(-1);

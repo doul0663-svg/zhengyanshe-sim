@@ -59,7 +59,7 @@ export function TrendTab({ data }: { data: ChartData }) {
   return (
     <div className="space-y-5">
       <section className="card space-y-3 p-5">
-        <h2 className="text-lg font-bold">轉折點、支撐壓力與趨勢通道</h2>
+        <h2 className="text-h2">轉折點、支撐壓力與趨勢通道</h2>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="label mr-1">轉折敏感度</span>
