@@ -114,7 +114,8 @@ export function DataCard({
   if (!foldable) {
     return (
       <section className="card p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        {/* 標題與日期固定上下排(和可折疊卡片一樣),並排兩欄時兩張卡的內容才會對齊 */}
+        <div className="mb-3">
           <h3 className="text-base font-bold">{title}</h3>
           {meta}
         </div>

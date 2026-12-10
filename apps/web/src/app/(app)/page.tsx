@@ -63,7 +63,8 @@ export default function DashboardPage() {
         <span>官方資料：證交所</span>
       </p>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+      {/* 左右兩欄等高:右欄最後一張卡會撐滿,兩欄底部對齊 */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         <section className="card p-5 sm:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-mute">
             <span className="tracking-widest">今日盤勢　加權指數</span>
@@ -110,7 +111,7 @@ export default function DashboardPage() {
           )}
         </section>
 
-        <div className="space-y-5">
+        <div className="flex flex-col gap-5 [&>*:last-child]:flex-1">
           <RankPanel stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
           <ObservePanel stocks={heat.data?.stocks} date={heat.data?.date} />
         </div>

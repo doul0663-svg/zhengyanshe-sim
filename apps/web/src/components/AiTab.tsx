@@ -389,7 +389,7 @@ export function AiTab({ code, name, industry, chart, chips, fund }: { code: stri
   const WD = ['日', '一', '二', '三', '四', '五', '六'];
   const left = usage ? Math.max(0, usage.limit - usage.used) : null;
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
       <section className="card space-y-5 p-5 sm:p-6">
         <div className="min-w-0">
           <h2 className="text-xl font-bold">AI 分析：{name} 相對大盤</h2>

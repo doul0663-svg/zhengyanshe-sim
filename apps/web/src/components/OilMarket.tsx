@@ -47,7 +47,7 @@ export function OilMarket() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {OIL_SERIES.map((s) => {
           const bars = data[s.key];
           const c = change(bars);
@@ -72,7 +72,7 @@ export function OilMarket() {
       </div>
 
       {compare && (
-        <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {([["wti", "WTI 期貨與現貨對照", compare.wti], ["brent", "布蘭特期貨與現貨對照", compare.brent]] as const).map(([cid, title, c]) => (
             <DataCard key={title} title={title} fold="closed" foldId={`oil-cmp-${cid}`} summary={c.common ? <>基差<br /><b className={`num text-body font-medium ${trendColor(c.basis)}`}>{signed(c.basis!)}</b></> : undefined} dataDate={c.common} updatedAt={updatedAt} note="期貨是約定未來交割的價格，現貨是當下交易的價格，兩者的差距稱為基差。現貨資料有 1 到數日的延遲，所以基差用「兩邊都有資料的最新一天」計算；期貨連續合約換月時也會讓基差暫時變大。">
               <p className="mb-2 text-body-sm text-ink-soft">

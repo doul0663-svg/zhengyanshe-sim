@@ -154,7 +154,7 @@ export function GoldMarket() {
         <p className="mt-2 text-caption text-ink-mute">「匯率影響」是新台幣減美元的差距（百分點）；正數代表匯率讓台灣投資人少跌或多漲。計算到 {fmtYmd(last.date)}。</p>
       </DataCard>
 
-      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <DataCard title="黃金期貨 日 K（美元）" dataDate={last.date} updatedAt={updatedAt} source={GOLD_FUT.source} note={GOLD_FUT.note}>
           <SeriesChart bare title={GOLD_FUT.name} series={[candle]} height={220} />
         </DataCard>
