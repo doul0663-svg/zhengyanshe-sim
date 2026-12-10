@@ -1,14 +1,16 @@
 # 擴充層(核心名單以外的上市股)每晚一次的批次計算:指標、訊號、目標價。
 # 台北時間 23:20、23:50、00:20(平日;融資券約 21:30 公布之後)。若 GitHub 延遲到隔天凌晨才執行,會自動處理前一天的資料。
 # 00:20 這一次是最後機會;當天日 K 沒進來(日 K 工作失敗)就視為失敗。
-# 2026-12 起:平常由 cron-job.org 準時觸發,這裡只留「最後機會/特殊時段」的 GitHub 排程,省 Actions 免費分鐘數。
+# 2026-12-10 起:GitHub 自己的排程延遲太嚴重(曾延遲十幾小時),全部改由 cron-job.org 準時呼叫(workflow_dispatch)。
 name: 擴充層每晚計算
 
 on:
-  schedule:
-    - cron: '50 15 * * 1-5'
-    - cron: '20 16 * * 1-5'
   workflow_dispatch:
+    inputs:
+      final:
+        description: 這一次是「今天最後一次機會」(來源仍沒公布就視為失敗並寄通知)
+        type: boolean
+        default: false
 
 concurrency:
   group: zys-nightly
@@ -23,5 +25,5 @@ jobs:
     uses: ./.github/workflows/_job.yml
     with:
       jobs: new-listings extended
-      final: ${{ github.event.schedule == '20 16 * * 1-5' && 'extended' || '' }}
+      final: ${{ inputs.final && 'extended' || '' }}
     secrets: inherit

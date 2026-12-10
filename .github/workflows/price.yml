@@ -2,13 +2,16 @@
 # 台北時間 14:10 起每 30 分鐘一次,到 17:40(平日)。官方日成交資料約 14:00–14:30 公布,沒公布就等下一個時段;
 # 已經做過的會自動跳過,所以排密一點只是在「GitHub 排程延遲或漏跑」時多一層保險。17:40 這一次是最後機會,仍沒有資料就視為失敗。
 # 注意:GitHub 的排程常常延遲數十分鐘到數小時(實測延遲約 2 小時),所以實際執行時間會比表上晚。
-# 2026-12 起:平常由 cron-job.org 準時觸發,這裡只留「最後機會/特殊時段」的 GitHub 排程,省 Actions 免費分鐘數。
+# 2026-12-10 起:GitHub 自己的排程延遲太嚴重(曾延遲十幾小時),全部改由 cron-job.org 準時呼叫(workflow_dispatch)。
 name: 收盤後價量
 
 on:
-  schedule:
-    - cron: '40 9 * * 1-5'
   workflow_dispatch:
+    inputs:
+      final:
+        description: 這一次是「今天最後一次機會」(來源仍沒公布就視為失敗並寄通知)
+        type: boolean
+        default: false
 
 concurrency:
   group: zys-price
@@ -23,5 +26,5 @@ jobs:
     uses: ./.github/workflows/_job.yml
     with:
       jobs: daily extended index heatmap
-      final: ${{ github.event.schedule == '40 9 * * 1-5' && 'daily index' || '' }}
+      final: ${{ inputs.final && 'daily index' || '' }}
     secrets: inherit

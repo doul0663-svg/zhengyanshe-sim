@@ -1,6 +1,6 @@
 # 每週同步全市場公司基本資料(證交所與櫃買 OpenAPI → company_basic)。台北時間週日 03:10。
 # 另外有 cron-job.org 的外部定時工作(比 GitHub 排程準時),這裡是備援;同步是 upsert,重複執行不會出錯。
-# 2026-12 起:平常由 cron-job.org 準時觸發,這裡只留「最後機會/特殊時段」的 GitHub 排程,省 Actions 免費分鐘數。
+# 2026-12-10 起:GitHub 自己的排程延遲太嚴重(曾延遲十幾小時),全部改由 cron-job.org 準時呼叫(workflow_dispatch)。
 name: 每週同步公司基本資料
 
 on:

@@ -1,10 +1,8 @@
 # 集保股權分散表(每週公布一次)。台北時間週五 20:05、週六 10:05 各抓一次,週日凌晨另有每週同步當備援;重複執行只是覆蓋同一週的資料,不會出錯。
+# 2026-12-10 起:GitHub 自己的排程延遲太嚴重(曾延遲十幾小時),全部改由 cron-job.org 準時呼叫(workflow_dispatch)。
 name: 集保大戶散戶
 
 on:
-  schedule:
-    - cron: '5 12 * * 5'
-    - cron: '5 2 * * 6'
   workflow_dispatch:
 
 concurrency:

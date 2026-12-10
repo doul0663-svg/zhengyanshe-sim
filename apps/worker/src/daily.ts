@@ -1,4 +1,4 @@
-import { parseMiIndexDay, parseTpexDayAll, parseTwseDayAll, type DayRow } from '@zys/shared';
+import { parseMiIndexDay, parseTpexDayAll, parseTwseDayAll, taipeiParts, type DayRow } from '@zys/shared';
 import { computeMany, upsertBarsBulk } from './compute';
 import { db } from './db';
 import { selectAll } from './db-util';
@@ -62,7 +62,11 @@ export async function runDailyUpdate(today: string): Promise<{ ready: boolean; u
   } catch (e) {
     console.error('[清理] 失敗:', e instanceof Error ? e.message : e);
   }
-  return { ready: true, updated: todays.length };
+  // 14:00–14:30 還有盤後定價交易,太早抓到的成交量會少算(2026-12 實測少約 3%)。
+  // 14:35 前的那次先寫入讓畫面有價格,但不算完成,下一個時段會再抓一次、覆蓋成完整的成交量。
+  const p = taipeiParts();
+  const early = p.date === today && p.minutesOfDay < 14 * 60 + 35 && process.env.FINAL !== '1';
+  return { ready: !early, updated: todays.length };
 }
 
 async function hasActiveOtc(): Promise<boolean> {

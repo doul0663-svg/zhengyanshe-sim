@@ -1,13 +1,19 @@
 # 三大法人(17:00 起抓)、熱力圖補上法人買賣超、估值(本益比等)、每月 1–15 日的月營收與 EPS。
 # 台北時間 17:05 起每 30 分鐘一次,到 20:35(平日);20:35 是最後機會。月營收只在 18:35 那一次跑。
-# 2026-12 起:平常由 cron-job.org 準時觸發,這裡只留「最後機會/特殊時段」的 GitHub 排程,省 Actions 免費分鐘數。
+# 2026-12-10 起:GitHub 自己的排程延遲太嚴重(曾延遲十幾小時),全部改由 cron-job.org 準時呼叫(workflow_dispatch)。
 name: 三大法人與估值
 
 on:
-  schedule:
-    - cron: '35 10 * * 1-5'
-    - cron: '35 12 * * 1-5'
   workflow_dispatch:
+    inputs:
+      final:
+        description: 這一次是「今天最後一次機會」(來源仍沒公布就視為失敗並寄通知)
+        type: boolean
+        default: false
+      monthly:
+        description: 這一次也檢查月營收與 EPS
+        type: boolean
+        default: false
 
 concurrency:
   group: zys-chips
@@ -21,6 +27,6 @@ jobs:
   run:
     uses: ./.github/workflows/_job.yml
     with:
-      jobs: ${{ github.event.schedule == '35 10 * * 1-5' && 'chips-institutional market-flows heatmap valuation monthly' || 'chips-institutional market-flows heatmap valuation' }}
-      final: ${{ github.event.schedule == '35 12 * * 1-5' && 'chips-institutional market-flows heatmap valuation' || '' }}
+      jobs: ${{ inputs.monthly && 'chips-institutional market-flows heatmap valuation monthly' || 'chips-institutional market-flows heatmap valuation' }}
+      final: ${{ inputs.final && 'chips-institutional market-flows heatmap valuation' || '' }}
     secrets: inherit
