@@ -14,14 +14,17 @@ const signed = (v: number, d = 2) => `${v >= 0 ? '+' : '−'}${num(Math.abs(v), 
 /** 換算新台幣那條線的顏色(和原油各線一樣用固定色,深淺模式都看得清楚) */
 const TWD_LINE = '#b07d12';
 
-/** 往回 n 個月那天(或之前最近一天)的值 */
+/** 往回 n 個月那天(或之前最近一天)的值;資料起點晚於那天 10 天以內時用第一筆(一年期常差幾天) */
 function valueMonthsAgo(series: { date: string; value: number }[], months: number): number | null {
   const last = series.at(-1);
   if (!last) return null;
   const d = new Date(`${last.date}T00:00:00Z`);
   d.setUTCMonth(d.getUTCMonth() - months);
   const target = d.toISOString().slice(0, 10);
-  if (series[0]!.date > target) return null; // 資料不夠久
+  if (series[0]!.date > target) {
+    const gapDays = (Date.parse(series[0]!.date) - Date.parse(target)) / 86_400_000;
+    return gapDays <= 10 ? series[0]!.value : null; // 差太多就是資料不夠久
+  }
   for (let i = series.length - 1; i >= 0; i--) if (series[i]!.date <= target) return series[i]!.value;
   return null;
 }
@@ -71,14 +74,14 @@ export function GoldMarket() {
       data: bars.filter((b) => b.open !== null && b.high !== null && b.low !== null).map((b) => ({ time: b.date, open: b.open!, high: b.high!, low: b.low!, close: b.close })),
     };
     const twdLine: SeriesSpec = { id: 'gold-twd', kind: 'line', label: '新台幣／公克（換算）', color: TWD_LINE, data: twd.map((p) => ({ time: p.date, value: Math.round(p.value) })) };
-    return { last, usd, tLast, tChange: tLast && tPrev ? tLast.value - tPrev.value : null, rows, candle, twdLine };
+    return { last, usd, tLast, tChange: tLast && tPrev ? tLast.value - tPrev.value : null, tPct: tLast && tPrev ? (tLast.value / tPrev.value - 1) * 100 : null, rows, candle, twdLine };
   }, [data]);
 
   if (error) return <p className="text-body-sm text-warn">黃金資料暫時讀不到，請稍後按「更新資料」再試。</p>;
   if (!data) return <div className="sk-card" role="status" aria-label="載入中" />;
   if (!view) return <p className="text-body-sm text-ink-mute">黃金資料還沒有進來，系統每天會自動抓取。</p>;
 
-  const { last, usd, tLast, tChange, rows, candle, twdLine } = view;
+  const { last, usd, tLast, tChange, tPct, rows, candle, twdLine } = view;
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2">
@@ -106,7 +109,11 @@ export function GoldMarket() {
               <div className="mb-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className={`num text-num-lg ${trendColor(tChange)}`}>{num(tLast.value, 0)}</span>
                 <span className="text-caption text-ink-mute">元／公克</span>
-                {tChange !== null && <span className={`num text-body-sm ${trendColor(tChange)}`}>{signed(tChange, 0)}</span>}
+                {tChange !== null && tPct !== null && (
+                  <span className={`num text-body-sm ${trendColor(tChange)}`}>
+                    {signed(tChange, 0)}（{signed(tPct)}%）
+                  </span>
+                )}
               </div>
               <p className="mb-2 text-body-sm text-ink-soft">
                 約 <span className="num text-ink">{num(tLast.value * GRAMS_PER_TAI_CHIEN, 0)}</span> 元／台錢・匯率 <span className="num text-ink">{num(tLast.rate, 3)}</span>
@@ -125,25 +132,21 @@ export function GoldMarket() {
         updatedAt={updatedAt}
         note="同一段期間，用美元計價和換算成新台幣計價的金價漲跌幅可能不同，差距來自匯率：新台幣貶值時，新台幣計價的漲幅會比較大；新台幣升值時則比較小。期間以最新資料日往回推算。"
       >
-        <table className="w-full max-w-xl text-body">
-          <caption className="sr-only">黃金在不同期間的漲跌幅，美元計價與新台幣計價對照</caption>
-          <thead>
-            <tr className="border-b border-line text-left text-body-sm text-ink-mute">
-              <th scope="col" className="py-2 pr-3 font-normal">期間</th>
-              <th scope="col" className="py-2 pr-3 text-right font-normal">美元計價</th>
-              <th scope="col" className="py-2 text-right font-normal">新台幣計價</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line-soft">
-            {rows.map((r) => (
-              <tr key={r.label}>
-                <th scope="row" className="py-2 pr-3 text-left font-normal">{r.label}</th>
-                <td className={`num py-2 pr-3 text-right ${trendColor(r.usd)}`}>{r.usd === null ? '—' : `${signed(r.usd)}%`}</td>
-                <td className={`num py-2 text-right ${trendColor(r.twd)}`}>{r.twd === null ? '—' : `${signed(r.twd)}%`}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">
+          {rows.map((r) => (
+            <div key={r.label} className="bg-surface px-3 py-3">
+              <dt className="text-body-sm font-medium text-ink-soft">{r.label}</dt>
+              <dd className="mt-1.5 flex items-baseline justify-between gap-2 text-body-sm">
+                <span className="text-ink-mute">美元</span>
+                <span className={`num ${trendColor(r.usd)}`}>{r.usd === null ? '—' : `${signed(r.usd)}%`}</span>
+              </dd>
+              <dd className="mt-0.5 flex items-baseline justify-between gap-2 text-body-sm">
+                <span className="text-ink-mute">新台幣</span>
+                <span className={`num ${trendColor(r.twd)}`}>{r.twd === null ? '—' : `${signed(r.twd)}%`}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
         <p className="mt-2 text-caption text-ink-mute">計算到 {fmtYmd(last.date)}。</p>
       </DataCard>
     </div>
