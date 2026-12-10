@@ -56,7 +56,8 @@ export default {
       },
       animation: {
         shimmer: 'shimmer 1.4s linear infinite',
-        'fade-up': 'fade-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both',
+        // 只用 backwards:播完後不留 transform,否則 main 會變成 fixed 元素的定位基準,全螢幕圖表會被困在頁面裡(2026-12-10)
+        'fade-up': 'fade-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards',
       },
     },
   },

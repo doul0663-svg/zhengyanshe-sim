@@ -25,11 +25,11 @@ export function ChartFrame({ title, children }: { title: string; children: (full
   }, [full]);
 
   return (
-    <div role="group" aria-label={title} className={full ? 'fixed inset-0 z-[60] flex flex-col bg-surface' : 'relative'}>
+    <div role="group" aria-label={title} data-chart-full={full ? '1' : undefined} className={full ? 'fixed inset-0 z-[60] flex flex-col bg-paper' : 'relative'}>
       {full ? (
-        <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2.5">
-          <span className="font-bold">{title}</span>
-          <button onClick={() => setFull(false)} className="rounded-md border border-line px-3 py-1 text-sm hover:bg-paper" aria-label="離開全螢幕">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-4 py-2.5" style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}>
+          <span className="min-w-0 truncate font-bold">{title}</span>
+          <button onClick={() => setFull(false)} className="shrink-0 rounded-md border border-line px-3 py-1 text-sm hover:bg-paper" aria-label="離開全螢幕">
             ✕ 離開全螢幕
           </button>
         </div>
@@ -42,7 +42,10 @@ export function ChartFrame({ title, children }: { title: string; children: (full
           ⛶ 全螢幕
         </button>
       )}
-      <div className={full ? 'min-h-0 flex-1 overflow-auto' : ''}>{children(full)}</div>
+      {/* 全螢幕:四周留一點邊,圖表卡片完整置中;只允許上下捲動,左右不會被拖歪 */}
+      <div className={full ? 'min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain p-2 sm:p-4' : ''} style={full ? { paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' } : undefined}>
+        <div className={full ? 'mx-auto w-full max-w-7xl' : ''}>{children(full)}</div>
+      </div>
     </div>
   );
 }

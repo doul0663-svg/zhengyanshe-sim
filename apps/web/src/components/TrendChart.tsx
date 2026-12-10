@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Bar, Level, Pivot, RegressionChannel } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { defaultRange, MAX_SPACING, MIN_SPACING, phonePriceHeight } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a';
@@ -70,7 +70,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     candle.setData(bars.map((b) => ({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close })));
     const line = (color: string, width: 1 | 2, dashed = false) =>
       chart.addSeries(LineSeries, { color, lineWidth: width, lineStyle: dashed ? 2 : 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    const zig = line('#0f1b2d', 2);
+    const zig = line(chartTheme().ink, 2); // 深夜模式改成淺色,否則深底上看不到
     const mid = line('#8e44ad', 1, true);
     const up = line('#2f7fc1', 1);
     const low = line('#2f7fc1', 1);
@@ -112,7 +112,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
             time: p.date as Time,
             position: p.type === 'high' ? ('aboveBar' as const) : ('belowBar' as const),
             shape: p.type === 'high' ? ('arrowDown' as const) : ('arrowUp' as const),
-            color: p.confirmed ? '#0f1b2d' : '#9aa7b8',
+            color: p.confirmed ? chartTheme().ink : chartTheme().dim,
             text: p.confirmed ? '' : '未確認',
           }))
         : [],
@@ -161,7 +161,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
       <OhlcBar bars={bars} date={hoverDate} />
       <div className="flex flex-wrap gap-x-4 gap-y-1 py-0 pl-3 pr-24 pt-2 text-xs text-ink-soft">
         {[
-          ['轉折線（ZigZag）', '#0f1b2d'],
+          ['轉折線（ZigZag）', chartTheme().ink],
           ['迴歸線', '#8e44ad'],
           ['通道上下軌（±2 標準差）', '#2f7fc1'],
           ['壓力價位（價位見右側刻度與下方表格）', '#e8a317'],
@@ -173,7 +173,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
           </span>
         ))}
       </div>
-      <div ref={ref} style={{ height: full ? 'calc(100vh - 130px)' : 540 }} />
+      <div ref={ref} style={{ height: full ? 'calc(100dvh - 270px)' : (phonePriceHeight() ?? 540) }} />
     </div>
       )}
     </ChartFrame>

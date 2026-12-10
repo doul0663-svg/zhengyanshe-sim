@@ -396,7 +396,7 @@ export function StockCharts({
               )}
             </p>
           )}
-          <div ref={(el) => { refs.current[p] = el; }} style={{ height: full ? (panes.length === 1 ? 'calc(100vh - 120px)' : FULL_HEIGHT[p]) : p === 'price' && priceHeight ? priceHeight : HEIGHT[p] }} />
+          <div ref={(el) => { refs.current[p] = el; }} style={{ height: full ? (panes.length === 1 ? 'calc(100dvh - 240px)' : FULL_HEIGHT[p]) : p === 'price' && priceHeight ? priceHeight : HEIGHT[p] }} />
         </div>
       ))}
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { phonePriceHeight } from '@/lib/chartConfig';
 import { useEffect, useMemo, useState } from 'react';
 import { detectPatterns, type Signal, type Bar } from '@zys/shared';
 import { supabase } from '@/lib/supabase/client';
@@ -131,7 +132,7 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
         </div>
       )}
 
-      <StockCharts data={data} panes={['price']} patternHits={hits} hiddenKeys={hiddenKeys} onPickDate={setSelected} liveBar={liveBar} />
+      <StockCharts data={data} panes={['price']} priceHeight={phonePriceHeight()} patternHits={hits} hiddenKeys={hiddenKeys} onPickDate={setSelected} liveBar={liveBar} />
 
       {visibleHits.length === 0 ? (
         <div className="card p-5 text-sm text-ink-soft">

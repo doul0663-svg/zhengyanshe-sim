@@ -12,3 +12,10 @@ export const defaultRange = (total: number): LogicalRange => ({
   from: Math.max(0, total - DEFAULT_VISIBLE_BARS) as Logical,
   to: (total - 1) as Logical,
 });
+
+/**
+ * 手機上主圖(K 線)的高度:和個股「報價」頁一樣用 300px 的窄版,K 棒比例比較清楚;
+ * 平板以上回傳 undefined,沿用各圖表原本的高度。
+ */
+export const PHONE_PRICE_HEIGHT = 300;
+export const phonePriceHeight = (): number | undefined => (typeof window !== 'undefined' && window.innerWidth < 640 ? PHONE_PRICE_HEIGHT : undefined);

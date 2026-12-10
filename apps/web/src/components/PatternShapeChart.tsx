@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Bar, ChartPattern } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { defaultRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { defaultRange, MAX_SPACING, MIN_SPACING, phonePriceHeight } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a';
@@ -126,7 +126,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
       <div className="flex flex-wrap gap-x-4 gap-y-1 py-0 pl-3 pr-24 pt-2 text-xs text-ink-soft">
         {[
           ['頸線 / 上緣 / 下緣', '#e8a317'],
-          ['關鍵轉折連線', '#0f1b2d'],
+          ['關鍵轉折連線', chartTheme().ink],
         ].map(([n, c]) => (
           <span key={n} className="inline-flex items-center gap-1.5">
             <span className="inline-block h-0.5 w-3" style={{ background: c }} />
@@ -135,7 +135,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
         ))}
         <span className="text-ink-mute">頸線為黃色，三角形邊線為藍色</span>
       </div>
-      <div ref={ref} style={{ height: full ? 'calc(100vh - 130px)' : 520 }} />
+      <div ref={ref} style={{ height: full ? 'calc(100dvh - 270px)' : (phonePriceHeight() ?? 520) }} />
     </div>
       )}
     </ChartFrame>
