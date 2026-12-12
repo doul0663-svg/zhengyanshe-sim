@@ -6,7 +6,7 @@ import { isWeekend, taipeiParts } from '@zys/shared';
  * 所以電腦開著時由這支程式在正確時間自己執行同樣的工作(run-job)。兩邊可以同時存在:
  * 每項工作做完會寫紀錄,另一邊看到「今天已經做過」就跳過,重複寫入也是 upsert,不會出錯。
  *
- * 用法:npm run pc-scheduler -w @zys/worker(電腦啟動後由 scripts/pc/start-ai-runner.cmd 一併啟動)
+ * 用法:npm run pc-scheduler -w @zys/worker(電腦啟動後由 scripts/pc/start-ai-runner.cmd 自動啟動)
  * 時間規則(台北時間,平日;非交易日由 run-job 自己跳過):
  *  - 日 K、擴充層指標、加權指數、熱力圖:14:10 起,每 20 分鐘試一次,成功就當天不再試,到 23:30 為止
  *  - 三大法人:17:05 起;估值:17:35 起;融資融券:21:35 起;月營收與 EPS:每月 1–15 日 18:35 起
