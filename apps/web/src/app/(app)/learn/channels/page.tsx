@@ -73,7 +73,7 @@ export default function ChannelsPage() {
         <p className="text-body-sm">
           <Link href="/learn" className="text-brand hover:underline">← 回學習</Link>
         </p>
-        <h1 className="text-h1">延伸學習：推薦頻道</h1>
+        <h1 className="text-h1">推薦影片頻道</h1>
         <p className="max-w-[44rem] text-body text-ink-soft">
           這裡只放觀念清楚、講財經基礎知識的頻道，不收報明牌、帶單的節目。點名稱會在新分頁打開，自己挑有興趣的看。
         </p>

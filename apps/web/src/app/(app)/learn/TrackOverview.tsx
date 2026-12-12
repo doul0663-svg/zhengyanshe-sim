@@ -42,11 +42,11 @@ export function TrackOverview({ trackId, done, ready }: { trackId: TrackId; done
     <div className="space-y-5">
       <header className="space-y-1">
         <h1 className="text-h1">學習</h1>
-        <p className="max-w-[42rem] text-body text-ink-soft">兩條路線：先用「APP 教學」認識網站，再從「股票專業教學」第 1 級開始，一步一步學。想學的時候再來，看盤時不會打擾你。</p>
+        <p className="max-w-[42rem] text-body text-ink-soft">兩條路線：先用「APP 教學」認識網站，再從「股票專業教學」第 1 級開始，一步一步學；想看影片，可以到「推薦影片頻道」。</p>
       </header>
 
       {/* 路線切換：兩張卡片，各自顯示進度 */}
-      <nav className="grid grid-cols-2 gap-2 sm:gap-3" aria-label="學習路線">
+      <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3" aria-label="學習路線">
         {TRACKS.map((t) => {
           const list = TRACK_LESSONS[t.id];
           const n = list.filter((e) => done.has(e.lesson.id)).length;
@@ -71,15 +71,13 @@ export function TrackOverview({ trackId, done, ready }: { trackId: TrackId; done
             </Link>
           );
         })}
+        {/* 第三張：推薦影片頻道（轉運站，點進去是外部頻道的連結與簡介） */}
+        <Link href="/learn/channels" className="card col-span-2 flex flex-col gap-1 p-3 transition-colors hover:border-line-strong hover:bg-paper sm:col-span-1 sm:p-4">
+          <span className="font-serif text-base font-bold text-ink sm:text-lg">推薦影片頻道 →</span>
+          <span className="text-caption text-ink-mute sm:text-body-sm">技術分析、總經、估值、長期投資的優質 YouTube 頻道，點進去看連結與簡介</span>
+          <span className="num mt-auto pt-1.5 text-caption text-ink-mute">5 類・15 個頻道</span>
+        </Link>
       </nav>
-
-      <Link href="/learn/channels" className="card flex items-center justify-between gap-3 px-4 py-3 hover:border-line-strong hover:bg-paper">
-        <span>
-          <span className="font-serif font-bold text-ink">延伸學習：推薦頻道</span>
-          <span className="ml-2 text-body-sm text-ink-mute">技術分析、總經、估值、長期投資的優質頻道</span>
-        </span>
-        <span className="text-brand" aria-hidden="true">→</span>
-      </Link>
 
       {/* 路線說明與「繼續學習」 */}
       <section className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

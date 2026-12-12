@@ -13,6 +13,7 @@ import {
   type Time,
 } from 'lightweight-charts';
 import { chartTheme } from '@/lib/chartTheme';
+import { isDark } from '@/lib/theme';
 import { useEffect, useRef, useState } from 'react';
 import type { Bar, Level, Pivot, RegressionChannel } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
@@ -39,6 +40,9 @@ const fmt = (n: number) => n.toLocaleString('zh-TW', { minimumFractionDigits: 2,
  * 轉折點、支撐壓力線與線性迴歸通道。圖表只建立一次;切換敏感度、通道天數與顯示項目時,
  * 只更新資料與線條,不會重建圖表,所以不會重設縮放與拖曳位置。
  */
+/** 轉折線顏色:深夜用半透明淺灰、淺色用半透明深藍灰(原本純白/純黑太搶眼) */
+const zigColor = (alpha = 0.5) => (isDark() ? `rgba(203,213,225,${alpha})` : `rgba(30,41,59,${alpha})`);
+
 export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLevels, showChannel }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
@@ -71,7 +75,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     candle.setData(bars.map((b) => ({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close })));
     const line = (color: string, width: 1 | 2, dashed = false) =>
       chart.addSeries(LineSeries, { color, lineWidth: width, lineStyle: dashed ? 2 : 0, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    const zig = line(chartTheme().ink, 2); // 深夜模式改成淺色,否則深底上看不到
+    const zig = line(zigColor(), 2); // 半透明:看得到轉折,但不會比 K 線還搶眼
     const mid = line('#8e44ad', 1, true);
     const up = line('#2f7fc1', 1);
     const low = line('#2f7fc1', 1);
@@ -114,7 +118,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
             time: p.date as Time,
             position: p.type === 'high' ? ('aboveBar' as const) : ('belowBar' as const),
             shape: p.type === 'high' ? ('arrowDown' as const) : ('arrowUp' as const),
-            color: p.confirmed ? chartTheme().ink : chartTheme().dim,
+            color: p.confirmed ? zigColor(0.8) : chartTheme().dim,
             text: p.confirmed ? '' : '未確認',
           }))
         : [],
@@ -163,7 +167,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
       <OhlcBar bars={bars} date={hoverDate} />
       <div className="flex flex-wrap gap-x-4 gap-y-1 py-0 pl-3 pr-24 pt-2 text-xs text-ink-soft">
         {[
-          ['轉折線（ZigZag）', chartTheme().ink],
+          ['轉折線（ZigZag）', zigColor()],
           ['迴歸線', '#8e44ad'],
           ['通道上下軌（±2 標準差）', '#2f7fc1'],
           ['壓力價位（價位見右側刻度與下方表格）', '#e8a317'],
