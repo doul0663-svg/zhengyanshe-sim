@@ -64,7 +64,7 @@ export default function TaiexPage() {
       { id: 'spot', kind: 'line', label: '加權指數', color: '#3b4a63', data: rows.map((r) => ({ time: r.date, value: r.spot })) },
       { id: 'fut', kind: 'line', label: '台指期', color: '#c2410c', data: rows.map((r) => ({ time: r.date, value: r.fut })) },
     ];
-    const basis: SeriesSpec = { id: 'basis', kind: 'bar', label: '基差：台指期收盤 − 現貨收盤（點，紅=期貨較高、綠=期貨較低）', data: rows.map((r) => ({ time: r.date, value: Math.round(r.basis * 100) / 100 })) };
+    const basis: SeriesSpec = { id: 'basis', kind: 'bar', label: '基差（點）', data: rows.map((r) => ({ time: r.date, value: Math.round(r.basis * 100) / 100 })) };
     return { lines, basis, last: rows[rows.length - 1]! };
   }, [spot.data, fut.data]);
 
@@ -112,7 +112,7 @@ export default function TaiexPage() {
               <p className="mt-3 text-body leading-7 text-ink-soft">基差 = 期貨收盤減現貨收盤。期貨高於現貨（正基差）通常反映市場偏樂觀或有資金成本，低於現貨（逆價差）常見於市場偏悲觀或避險需求升高；越接近到期日，兩者越會收斂。這只是描述兩者的差距，不預測後續走勢。</p>
             </section>
             <SeriesChart title="加權指數與台指期收盤" series={compare.lines} height={300} />
-            <SeriesChart title="基差（台指期 − 加權指數）" series={[compare.basis]} height={220} tight />
+            <SeriesChart title="基差（台指期 − 加權指數）" series={[compare.basis]} height={220} tight note="基差＝台指期收盤 − 加權指數收盤。紅色是期貨比現貨高，綠色是期貨比現貨低。" />
           </div>
         )
       ) : main.loading ? (

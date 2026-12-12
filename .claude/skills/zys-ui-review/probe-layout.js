@@ -10,12 +10,17 @@ root.querySelectorAll('*').forEach((e) => {
   const p = e.parentElement; if (!p) return;
   const pr = p.getBoundingClientRect(), pcs = getComputedStyle(p);
   const scroller = /(auto|scroll)/.test(pcs.overflowX);
-  if (!scroller && (r.right > pr.right + 1.5 || r.left < pr.left - 1.5) && cs.position !== 'absolute')
+  // 自己就是橫向捲動列、用負邊距留外框空間（例如 -mx-1）的不算凸出
+  const selfScroll = /(auto|scroll)/.test(cs.overflowX) && parseFloat(cs.marginLeft) < 0;
+  if (!scroller && !selfScroll && (r.right > pr.right + 1.5 || r.left < pr.left - 1.5) && cs.position !== 'absolute')
     out.push('凸出外框 ' + label(e) + ' ' + Math.round(Math.max(r.right - pr.right, pr.left - r.left)) + 'px');
 });
 root.querySelectorAll('text, p, span, li, td, th, label, button, a, small, div').forEach((e) => {
   const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   if (!own) return;
+  // 隱藏的元素（例如只在電腦版顯示的文字）看不到，不算
+  const vs = getComputedStyle(e);
+  if (vs.display === 'none' || vs.visibility === 'hidden' || !e.getClientRects().length) return;
   let px;
   if (e.tagName.toLowerCase() === 'text') px = e.getBoundingClientRect().height * 0.8;
   else px = parseFloat(getComputedStyle(e).fontSize);

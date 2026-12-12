@@ -77,7 +77,7 @@ export default function MacroPage() {
         </div>
         {/* 跳轉標籤:點一下跳到那張卡(收合的會自動展開) */}
         {JUMPS[tab].length > 0 && (
-          <nav className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="快速跳轉">
+          <nav className="flex flex-wrap gap-2 pb-1" aria-label="快速跳轉">
             {JUMPS[tab].map(([label, id]) => (
               <button key={id} type="button" onClick={() => jump(id)} className="chip-info shrink-0 whitespace-nowrap hover:bg-brand/20">
                 {label}
