@@ -221,7 +221,7 @@ function CaseHolders() {
           <>
             <ul className="space-y-1.5">
               {list.map((r) => (
-                <li key={r.code} className="grid grid-cols-[4.5rem_1fr_7.5rem] items-center gap-2 text-body-sm">
+                <li key={r.code} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-2 text-body-sm">
                   <span className="text-ink-soft">{NAMES[r.code]}</span>
                   <span className="flex h-4 overflow-hidden rounded-sm bg-paper">
                     <span style={{ width: `${r.big1000}%`, background: C2 }} title="千張大戶" />

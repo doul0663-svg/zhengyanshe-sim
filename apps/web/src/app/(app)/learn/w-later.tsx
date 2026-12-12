@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
-import { BRAND, C1, C2, C3, C4, Calc, CardGrid, ChoiceQuiz, Checklist, DOWN, Frame, MUTE, SeriesChart, Slider, Steps, UP } from './kit';
+import { BRAND, C1, C2, C3, Calc, CardGrid, ChoiceQuiz, Checklist, DOWN, Frame, MUTE, SeriesChart, Slider, Steps, UP, useSvgScale } from './kit';
 import { CaseCustom, CaseSeries, f0, f1, f2, loadDaily, loadRows, pct, ymd } from './cases';
 import { Compound } from './w-basics';
 
@@ -323,13 +323,15 @@ function FisherCards() {
 
 function EggPic() {
   const pts = [
-    { a: 200, name: 'A1 修正', d: '低檔、量小' },
-    { a: 245, name: 'A2 相隨', d: '開始上漲' },
-    { a: 295, name: 'A3 過熱', d: '量大、狂熱' },
-    { a: 20, name: 'B1 修正', d: '開始下跌' },
-    { a: 65, name: 'B2 相隨', d: '越跌越多人賣' },
-    { a: 115, name: 'B3 過熱', d: '恐慌賣出' },
+    { a: 290, name: 'A1 修正', d: '低檔、量小' },
+    { a: 345, name: 'A2 相隨', d: '開始上漲' },
+    { a: 50, name: 'A3 過熱', d: '量大、狂熱' },
+    { a: 130, name: 'B1 修正', d: '開始下跌' },
+    { a: 195, name: 'B2 相隨', d: '越跌越多人賣' },
+    { a: 250, name: 'B3 過熱', d: '恐慌賣出' },
   ];
+  const [box, s] = useSvgScale(600);
+  const tight = s > 1.4; // 手機：圖裡只留代號，說明移到圖下
   const cx = 300;
   const cy = 120;
   const rx = 115;
@@ -340,31 +342,48 @@ function EggPic() {
   };
   return (
     <Frame title="圖解" hint="科斯托蘭尼的雞蛋：右半邊漲、左半邊跌">
-      <svg viewBox="0 0 600 250" className="block w-full" role="img" aria-label="雞蛋理論">
+      <div ref={box}>
+      {/* 手機：只取蛋的部分放大，上下兩句改成圖外的文字 */}
+      <svg viewBox={tight ? '110 -4 380 256' : '0 -6 600 272'} className="block w-full" role="img" aria-label="雞蛋理論">
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="none" stroke="rgb(var(--line-strong))" strokeWidth={2.5} />
-        <text x={cx} y={cy - ry - 8} textAnchor="middle" className="text-[12px] font-bold" style={{ fill: UP }}>
-          頂點：大家都很樂觀 → 適合賣
-        </text>
-        <text x={cx} y={cy + ry + 20} textAnchor="middle" className="text-[12px] font-bold" style={{ fill: C4 }}>
-          底部：大家都在恐慌 → 適合買
-        </text>
         {pts.map((q) => {
           const [x, y] = p(q.a);
-          const [tx, ty] = p(q.a, 1.42);
+          const [tx, ty] = p(q.a, tight ? 1.32 : 1.42);
           const up = q.name.startsWith('A');
+          const fs = tight ? 12 * s * (380 / 600) : 12;
           return (
             <g key={q.name}>
               <circle cx={x} cy={y} r={5} fill={up ? UP : DOWN} />
-              <text x={tx} y={ty - 2} textAnchor="middle" className="text-[12px] font-bold" style={{ fill: up ? UP : DOWN }}>
-                {q.name}
+              <text x={tx} y={tight ? ty + fs * 0.35 : ty - 2} textAnchor="middle" className="font-bold" style={{ fill: up ? UP : DOWN, fontSize: fs }}>
+                {tight ? q.name.slice(0, 2) : q.name}
               </text>
-              <text x={tx} y={ty + 13} textAnchor="middle" className="text-[11px]" style={{ fill: 'rgb(var(--ink-soft))' }}>
-                {q.d}
-              </text>
+              {!tight && (
+                <text x={tx} y={ty + 13} textAnchor="middle" style={{ fill: 'rgb(var(--ink-soft))', fontSize: 11 }}>
+                  {q.d}
+                </text>
+              )}
             </g>
           );
         })}
       </svg>
+      </div>
+      <div className="mt-2 space-y-2 text-body-sm leading-6">
+        <p>
+          <b className="text-up">頂點</b>：大家都很樂觀 → 適合賣
+          <br />
+          <b className="text-down">底部</b>：大家都在恐慌 → 適合買
+        </p>
+        {tight && (
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-1">
+            {pts.map((q) => (
+              <div key={q.name} className="flex gap-1.5">
+                <dt className={`shrink-0 font-bold ${q.name.startsWith('A') ? 'text-up' : 'text-down'}`}>{q.name}</dt>
+                <dd className="text-ink-soft">{q.d}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
       <p className="mt-1 text-body-sm leading-6 text-ink-soft">從底部（A1）往右上走是上漲，到頂點（A3）後往左下是下跌（B1～B3），再回到底部。他的建議是做「逆向」的那一方：在 B3 恐慌時買，在 A3 狂熱時賣。</p>
     </Frame>
   );
@@ -419,12 +438,13 @@ function Pendulum() {
   const tip = s < 20 ? '大家只看到風險，價格可能已經低於價值。馬克斯會說：這時候「不買」反而是風險。' : s > 80 ? '大家只看到機會，覺得風險不存在。這時候價格最容易高估，真正的風險最高。' : '鐘擺大部分時間都在往某一邊盪的途中，很少停在正中間。';
   return (
     <Frame title="動手試試" hint="拉動市場情緒，看鐘擺盪到哪裡">
-      <svg viewBox="0 0 600 175" className="block w-full" role="img" aria-label="市場情緒鐘擺">
+      {/* 只取畫面中間有東西的 300 寬，手機上鐘擺與字都放大一倍；電腦上限制寬度不會過大 */}
+      <svg viewBox="150 0 300 175" className="mx-auto block w-full max-w-[380px]" role="img" aria-label="市場情緒鐘擺">
         <path d="M 210 120 A 130 130 0 0 0 390 120" fill="none" stroke="rgb(var(--line))" strokeDasharray="4 4" />
-        <text x={185} y={140} textAnchor="middle" className="text-[12px] font-bold" style={{ fill: DOWN }}>
+        <text x={185} y={140} textAnchor="middle" className="text-[13px] font-bold" style={{ fill: DOWN }}>
           恐懼
         </text>
-        <text x={415} y={140} textAnchor="middle" className="text-[12px] font-bold" style={{ fill: UP }}>
+        <text x={415} y={140} textAnchor="middle" className="text-[13px] font-bold" style={{ fill: UP }}>
           貪婪
         </text>
         <line x1={300} y1={25} x2={x} y2={y} stroke="rgb(var(--ink))" strokeWidth={2} />

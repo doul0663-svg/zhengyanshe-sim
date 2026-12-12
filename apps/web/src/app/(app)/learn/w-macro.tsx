@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
-import { BRAND, C1, C2, C3, C4, Calc, Frame, Gauge, MUTE, SeriesChart, Slider, WARN } from './kit';
+import { BRAND, C1, C2, C3, C4, Calc, Frame, Gauge, MUTE, SeriesChart, Slider, WARN, useSvgScale } from './kit';
 import { CaseCustom, CaseSeries, f0, f1, f2, loadDaily, loadRows, pct, ymd } from './cases';
 
 /** 第 7 級：總體經濟。真實案例讀美國勞工統計局、聯準會、美國財政部、期交所的資料（網站每天更新）。 */
@@ -363,6 +363,8 @@ function CasePcr() {
 
 // 景氣循環
 function CyclePic() {
+  const [box, s] = useSvgScale(600);
+  const tight = s > 1.4; // 手機：圖裡只留階段名稱，說明移到圖下
   const phases = [
     { name: '復甦', x: 75, color: C4, desc: '利率低、獲利好轉' },
     { name: '擴張', x: 225, color: 'rgb(var(--up))', desc: '需求強、可能升息' },
@@ -374,25 +376,39 @@ function CyclePic() {
   for (let x = 0; x <= 600; x += 6) d += `${x ? 'L' : 'M'}${x},${y(x).toFixed(1)}`;
   return (
     <Frame title="圖解" hint="景氣在四個階段之間循環">
-      <svg viewBox="0 0 600 210" className="block w-full" role="img" aria-label="景氣循環四階段">
+      <div ref={box}>
+      <svg viewBox={`0 0 600 ${tight ? 175 + 16 * s : 210}`} className="block w-full" role="img" aria-label="景氣循環四階段">
         {phases.map((p, i) => (
           <rect key={p.name} x={i * 150} y={20} width={150} height={150} fill={p.color} opacity={0.08} />
         ))}
         <path d={d} fill="none" stroke="rgb(var(--ink))" strokeWidth={2.5} />
         {phases.map((p) => (
           <g key={p.name}>
-            <text x={p.x} y={190} textAnchor="middle" className="text-[14px] font-bold" style={{ fill: p.color }}>
+            <text x={p.x} y={tight ? 170 + 14 * s : 190} textAnchor="middle" className="font-bold" style={{ fill: p.color, fontSize: 14 * Math.min(s, 1.8) }}>
               {p.name}
             </text>
-            <text x={p.x} y={206} textAnchor="middle" className="text-[11px]" style={{ fill: 'rgb(var(--ink-soft))' }}>
-              {p.desc}
-            </text>
+            {!tight && (
+              <text x={p.x} y={206} textAnchor="middle" style={{ fill: 'rgb(var(--ink-soft))', fontSize: 11 }}>
+                {p.desc}
+              </text>
+            )}
           </g>
         ))}
-        <text x={150} y={34} textAnchor="middle" className="text-[11px]" style={{ fill: MUTE }}>
-          股市常在這之前先反應
+        <text x={tight ? 160 : 150} y={20 + 13 * s} textAnchor="middle" style={{ fill: MUTE, fontSize: 11 * s }}>
+          {tight ? '股市常先反應' : '股市常在這之前先反應'}
         </text>
       </svg>
+      </div>
+      {tight && (
+        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-body-sm leading-6">
+          {phases.map((p) => (
+            <div key={p.name} className="flex gap-1.5">
+              <dt className="shrink-0 font-bold" style={{ color: p.color }}>{p.name}</dt>
+              <dd className="text-ink-soft">{p.desc}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <p className="mt-1 text-body-sm leading-6 text-ink-soft">股市常被說是「經濟的櫥窗」，會比經濟數據早幾個月反應，所以景氣最差的時候，股價可能已經開始回升。每一輪循環的長短都不一樣，事前很難精準判斷現在在哪一段。</p>
     </Frame>
   );

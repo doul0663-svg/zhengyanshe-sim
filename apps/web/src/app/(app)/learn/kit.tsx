@@ -1,6 +1,43 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+/**
+ * 量容器的實際寬度。圖表照真實像素來畫（不是固定 600 寬再整張縮小），
+ * 手機上的座標與標籤才會維持 10～11px，不會縮成 5px 看不清。
+ */
+export function useBoxWidth(fallback = 600) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(fallback);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const cw = Math.round(e!.contentRect.width);
+      if (cw > 0) setW(cw);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
+/**
+ * 固定版面的示意圖（viewBox 寬 vbW）在窄螢幕上會整張縮小。回傳放大倍數 s：
+ * 圖裡的字用 fontSize = 原本字級 × s，手機上就維持原本大小；s 大於 1.4 代表很擠，長說明要移到圖外。
+ */
+export function useSvgScale(vbW: number) {
+  const [ref, w] = useBoxWidth(vbW);
+  return [ref, Math.min(2.4, Math.max(1, vbW / w))] as const;
+}
+
+/** 估計一段文字畫出來的寬度（中文字約等於字級，數字與英文約 0.6 倍） */
+export const textW = (s: string, fs = 11) => [...s].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? fs : fs * 0.6), 0);
+/** 讓置中的文字不要超出圖表左右邊界 */
+export const clampX = (x: number, s: string, lo: number, hi: number, fs = 11) => {
+  const half = textW(s, fs) / 2;
+  return Math.min(hi - half, Math.max(lo + half, x));
+};
 
 /**
  * 課程小工具的共用零件（預設系統）：
@@ -158,13 +195,17 @@ export type Sub = { label: string; lines?: Overlay[]; bars?: (number | null)[]; 
 export type MiniChartProps = { bars: OHLC[]; overlays?: Overlay[]; hlines?: HLine[]; segs?: Seg[]; marks?: Mark[]; zones?: Zone[]; vol?: number[]; sub?: Sub; height?: number; compact?: boolean };
 
 export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks = [], zones = [], vol, sub, height = 220, compact = false }: MiniChartProps) {
-  const W = 600;
+  const [box, W] = useBoxWidth();
+  // 窄螢幕時高度跟著縮，但不低於 6 成，避免圖變得又高又擠
+  const k = Math.min(1, Math.max(0.6, W / 600));
   const padR = compact ? 6 : 44;
   const padT = 14;
-  const volH = vol ? 46 : 0;
-  const subH = sub ? 90 : 0;
-  const mainH = height;
-  const totalH = padT + mainH + (vol ? volH + 6 : 0) + (sub ? subH + 18 : 0) + 6;
+  const volH = vol ? Math.round(46 * k) : 0;
+  const subH = sub ? Math.round(90 * k) : 0;
+  const mainH = Math.round(height * k);
+  // 標在 K 棒下方的標籤（例如「▲ 最低」）要預留空間，不然會被圖的下緣切掉
+  const markB = marks.some((m) => m.below) ? 18 : 0;
+  const totalH = padT + mainH + markB + (vol ? volH + 6 : 0) + (sub ? subH + 18 : 0) + 6;
   const n = bars.length;
   const step = (W - padR - 4) / n;
   const x = (i: number) => 4 + step * (i + 0.5);
@@ -182,7 +223,7 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
     return d;
   };
   const ticks = compact ? [] : [hi, (hi + lo) / 2, lo];
-  const vTop = padT + mainH + 6;
+  const vTop = padT + mainH + markB + 6;
   const vMax = vol ? Math.max(...vol) : 1;
   const sTop = vTop + (vol ? volH + 6 : 0) + 18;
   const sVals = sub ? [...(sub.lines ?? []).flatMap((l) => l.values.filter((v): v is number => v !== null)), ...(sub.bars ?? []).filter((v): v is number => v !== null), ...(sub.hlines ?? [])] : [0];
@@ -191,12 +232,13 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
   const sy = (v: number) => sTop + ((sHi - v) / (sHi - sLo || 1)) * subH;
   const fmt = (v: number) => (Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1));
   return (
+    <div ref={box}>
     <svg viewBox={`0 0 ${W} ${totalH}`} className="block w-full" role="img" aria-label="模擬 K 線圖">
       {zones.map((z, i) => (
         <g key={i}>
           <rect x={x(z.i1) - step / 2} y={padT} width={x(z.i2) - x(z.i1) + step} height={mainH} fill={z.color} opacity={0.12} />
           {z.label && (
-            <text x={(x(z.i1) + x(z.i2)) / 2} y={padT + 12} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: z.color }}>
+            <text x={clampX((x(z.i1) + x(z.i2)) / 2, z.label, 2, W - padR)} y={padT + 12} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: z.color }}>
               {z.label}
             </text>
           )}
@@ -231,7 +273,7 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
       ))}
       {marks.map((m, i) => (
         <g key={i}>
-          <text x={x(m.i)} y={m.below ? y(m.v) + 16 : y(m.v) - 8} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: m.color }}>
+          <text x={clampX(x(m.i), `▲ ${m.text}`, 2, W - padR)} y={m.below ? y(m.v) + 16 : y(m.v) - 8} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: m.color }}>
             {m.below ? '▲' : '▼'} {m.text}
           </text>
         </g>
@@ -268,6 +310,7 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
         </g>
       )}
     </svg>
+    </div>
   );
 }
 
@@ -288,10 +331,11 @@ export function Legend({ items }: { items: { color: string; label: string; dash?
 /** 滑桿一列 */
 export function Slider({ label, value, min, max, step = 1, onChange, unit = '' }: { label: string; value: number; min: number; max: number; step?: number; onChange: (n: number) => void; unit?: string }) {
   return (
-    <label className="grid grid-cols-[5.5rem_1fr_4.5rem] items-center gap-2 text-body-sm">
+    // 手機：上排「名稱＋數值」、下排整條滑桿；平板以上：三欄同一列
+    <label className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-body-sm sm:grid-cols-[6rem_minmax(0,1fr)_auto]">
       <span className="text-ink-soft">{label}</span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="accent-[rgb(var(--brand))]" />
-      <span className="num text-right font-medium text-ink">
+      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="col-span-2 row-start-2 w-full min-w-0 accent-[rgb(var(--brand))] sm:col-span-1 sm:col-start-2 sm:row-start-1" />
+      <span className="num text-right font-medium text-ink sm:col-start-3 sm:row-start-1">
         {value}
         {unit}
       </span>
@@ -313,11 +357,12 @@ export function Calc({ title = '動手試試', hint = '拉動滑桿或直接改�
       <div className="space-y-4">
         <div className="space-y-2.5">
           {fields.map((f) => (
-            <div key={f.key} className="grid grid-cols-[minmax(4.5rem,7rem)_1fr_6.5rem] items-center gap-2 text-body-sm">
+            // 手機：上排「名稱＋輸入框」、下排整條滑桿；平板以上：三欄同一列
+            <div key={f.key} className="grid grid-cols-[minmax(0,1fr)_7rem] items-center gap-x-3 gap-y-1 text-body-sm sm:grid-cols-[minmax(4.5rem,7rem)_minmax(0,1fr)_7rem]">
               <span className="text-ink-soft">{f.label}</span>
-              <input type="range" min={f.min} max={f.max} step={f.step ?? 1} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: Number(e.target.value) })} className="accent-[rgb(var(--brand))]" aria-label={f.label} />
-              <span className="flex items-center gap-1">
-                <input type="number" value={v[f.key]} step={f.step ?? 1} onChange={(e) => setV({ ...v, [f.key]: Number(e.target.value) })} className="num w-full rounded border border-line bg-surface px-1.5 py-1 text-right text-body-sm" aria-label={`${f.label}數值`} />
+              <input type="range" min={f.min} max={f.max} step={f.step ?? 1} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: Number(e.target.value) })} className="col-span-2 row-start-2 w-full min-w-0 accent-[rgb(var(--brand))] sm:col-span-1 sm:col-start-2 sm:row-start-1" aria-label={f.label} />
+              <span className="flex min-w-0 items-center gap-1 sm:col-start-3 sm:row-start-1">
+                <input type="number" value={v[f.key]} step={f.step ?? 1} onChange={(e) => setV({ ...v, [f.key]: Number(e.target.value) })} className="num w-full min-w-0 rounded border border-line bg-surface px-1.5 py-1 text-right text-body-sm" aria-label={`${f.label}數值`} />
                 {f.unit && <span className="shrink-0 text-caption text-ink-mute">{f.unit}</span>}
               </span>
             </div>
@@ -465,8 +510,9 @@ export function ChartLab({ title = '動手試試', hint, sliders, render, legend
 
 // ───────── 時間序列（長條或折線） ─────────
 export type Series = { name: string; color?: string; values: (number | null)[] };
-export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = [], unit = '', height = 170, signColor = false, digits = 1 }: { labels: string[]; series: Series[]; kind?: 'line' | 'bar'; refs?: { v: number; label?: string; color?: string }[]; marks?: { i: number; text: string; color?: string }[]; unit?: string; height?: number; signColor?: boolean; digits?: number }) {
-  const W = 600;
+export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = [], unit = '', height: height0 = 170, signColor = false, digits = 1 }: { labels: string[]; series: Series[]; kind?: 'line' | 'bar'; refs?: { v: number; label?: string; color?: string }[]; marks?: { i: number; text: string; color?: string }[]; unit?: string; height?: number; signColor?: boolean; digits?: number }) {
+  const [box, W] = useBoxWidth();
+  const height = Math.round(height0 * Math.min(1, Math.max(0.65, W / 600)));
   const padL = 4;
   const padR = 48;
   const padT = 18;
@@ -482,10 +528,12 @@ export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = 
   lo = kind === 'bar' && lo >= 0 ? 0 : lo - pad;
   const y = (v: number) => padT + ((hi - v) / (hi - lo)) * height;
   const fmt = (v: number) => `${v.toLocaleString('zh-TW', { maximumFractionDigits: digits })}${unit}`;
-  const tickIdx = n <= 6 ? labels.map((_, i) => i) : [0, Math.round((n - 1) / 2), n - 1];
+  // 標籤放得下才全部顯示；放不下就只標頭、中、尾
+  const fits = labels.reduce((s, l) => s + textW(l, 10) + 8, 0) <= W - padL - padR;
+  const tickIdx = n <= 6 && fits ? labels.map((_, i) => i) : n <= 2 ? labels.map((_, i) => i) : [0, Math.round((n - 1) / 2), n - 1];
   const bw = Math.max(2, (step * 0.7) / (kind === 'bar' ? series.length : 1));
   return (
-    <div>
+    <div ref={box}>
       <svg viewBox={`0 0 ${W} ${padT + height + padB}`} className="block w-full" role="img" aria-label={series.map((s) => s.name).join('、')}>
         {[hi - pad, (hi + lo) / 2, lo + (kind === 'bar' && lo === 0 ? 0 : pad)].map((t, i) => (
           <g key={i}>
@@ -528,7 +576,7 @@ export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = 
           return (
             <g key={`m${i}`}>
               <circle cx={x(m.i)} cy={y(v)} r={4} fill={m.color ?? WARN} />
-              <text x={Math.min(W - padR - 4, Math.max(padL + 30, x(m.i)))} y={y(v) - 9} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: m.color ?? WARN }}>
+              <text x={clampX(x(m.i), m.text, padL, W - padR)} y={y(v) - 9} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: m.color ?? WARN }}>
                 {m.text}
               </text>
             </g>
@@ -598,8 +646,24 @@ export function Steps({ title = '圖解', hint, items }: { title?: string; hint?
 export function CompareTable({ title = '圖解', hint, head, rows }: { title?: string; hint?: string; head: string[]; rows: string[][] }) {
   return (
     <Frame title={title} hint={hint}>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[28rem] border-collapse text-body-sm">
+      {/* 手機：每一列變成一張小卡，不用左右滑 */}
+      <div className="space-y-2 sm:hidden">
+        {rows.map((r, i) => (
+          <div key={i} className="rounded-lg bg-paper px-3 py-2.5">
+            <p className="font-bold text-ink">{r[0]}</p>
+            <dl className="mt-1 space-y-1 text-body-sm leading-6">
+              {r.slice(1).map((c, j) => (
+                <div key={j} className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
+                  <dt className="text-ink-mute">{head[j + 1]}</dt>
+                  <dd className="text-ink">{c}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto sm:block">
+        <table className="w-full border-collapse text-body-sm">
           <thead>
             <tr>
               {head.map((h, i) => (

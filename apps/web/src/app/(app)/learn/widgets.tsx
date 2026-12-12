@@ -9,6 +9,7 @@ import { CHIPS } from './w-chips';
 import { PATTERN } from './w-pattern';
 import { MACRO } from './w-macro';
 import { LATER } from './w-later';
+import { useSvgScale } from './kit';
 
 const REGISTRY: Record<string, () => React.ReactNode> = { ...BASICS, ...FUND, ...TECH, ...CHIPS, ...PATTERN, ...MACRO, ...LATER };
 
@@ -57,11 +58,14 @@ function Frame({ title, children, hint }: { title: string; children: React.React
 /** 圖解：一根紅 K 和一根綠 K，標出開高低收與實體、影線 */
 function CandleAnatomy() {
   const y = (v: number) => 20 + (110 - v) * 12; // 110 在最上、97 在最下
-  const label = 'fill-[rgb(var(--ink-soft))] text-[11px]';
+  // 手機上圖會縮小，字依縮小比例放大回原本的大小
+  const [box, s] = useSvgScale(360);
+  const label = 'fill-[rgb(var(--ink-soft))]';
+  const fs = { fontSize: 11 * s };
   const one = (cx: number, o: number, h: number, l: number, c: number, name: string, color: string) => (
     <g>
       <Candle o={o} h={h} l={l} c={c} x={cx} w={34} y={y} />
-      <text x={cx} y={205} textAnchor="middle" className="text-[13px] font-bold" style={{ fill: color }}>
+      <text x={cx} y={205} textAnchor="middle" className="font-bold" style={{ fill: color, fontSize: 13 * s }}>
         {name}
       </text>
       {/* 標註線與文字 */}
@@ -73,7 +77,7 @@ function CandleAnatomy() {
       ].map(([v, t]) => (
         <g key={String(t)}>
           <line x1={cx + 20} x2={cx + 34} y1={y(v as number)} y2={y(v as number)} stroke="rgb(var(--line-strong))" strokeDasharray="2 2" />
-          <text x={cx + 38} y={y(v as number) + 4} className={label}>
+          <text x={cx + 38} y={y(v as number) + 4} className={label} style={fs}>
             {t}
           </text>
         </g>
@@ -82,13 +86,15 @@ function CandleAnatomy() {
   );
   return (
     <Frame title="圖解" hint="實體＝開盤到收盤；影線＝最高與最低">
-      <svg viewBox="0 0 360 215" className="mx-auto block w-full max-w-[460px]" role="img" aria-label="紅 K 與綠 K 的構造圖">
+      <div ref={box} className="mx-auto w-full max-w-[460px]">
+      <svg viewBox="0 0 360 215" className="block w-full" role="img" aria-label="紅 K 與綠 K 的構造圖">
         {one(70, 101, 108, 98, 105, '紅 K（收＞開）', UP)}
         {one(230, 106, 109, 99, 102, '綠 K（收＜開）', DOWN)}
-        <text x={70 - 24} y={y(106.5)} textAnchor="end" className={label}>上影線</text>
-        <text x={70 - 24} y={y(103)} textAnchor="end" className={label}>實體</text>
-        <text x={70 - 24} y={y(99.5) + 4} textAnchor="end" className={label}>下影線</text>
+        <text x={70 - 24} y={y(106.5)} textAnchor="end" className={label} style={fs}>上影線</text>
+        <text x={70 - 24} y={y(103)} textAnchor="end" className={label} style={fs}>實體</text>
+        <text x={70 - 24} y={y(99.5) + 4} textAnchor="end" className={label} style={fs}>下影線</text>
       </svg>
+      </div>
     </Frame>
   );
 }
@@ -109,9 +115,9 @@ function CandleBuilder() {
   const note =
     upper >= 3 && upper > Math.abs(c - o) ? '上影線很長：價格曾經衝高，後來被賣壓拉回。' : lower >= 3 && lower > Math.abs(c - o) ? '下影線很長：價格曾經跌深，後來有買盤撐回來。' : Math.abs(c - o) >= 5 ? '實體很長：開盤到收盤一路走同一個方向，力道明顯。' : '試著把「收盤」拉到比「開盤」低，看看顏色怎麼變。';
   const slider = (name: string, v: number, set: (n: number) => void) => (
-    <label className="grid grid-cols-[3.5rem_1fr_3rem] items-center gap-2 text-body-sm">
+    <label className="grid grid-cols-[3.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-body-sm">
       <span className="text-ink-soft">{name}</span>
-      <input type="range" min={92} max={112} step={1} value={v} onChange={(e) => set(Number(e.target.value))} className="accent-[rgb(var(--brand))]" />
+      <input type="range" min={92} max={112} step={1} value={v} onChange={(e) => set(Number(e.target.value))} className="w-full min-w-0 accent-[rgb(var(--brand))]" />
       <span className="num text-right font-medium text-ink">{v}</span>
     </label>
   );
