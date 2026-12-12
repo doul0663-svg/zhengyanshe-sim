@@ -24,7 +24,7 @@ description: K 線氣象台(證研社模擬交易)的畫面審查。改了任何
 
 ```bash
 cd "C:/Users/user/Desktop/證研社模擬交易/scratch/browser-test"
-MSYS_NO_PATHCONV=1 BASE=<正式站或 http://localhost:3000> OUT=<輸出資料夾> WAIT=2500 VIEWPORT=1 \
+MSYS_NO_PATHCONV=1 BASE=<正式站或 http://localhost:3000> OUT=../<輸出資料夾，一定放在 scratch 底下> WAIT=2500 VIEWPORT=1 \
   SIZES='[["w360",360,780,false],["w412",412,915,false]]' \
   PAGES='名稱=/路徑,名稱2=/路徑2' \
   PROBE="$(cat ../../.claude/skills/zys-ui-review/probe-layout.js)" \
@@ -32,6 +32,8 @@ MSYS_NO_PATHCONV=1 BASE=<正式站或 http://localhost:3000> OUT=<輸出資料�
 ```
 
 - `VIEWPORT=1` 只拍第一個畫面(使用者要「一屏看完」);要看整頁長圖才拿掉。整頁長圖裡卡在中間的底部導覽列是截圖假象,不是問題。
+- 截圖一定放在 `scratch/` 底下:專案其他資料夾(例如 design/)會被 vercel 部署一起上傳,曾讓上傳從幾 MB 變 78MB。
+- 只想看課程裡的圖表／試算區塊(做修改前後對照):`fig-shot.mjs`,用法同上(BASE、OUT、PAGES,另有 W 寬度、MAX 每頁最多幾張),只拍 `main figure`。
 - 頁面很多時用背景執行。做完一定跑 `node --env-file=../../.env ../del-testusers.mjs` 刪測試帳號。
 - 探查輸出的意思:
   - `出螢幕`:元素超出手機螢幕左右 → 一定要修。
