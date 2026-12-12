@@ -1,5 +1,6 @@
 'use client';
 
+import { LessonWidget } from './widgets';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { EXAMPLE_NOTE, type LessonSection, type QuizItem } from '@/lib/lessons-types';
@@ -153,7 +154,7 @@ export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: 
 
 function Section({ s }: { s: LessonSection }) {
   // 只有「要注意」一個框的段落：直接顯示提醒框，不重複標題
-  const onlyWarn = s.warn && !s.p && !s.ul && !s.ex && !s.tip;
+  const onlyWarn = s.warn && !s.p && !s.ul && !s.ex && !s.tip && !s.widget;
   if (onlyWarn) return <Warn title={s.h === '要注意' ? '要注意' : s.h} text={s.warn!} />;
   const exTitle = s.h.startsWith('舉例') ? null : '舉例';
   return (
@@ -183,6 +184,7 @@ function Section({ s }: { s: LessonSection }) {
           </div>
         </div>
       )}
+      {s.widget && <LessonWidget id={s.widget} />}
       {s.tip && <p className="alert-info mt-3">{s.tip}</p>}
       {s.warn && <Warn title="要注意" text={s.warn} />}
     </section>

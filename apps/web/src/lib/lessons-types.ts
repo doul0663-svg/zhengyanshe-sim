@@ -16,7 +16,11 @@ export interface LessonSection {
   warn?: string;
   /** 淡藍色的小提醒 */
   tip?: string;
+  /** 互動小工具或圖解（放在段落文字後面）；元件在 app/(app)/learn/widgets.tsx */
+  widget?: WidgetId;
 }
+
+export type WidgetId = 'candle-anatomy' | 'candle-builder' | 'candle-quiz';
 
 export interface Lesson {
   id: string;

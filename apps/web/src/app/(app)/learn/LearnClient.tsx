@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { TrackId } from '@/lib/lessons-types';
 import { ENTRIES, readLastTrack, saveLastTrack, trackOf, useDone } from './data';
+import { LearnHub } from './LearnHub';
 import { LessonView } from './LessonView';
 import { TrackOverview } from './TrackOverview';
 
@@ -25,5 +26,7 @@ export function LearnClient() {
   }, [entry, tParam, trackId]);
 
   if (entry) return <LessonView entry={entry} done={done} toggle={toggle} mark={mark} />;
+  // 網址沒指定路線也沒指定課：顯示學習首頁（課程教學／影片教學兩個欄位）
+  if (!tParam) return <LearnHub done={done} />;
   return <TrackOverview trackId={trackId} done={done} ready={ready} />;
 }
