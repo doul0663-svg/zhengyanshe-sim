@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface DayTradeRow {
   date: string;
@@ -22,8 +22,8 @@ export function useShortPressure(code: string) {
     let alive = true;
     (async () => {
       const [a, b] = await Promise.all([
-        supabase.from('daytrade_daily').select('date, shares').eq('code', code).order('date', { ascending: false }).limit(60),
-        supabase.from('sbl_daily').select('date, sell, balance').eq('code', code).order('date', { ascending: false }).limit(60),
+        cachedFrom('daytrade_daily').select('date, shares').eq('code', code).order('date', { ascending: false }).limit(60),
+        cachedFrom('sbl_daily').select('date, sell, balance').eq('code', code).order('date', { ascending: false }).limit(60),
       ]);
       if (!alive) return;
       const err = a.error ?? b.error;

@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { fetchTradingStatus } from '@/lib/aiSources';
 import { createClient } from '@/lib/supabase/server';
@@ -12,5 +13,7 @@ export async function GET(request: Request) {
   const session = await createClient();
   const { data: auth } = await session.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
-  return NextResponse.json(await fetchTradingStatus(code));
+  // 共用快取:同一檔的注意/處置狀態,每 30 分鐘才真的向證交所查一次,大家共用(避免多人同時打爆來源)
+  const cached = unstable_cache(() => fetchTradingStatus(code), ['stock-status', code], { revalidate: 1800 });
+  return NextResponse.json(await cached(), { headers: { 'Cache-Control': 'private, max-age=300' } });
 }

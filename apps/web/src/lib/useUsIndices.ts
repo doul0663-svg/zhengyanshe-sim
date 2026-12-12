@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { US_INDICES, type UsBar, type UsIndexKey } from '@zys/shared';
 import { usePolling } from './hooks';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export type UsIndexData = Record<UsIndexKey, UsBar[]>;
 
@@ -11,7 +11,7 @@ export type UsIndexData = Record<UsIndexKey, UsBar[]>;
 export function useUsIndices() {
   const fetcher = useCallback(async (): Promise<UsIndexData> => {
     const results = await Promise.all(
-      US_INDICES.map((i) => supabase.from('us_index_daily').select('date, open, high, low, close').eq('symbol', i.key).order('date', { ascending: false }).limit(260)),
+      US_INDICES.map((i) => cachedFrom('us_index_daily').select('date, open, high, low, close').eq('symbol', i.key).order('date', { ascending: false }).limit(260)),
     );
     const err = results.find((r) => r.error)?.error;
     if (err) throw new Error(err.message);

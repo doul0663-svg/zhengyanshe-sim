@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { chipSignals, chipSummary, type ChipRow, type ChipSummary, type Signal } from '@zys/shared';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface ChipData {
   rows: ChipRow[];
@@ -26,8 +26,8 @@ export function useChipData(code: string) {
     setLoading(true);
     (async () => {
       const [c, b] = await Promise.all([
-        supabase.from('chips_daily').select('date, foreign_net, trust_net, dealer_net, margin_balance, short_balance').eq('code', code).order('date', { ascending: false }).limit(N),
-        supabase.from('daily_bars').select('date, close, volume').eq('code', code).order('date', { ascending: false }).limit(N),
+        cachedFrom('chips_daily').select('date, foreign_net, trust_net, dealer_net, margin_balance, short_balance').eq('code', code).order('date', { ascending: false }).limit(N),
+        cachedFrom('daily_bars').select('date, close, volume').eq('code', code).order('date', { ascending: false }).limit(N),
       ]);
       if (!alive) return;
       const err = c.error ?? b.error;

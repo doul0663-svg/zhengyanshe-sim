@@ -10,7 +10,7 @@ import {
   type Signal,
   type TargetPrice,
 } from '@zys/shared';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface RevenueItem {
   yearMonth: string;
@@ -55,10 +55,10 @@ export function useFundamentalData(code: string) {
     setLoading(true);
     (async () => {
       const [v, b, r, e] = await Promise.all([
-        supabase.from('valuation_daily').select('date, pe, pb, dividend_yield').eq('code', code).order('date', { ascending: false }).limit(400),
-        supabase.from('daily_bars').select('date, close').eq('code', code).order('date', { ascending: false }).limit(400),
-        supabase.from('monthly_revenue').select('year_month, revenue, yoy, mom').eq('code', code).order('year_month', { ascending: false }).limit(14),
-        supabase.from('eps_quarterly').select('year_quarter, eps, eps_ytd').eq('code', code).order('year_quarter', { ascending: false }).limit(4),
+        cachedFrom('valuation_daily').select('date, pe, pb, dividend_yield').eq('code', code).order('date', { ascending: false }).limit(400),
+        cachedFrom('daily_bars').select('date, close').eq('code', code).order('date', { ascending: false }).limit(400),
+        cachedFrom('monthly_revenue').select('year_month, revenue, yoy, mom').eq('code', code).order('year_month', { ascending: false }).limit(14),
+        cachedFrom('eps_quarterly').select('year_quarter, eps, eps_ytd').eq('code', code).order('year_quarter', { ascending: false }).limit(4),
       ]);
       if (!alive) return;
       const err = v.error ?? b.error ?? r.error;

@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { usePolling } from './hooks';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface MarketHistory {
   futures: { trade_date: string; session: 'day' | 'night'; open: number | null; high: number | null; low: number | null; close: number | null }[];
@@ -16,9 +16,9 @@ const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 export function useMarketHistory() {
   const fetcher = useCallback(async (): Promise<MarketHistory> => {
     const [f, p, i] = await Promise.all([
-      supabase.from('futures_daily').select('trade_date, session, open, high, low, close').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(500),
-      supabase.from('options_pcr').select('trade_date, pcr_volume, pcr_oi').order('trade_date', { ascending: false }).limit(260),
-      supabase.from('futures_institutional').select('trade_date, investor, net_oi').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(780),
+      cachedFrom('futures_daily').select('trade_date, session, open, high, low, close').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(500),
+      cachedFrom('options_pcr').select('trade_date, pcr_volume, pcr_oi').order('trade_date', { ascending: false }).limit(260),
+      cachedFrom('futures_institutional').select('trade_date, investor, net_oi').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(780),
     ]);
     const err = f.error ?? p.error ?? i.error;
     if (err) throw new Error(err.message);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { indicatorStatuses, isWeekend, taipeiParts, type Bar, type IndicatorRow, type IndicatorStatus, type Signal } from '@zys/shared';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface IndRow {
   date: string;
@@ -56,9 +56,9 @@ export function useChartData(code: string) {
     }
     (async () => {
       const [b, i, s] = await Promise.all([
-        supabase.from('daily_bars').select('date, open, high, low, close, volume').eq('code', code).order('date', { ascending: false }).limit(N),
-        supabase.from('indicators_daily').select('*').eq('code', code).order('date', { ascending: false }).limit(N),
-        supabase.from('signals_daily').select('date, signals').eq('code', code).order('date', { ascending: false }).limit(1),
+        cachedFrom('daily_bars').select('date, open, high, low, close, volume').eq('code', code).order('date', { ascending: false }).limit(N),
+        cachedFrom('indicators_daily').select('*').eq('code', code).order('date', { ascending: false }).limit(N),
+        cachedFrom('signals_daily').select('date, signals').eq('code', code).order('date', { ascending: false }).limit(1),
       ]);
       if (!alive) return;
       const err = b.error ?? i.error ?? s.error;

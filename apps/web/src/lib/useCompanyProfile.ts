@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CompanyBasic, CompanyProfileRow, CompanySubsidiary } from '@zys/shared';
 import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 const num = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
@@ -29,13 +30,13 @@ export interface MarketInfo {
 async function loadMarket(companies: { stock_id: string; short_name: string; issued_shares: number | null }[]): Promise<Map<string, MarketInfo>> {
   const out = new Map<string, MarketInfo>();
   if (companies.length === 0) return out;
-  const { data: d } = await supabase.from('daily_bars').select('date').eq('code', '2330').order('date', { ascending: false }).limit(2);
+  const { data: d } = await cachedFrom('daily_bars').select('date').eq('code', '2330').order('date', { ascending: false }).limit(2);
   const dates = (d ?? []).map((r) => r.date as string);
   if (dates.length === 0) return out;
   const closes = new Map<string, Map<string, number>>();
   for (let i = 0; i < companies.length; i += 150) {
     const ids = companies.slice(i, i + 150).map((c) => c.stock_id);
-    const { data } = await supabase.from('daily_bars').select('code, date, close').in('code', ids).in('date', dates);
+    const { data } = await cachedFrom('daily_bars').select('code, date, close').in('code', ids).in('date', dates);
     for (const r of data ?? []) {
       const m = closes.get(r.code as string) ?? new Map<string, number>();
       m.set(r.date as string, Number(r.close));
@@ -81,9 +82,9 @@ export function useCompanyProfile(code: string) {
     setParents([]);
     (async () => {
       const [b, p, s] = await Promise.all([
-        supabase.from('company_basic').select('*').eq('stock_id', code).maybeSingle(),
-        supabase.from('company_profile').select('*').eq('stock_id', code).maybeSingle(),
-        supabase.from('company_subsidiaries').select('*').eq('parent_id', code).order('source_year', { ascending: false }).order('stake', { ascending: false, nullsFirst: false }),
+        cachedFrom('company_basic').select('*').eq('stock_id', code).maybeSingle(),
+        cachedFrom('company_profile').select('*').eq('stock_id', code).maybeSingle(),
+        cachedFrom('company_subsidiaries').select('*').eq('parent_id', code).order('source_year', { ascending: false }).order('stake', { ascending: false, nullsFirst: false }),
       ]);
       if (!alive) return;
       const basicRow = b.error || !b.data ? null : ({ ...(b.data as CompanyBasic), capital: num((b.data as CompanyBasic).capital), issued_shares: num((b.data as CompanyBasic).issued_shares) } as CompanyBasic);
@@ -97,11 +98,11 @@ export function useCompanyProfile(code: string) {
 
       // 反向查詢:哪些上市櫃公司的財報列出本公司為子公司或轉投資(每家母公司只取最新年度)
       try {
-        const { data: up } = await supabase.from('company_subsidiaries').select('parent_id, stake, relation, source_year').eq('sub_stock_id', code).order('source_year', { ascending: false });
+        const { data: up } = await cachedFrom('company_subsidiaries').select('parent_id, stake, relation, source_year').eq('sub_stock_id', code).order('source_year', { ascending: false });
         const seen = new Set<string>();
         const ups = ((up ?? []) as { parent_id: string; stake: unknown; relation: string | null; source_year: number }[]).filter((r) => (seen.has(r.parent_id) ? false : (seen.add(r.parent_id), true)));
         if (ups.length > 0) {
-          const { data: pn } = await supabase.from('company_basic').select('stock_id, short_name').in('stock_id', ups.map((r) => r.parent_id));
+          const { data: pn } = await cachedFrom('company_basic').select('stock_id, short_name').in('stock_id', ups.map((r) => r.parent_id));
           const names = new Map((pn ?? []).map((r) => [r.stock_id as string, r.short_name as string]));
           if (alive) setParents(ups.map((r) => ({ parent_id: r.parent_id, name: names.get(r.parent_id) ?? r.parent_id, stake: num(r.stake), relation: r.relation, source_year: r.source_year })).sort((a, b) => (b.stake ?? -1) - (a.stake ?? -1)));
         }
@@ -112,7 +113,7 @@ export function useCompanyProfile(code: string) {
       // 市場資訊:本公司與列出的上市櫃子公司/轉投資(失敗不影響其他內容)
       try {
         const need = [code, ...subRows.map((r) => r.sub_stock_id).filter((c): c is string => !!c)];
-        const { data: named } = await supabase.from('company_basic').select('stock_id, short_name, issued_shares').in('stock_id', need);
+        const { data: named } = await cachedFrom('company_basic').select('stock_id, short_name, issued_shares').in('stock_id', need);
         const all = await loadMarket((named ?? []).map((r) => ({ stock_id: r.stock_id as string, short_name: r.short_name as string, issued_shares: num(r.issued_shares) })));
         if (!alive) return;
         setMarket(all);

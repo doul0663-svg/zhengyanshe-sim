@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { usePolling } from './hooks';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface FuturesRow {
   trade_date: string;
@@ -54,10 +54,10 @@ export function useMarketOverview() {
     const from = new Date(now - 35 * 86_400_000).toISOString();
     const to = new Date(now + 45 * 86_400_000).toISOString();
     const [f, p, i, e] = await Promise.all([
-      supabase.from('futures_daily').select('trade_date, session, close, high, low, volume').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(12),
-      supabase.from('options_pcr').select('trade_date, pcr_volume, pcr_oi').order('trade_date', { ascending: false }).limit(20),
-      supabase.from('futures_institutional').select('trade_date, investor, long_oi, short_oi, net_oi').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(9),
-      supabase.from('macro_events').select('id, event_key, title, release_at, importance, unit, previous, forecast, forecast_source, actual, source').gte('release_at', from).lte('release_at', to).order('release_at'),
+      cachedFrom('futures_daily').select('trade_date, session, close, high, low, volume').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(12),
+      cachedFrom('options_pcr').select('trade_date, pcr_volume, pcr_oi').order('trade_date', { ascending: false }).limit(20),
+      cachedFrom('futures_institutional').select('trade_date, investor, long_oi, short_oi, net_oi').eq('contract', 'TX').order('trade_date', { ascending: false }).limit(9),
+      cachedFrom('macro_events').select('id, event_key, title, release_at, importance, unit, previous, forecast, forecast_source, actual, source').gte('release_at', from).lte('release_at', to).order('release_at'),
     ]);
     const err = f.error ?? p.error ?? i.error ?? e.error;
     if (err) throw new Error(err.message);

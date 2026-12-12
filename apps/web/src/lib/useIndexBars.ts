@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface IndexClose {
   date: string;
@@ -16,7 +16,7 @@ export function useIndexBars() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data: rows, error: err } = await supabase.from('index_daily').select('date, close').order('date', { ascending: false }).limit(300);
+      const { data: rows, error: err } = await cachedFrom('index_daily').select('date, close').order('date', { ascending: false }).limit(300);
       if (!alive) return;
       if (err) {
         setError(err.message);

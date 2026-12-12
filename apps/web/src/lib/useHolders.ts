@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 export interface HolderRow {
   date: string;
@@ -19,7 +19,7 @@ export function useHolders(code: string) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const { data, error: err } = await supabase.from('holders_weekly').select('data_date, big1000, big400, retail, holders').eq('code', code).order('data_date', { ascending: false }).limit(110);
+      const { data, error: err } = await cachedFrom('holders_weekly').select('data_date, big1000, big400, retail, holders').eq('code', code).order('data_date', { ascending: false }).limit(110);
       if (!alive) return;
       if (err) {
         setError(err.message);

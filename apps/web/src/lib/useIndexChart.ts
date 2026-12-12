@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { computeIndicators, indicatorStatuses, type Bar } from '@zys/shared';
 import type { ChartData, IndRow } from './useChartData';
-import { supabase } from './supabase/client';
+import { cachedFrom } from './supabase/cached';
 
 /** 現貨 = 加權指數;期貨 = 台指期(TX)日盤或夜盤 */
 export type IndexKind = 'spot' | 'futures';
@@ -42,7 +42,7 @@ export function useIndexChart(kind: IndexKind) {
     (async () => {
       let bars: Bar[] = [];
       if (kind === 'spot') {
-        const { data: rows, error: err } = await supabase.from('index_daily').select('date, open, high, low, close').order('date', { ascending: false }).limit(N);
+        const { data: rows, error: err } = await cachedFrom('index_daily').select('date, open, high, low, close').order('date', { ascending: false }).limit(N);
         if (!alive) return;
         if (err) return fail(err.message);
         bars = (rows ?? []).map((r) => ({ date: r.date as string, open: Number(r.open), high: Number(r.high), low: Number(r.low), close: Number(r.close), volume: 0 }));
@@ -52,8 +52,7 @@ export function useIndexChart(kind: IndexKind) {
         // 所以第 D 天的合併 K = 標 D 日的夜盤 + 第 D 天日盤:開 = 夜盤開、高 = 兩者最高、低 = 兩者最低、收 = 日盤收盤、量 = 兩者相加。
         // (開盤價可以驗證:標 D 日夜盤的開盤價,會接在前一個交易日的日盤收盤附近。)
         // 週五晚上的夜盤標在下週一;週一日盤還沒開時,那一天只有夜盤,就先畫成只有夜盤的一根(日盤開盤後自動補齊)。
-        const { data: rows, error: err } = await supabase
-          .from('futures_daily')
+        const { data: rows, error: err } = await cachedFrom('futures_daily')
           .select('trade_date, session, open, high, low, close, volume')
           .eq('contract', 'TX')
           .order('trade_date', { ascending: false })
