@@ -1,0 +1,100 @@
+/**
+ * 每一課要插入的圖解、互動與真實案例（不改動課程文字檔）。
+ * early：放在第一段之後；late（預設）：放在「要注意」之前，沒有的話放最後。
+ */
+export type Extra = { w: string; h: string; at?: 'early' | 'late' };
+
+export const EXTRAS: Record<string, Extra[]> = {
+  // 第 1 級
+  'p-what-stock': [{ w: 'case-own-2330', h: '真實案例：你買 1 張台積電，擁有多少？', at: 'early' }, { w: 'return-calc', h: '動手算：報酬＝價差＋股利' }],
+  'p-why-list': [{ w: 'market-compare', h: '一張表看懂三種市場', at: 'early' }],
+  'p-index': [{ w: 'index-weight', h: '動手算：大公司怎麼左右大盤', at: 'early' }, { w: 'case-taiex', h: '真實案例：加權指數這一年' }],
+  'p-hours': [{ w: 'hours-timeline', h: '一天的時間軸', at: 'early' }],
+  'p-limit': [{ w: 'limit-calc', h: '動手算：漲停價與跌停價' }],
+  'p-account': [{ w: 'settle-t2', h: '動手試試：哪一天要付錢？' }],
+  'p-cost': [{ w: 'cost-calc', h: '動手算：買賣一次要花多少' }],
+  'p-etf': [{ w: 'case-etf', h: '真實案例：ETF 和個股這一年的差距' }],
+  'p-risk': [{ w: 'loss-recover', h: '動手算：虧損和回本不對稱', at: 'early' }, { w: 'compound', h: '動手算：複利與時間' }],
+  // 第 2 級
+  where: [{ w: 'source-quiz', h: '考考你：這個資料要去哪裡查？' }],
+  'p-mops': [{ w: 'mops-steps', h: '看到消息時的查證流程' }],
+  'p-macro-src': [{ w: 'macro-source-quiz', h: '考考你：誰公布的？' }],
+  'p-timeline': [{ w: 'case-upcoming', h: '真實案例：接下來要公布的數據' }],
+  // 第 3 級
+  'p-revenue': [{ w: 'yoy-calc', h: '動手算：月增率與年增率', at: 'early' }, { w: 'case-revenue', h: '真實案例：台積電的月營收' }],
+  'p-income': [{ w: 'margin-calc', h: '動手算：從營收一路扣到淨利', at: 'early' }, { w: 'fund-quiz', h: '考考你' }],
+  'p-eps': [{ w: 'eps-calc', h: '動手算：EPS', at: 'early' }, { w: 'case-eps', h: '真實案例：三家公司的單季 EPS' }],
+  'p-pe': [{ w: 'pe-calc', h: '動手算：本益比與河流圖的線', at: 'early' }, { w: 'case-pe', h: '真實案例：本益比會變' }],
+  'p-pb': [{ w: 'pb-calc', h: '動手算：股價淨值比', at: 'early' }, { w: 'case-pb', h: '真實案例：不同產業的淨值比' }],
+  'p-yield': [{ w: 'yield-calc', h: '動手算：殖利率與除息', at: 'early' }, { w: 'case-yield', h: '真實案例：誰的殖利率高' }],
+  'p-roe': [{ w: 'roe-calc', h: '動手算：拆開 ROE' }],
+  'p-balance': [{ w: 'balance-calc', h: '動手算：資產＝負債＋股東權益' }],
+  'p-cashflow': [{ w: 'cash-calc', h: '動手算：帳上賺錢、現金卻流出' }],
+  // 第 4 級
+  candle: [{ w: 'case-candle', h: '真實案例：台積電最近的 K 線' }],
+  ma: [{ w: 'ma-lab', h: '動手試試：調整均線天數', at: 'early' }, { w: 'case-ma', h: '真實案例：最近一次交叉' }],
+  volume: [{ w: 'vol-quiz', h: '考考你：看量價', at: 'early' }, { w: 'case-volume', h: '真實案例：爆量的那一天' }],
+  macd: [{ w: 'macd-pic', h: '圖解：MACD 三個部分', at: 'early' }, { w: 'case-macd', h: '真實案例：柱狀圖翻轉' }],
+  kd: [{ w: 'kd-pic', h: '圖解：高檔鈍化', at: 'early' }, { w: 'case-kd', h: '真實案例：KD 停在高檔或低檔' }],
+  rsi: [{ w: 'rsi-lab', h: '動手試試：調整 RSI 天數', at: 'early' }, { w: 'case-rsi', h: '真實案例：大盤的 RSI' }],
+  boll: [{ w: 'boll-lab', h: '動手試試：調整通道寬度', at: 'early' }, { w: 'case-boll', h: '真實案例：通道收窄' }],
+  'p-sr': [{ w: 'case-sr', h: '真實案例：大盤的支撐與壓力' }],
+  'p-trendline': [{ w: 'trendline-pic', h: '圖解：怎麼畫趨勢線', at: 'early' }],
+  'p-ind-limits': [{ w: 'whipsaw-lab', h: '動手試試：盤整時的假訊號', at: 'early' }, { w: 'ind-quiz', h: '考考你' }],
+  // 第 5 級
+  inst: [{ w: 'case-inst', h: '真實案例：外資與台積電', at: 'early' }, { w: 'case-flows', h: '真實案例：整個市場的外資動向' }],
+  'p-margin': [{ w: 'credit-calc', h: '動手算：融資與維持率', at: 'early' }, { w: 'case-margin', h: '真實案例：鴻海的融資餘額' }],
+  'p-sbl': [{ w: 'daytrade-calc', h: '動手算：當沖的成本' }, { w: 'case-daytrade', h: '真實案例：台積電的當沖比例' }],
+  'p-holders': [{ w: 'case-holders', h: '真實案例：誰的大戶比較多' }],
+  // 第 6 級
+  'p-candle-single': [{ w: 'candle-singles', h: '圖解：五種單根 K 線', at: 'early' }, { w: 'case-single', h: '真實案例：程式找到的長影線' }],
+  'p-candle-combo': [{ w: 'candle-combos', h: '圖解：吞噬、晨星、夜星', at: 'early' }, { w: 'case-combo', h: '真實案例：大盤的吞噬型態' }],
+  'p-hs': [{ w: 'hs-pic', h: '圖解：頭肩頂', at: 'early' }],
+  'p-double': [{ w: 'double-pic', h: '圖解：M 頭與 W 底', at: 'early' }],
+  'p-triangle': [{ w: 'triangle-pic', h: '圖解：三種三角形', at: 'early' }],
+  'p-flag': [{ w: 'flag-pic', h: '圖解：旗形與楔形', at: 'early' }],
+  'p-confirm': [{ w: 'confirm-quiz', h: '考考你：真突破還是假突破？' }],
+  // 第 7 級
+  'p-rate': [{ w: 'rate-calc', h: '動手算：利率與股價', at: 'early' }, { w: 'case-fomc', h: '真實案例：聯準會的利率' }],
+  curve: [{ w: 'case-curve', h: '真實案例：美國公債殖利率曲線' }],
+  'p-inflation': [{ w: 'inflation-calc', h: '動手算：通膨吃掉多少購買力', at: 'early' }, { w: 'case-cpi', h: '真實案例：美國 CPI' }],
+  'p-jobs': [{ w: 'case-jobs', h: '真實案例：美國就業' }],
+  'p-pmi': [{ w: 'light-gauge', h: '動手試試：燈號與 PMI' }],
+  'p-fx': [{ w: 'fx-calc', h: '動手算：外資的匯差', at: 'early' }, { w: 'case-fx', h: '真實案例：新台幣這一年' }],
+  'p-oil-gold': [{ w: 'case-oil-gold', h: '真實案例：黃金、原油與台股' }],
+  pcr: [{ w: 'case-pcr', h: '真實案例：PCR 與大盤' }],
+  'p-cycle': [{ w: 'cycle-pic', h: '圖解：景氣循環', at: 'early' }],
+  // 第 8 級
+  'p-topdown': [{ w: 'topdown-steps', h: '圖解：三個層次', at: 'early' }],
+  'p-industry': [{ w: 'case-three', h: '真實案例：三種性格的股票，這一年怎麼走' }],
+  'p-screen': [{ w: 'screener', h: '動手試試：用真實資料篩一次' }],
+  'p-practice': [{ w: 'case-snapshot', h: '真實案例：今天的大環境', at: 'early' }],
+  // 第 9 級
+  'p-graham': [{ w: 'case-mrmarket', h: '真實案例：市場先生的報價', at: 'early' }, { w: 'safety-calc', h: '動手算：安全邊際夠不夠' }],
+  'p-buffett': [{ w: 'moat-cards', h: '圖解：四種護城河', at: 'early' }, { w: 'compound2', h: '動手算：長期持有與複利' }],
+  'p-munger': [{ w: 'invert-list', h: '動手試試：反過來想' }],
+  'p-lynch': [{ w: 'lynch-cards', h: '圖解：六種公司', at: 'early' }, { w: 'peg-calc', h: '動手算：PEG' }],
+  'p-fisher': [{ w: 'fisher-cards', h: '圖解：閒聊法問誰' }],
+  'p-kostolany': [{ w: 'egg-pic', h: '圖解：雞蛋理論' }],
+  'p-templeton': [{ w: 'case-drawdown', h: '真實案例：這一年最悲觀的時候' }],
+  'p-marks': [{ w: 'pendulum', h: '動手試試：情緒的鐘擺' }],
+  // 第 10 級
+  'p-bias': [{ w: 'bias-quiz', h: '考考你：這是哪一種偏誤？' }],
+  'p-scam': [{ w: 'scam-quiz', h: '考考你：是不是詐騙？' }],
+  'p-stoploss': [{ w: 'position-calc', h: '動手算：用風險倒推能買多少' }],
+  'p-journal': [{ w: 'journal-card', h: '圖解：一張交易紀錄卡', at: 'early' }],
+  'p-next': [{ w: 'compass', h: '動手試試：先走哪一條路？' }],
+  // 系統教學：網站實際畫面
+  start: [{ w: 'shot:home', h: '實際畫面：首頁', at: 'early' }],
+  find: [{ w: 'shot:stock', h: '實際畫面：個股頁', at: 'early' }],
+  watch: [{ w: 'shot:watch', h: '實際畫面：自選股頁', at: 'early' }],
+  'a-quote': [{ w: 'shot:stock', h: '實際畫面：報價分頁', at: 'early' }],
+  'a-charts': [{ w: 'shot:tech', h: '實際畫面：技術面', at: 'early' }],
+  'a-chips': [{ w: 'shot:chips', h: '實際畫面：籌碼面', at: 'early' }],
+  'a-company': [{ w: 'shot:company', h: '實際畫面：公司概況', at: 'early' }],
+  'a-home': [{ w: 'shot:taiex', h: '實際畫面：台指頁', at: 'early' }],
+  'a-macro': [{ w: 'shot:macro', h: '實際畫面：總體經濟頁', at: 'early' }],
+  'a-calendar': [{ w: 'shot:calendar', h: '實際畫面：行事曆', at: 'early' }],
+  'a-update': [{ w: 'shot:help', h: '實際畫面：說明頁', at: 'early' }],
+  'a-help': [{ w: 'shot:feedback', h: '實際畫面：反應區', at: 'early' }],
+};

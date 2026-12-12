@@ -2,6 +2,15 @@
 
 import { useState } from 'react';
 import type { WidgetId } from '@/lib/lessons-types';
+import { BASICS } from './w-basics';
+import { FUND } from './w-fund';
+import { TECH } from './w-tech';
+import { CHIPS } from './w-chips';
+import { PATTERN } from './w-pattern';
+import { MACRO } from './w-macro';
+import { LATER } from './w-later';
+
+const REGISTRY: Record<string, () => React.ReactNode> = { ...BASICS, ...FUND, ...TECH, ...CHIPS, ...PATTERN, ...MACRO, ...LATER };
 
 /**
  * 課程裡的互動小工具與圖解。課程資料用 section.widget 指定要放哪一個。
@@ -11,7 +20,9 @@ export function LessonWidget({ id }: { id: WidgetId }) {
   if (id === 'candle-anatomy') return <CandleAnatomy />;
   if (id === 'candle-builder') return <CandleBuilder />;
   if (id === 'candle-quiz') return <CandleQuiz />;
-  return null;
+  if (id.startsWith('shot:')) return <Shot name={id.slice(5)} />;
+  const W = REGISTRY[id];
+  return W ? <W /> : null;
 }
 
 const UP = 'rgb(var(--up))';
@@ -186,6 +197,37 @@ function CandleQuiz() {
           再做一次
         </button>
       )}
+    </Frame>
+  );
+}
+
+/** 系統教學：網站的實際畫面（電腦看電腦版、手機看手機版的截圖，存在 public/guide/） */
+const SHOTS: Record<string, { href: string; label: string }> = {
+  home: { href: '/', label: '首頁' },
+  stock: { href: '/stock/2330', label: '個股頁（報價）' },
+  watch: { href: '/watchlist', label: '自選股' },
+  tech: { href: '/stock/2330?tab=技術面', label: '個股頁（圖表・技術面）' },
+  chips: { href: '/stock/2330?tab=籌碼面', label: '個股頁（籌碼面）' },
+  company: { href: '/stock/2330?tab=公司概況', label: '個股頁（公司概況）' },
+  taiex: { href: '/taiex', label: '台指頁' },
+  macro: { href: '/macro', label: '總體經濟頁' },
+  calendar: { href: '/calendar', label: '行事曆' },
+  help: { href: '/help', label: '說明頁' },
+  feedback: { href: '/feedback', label: '反應區' },
+};
+function Shot({ name }: { name: string }) {
+  const s = SHOTS[name];
+  if (!s) return null;
+  return (
+    <Frame title="網站實際畫面" hint={`${s.label}・截圖`}>
+      <a href={s.href} className="block overflow-hidden rounded-lg border border-line shadow-sm transition-shadow hover:shadow-md">
+        <picture>
+          <source media="(max-width: 640px)" srcSet={`/guide/m-${name}.webp`} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/guide/d-${name}.webp`} alt={`${s.label}的畫面`} loading="lazy" className="block w-full" />
+        </picture>
+      </a>
+      <p className="mt-2 text-caption text-ink-mute">截圖的數字是當時的資料，實際以網站上最新的為準。點圖可以直接打開這一頁。</p>
     </Frame>
   );
 }

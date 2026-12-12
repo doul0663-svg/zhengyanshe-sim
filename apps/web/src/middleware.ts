@@ -42,5 +42,5 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   // 圖示、manifest 與 service worker 要讓未登入的瀏覽器也抓得到,否則無法安裝成 APP
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/|channels/).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|sw.js|icons/|channels/|guide/).*)'],
 };

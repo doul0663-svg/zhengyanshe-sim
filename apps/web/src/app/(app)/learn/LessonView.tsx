@@ -1,6 +1,7 @@
 'use client';
 
 import { LessonWidget } from './widgets';
+import { EXTRAS } from './extras';
 import Link from 'next/link';
 import { useEffect } from 'react';
 import { EXAMPLE_NOTE, type LessonSection, type QuizItem } from '@/lib/lessons-types';
@@ -99,7 +100,7 @@ export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: 
               </div>
             )}
 
-            {lesson.sections.map((s, i) => (
+            {withExtras(lesson.id, lesson.sections).map((s, i) => (
               <Section key={`${s.h}-${i}`} s={s} />
             ))}
 
@@ -150,6 +151,19 @@ export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: 
       </div>
     </div>
   );
+}
+
+/** 把 extras.ts 裡這一課的圖解、互動與真實案例插進段落中 */
+function withExtras(id: string, sections: LessonSection[]): LessonSection[] {
+  const ex = EXTRAS[id];
+  if (!ex) return sections;
+  const out = [...sections];
+  const early = ex.filter((e) => e.at === 'early').map((e) => ({ h: e.h, widget: e.w }));
+  const late = ex.filter((e) => e.at !== 'early').map((e) => ({ h: e.h, widget: e.w }));
+  out.splice(Math.min(1, out.length), 0, ...early);
+  const warnIdx = out.findIndex((s) => s.h === '要注意');
+  out.splice(warnIdx >= 0 ? warnIdx : out.length, 0, ...late);
+  return out;
 }
 
 function Section({ s }: { s: LessonSection }) {

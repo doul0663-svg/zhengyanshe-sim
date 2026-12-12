@@ -20,7 +20,8 @@ export interface LessonSection {
   widget?: WidgetId;
 }
 
-export type WidgetId = 'candle-anatomy' | 'candle-builder' | 'candle-quiz';
+/** 小工具代號，對照表在 app/(app)/learn/widgets.tsx */
+export type WidgetId = string;
 
 export interface Lesson {
   id: string;
