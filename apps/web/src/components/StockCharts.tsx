@@ -23,7 +23,7 @@ import type { Bar } from '@zys/shared';
 import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { applyInitialRange, MAX_SPACING, MIN_SPACING, tickPrices } from '@/lib/chartConfig';
+import { applyInitialRange, mainChartHeight, MAX_SPACING, MIN_SPACING, subChartHeight, tickPrices } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a'; // 台股:紅漲
@@ -58,6 +58,8 @@ function buildMarkers(hits: PatternHit[], hidden: Set<string>) {
 }
 
 const HEIGHT: Record<Pane, number> = { price: 500, rel: 190, macd: 210, kd: 190, rsi: 190 };
+/** 一般(非全螢幕)時的高度:主圖有指定就用指定的(手機窄版),否則依畫面高度;副圖手機較矮 */
+const paneHeight = (p: Pane, priceHeight?: number): number => (p === 'price' ? (priceHeight ?? mainChartHeight()) : subChartHeight(HEIGHT[p]));
 /** 全螢幕時各圖的高度(依畫面高度) */
 const FULL_HEIGHT: Record<Pane, string> = { price: 'max(420px, 52vh)', rel: 'max(140px, 15vh)', macd: 'max(150px, 16vh)', kd: 'max(140px, 15vh)', rsi: 'max(140px, 15vh)' };
 const TITLE: Record<Pane, string> = {
@@ -160,7 +162,7 @@ export function StockCharts({
     for (const pane of paneList) {
       const el = refs.current[pane];
       if (!el) continue;
-      const chart = base(el, pane === 'price' && priceHeight ? priceHeight : HEIGHT[pane]);
+      const chart = base(el, paneHeight(pane, priceHeight));
       charts.push(chart);
 
       // 已放大到上限還繼續往前滾:直接擋掉,否則圖表會在極限處一邊停住一邊緩慢漂移
@@ -398,7 +400,7 @@ export function StockCharts({
               )}
             </p>
           )}
-          <div ref={(el) => { refs.current[p] = el; }} style={{ height: full ? (panes.length === 1 ? 'calc(100dvh - 240px)' : FULL_HEIGHT[p]) : p === 'price' && priceHeight ? priceHeight : HEIGHT[p] }} />
+          <div ref={(el) => { refs.current[p] = el; }} style={{ height: full ? (panes.length === 1 ? 'calc(100dvh - 240px)' : FULL_HEIGHT[p]) : paneHeight(p, priceHeight) }} />
         </div>
       ))}
     </div>

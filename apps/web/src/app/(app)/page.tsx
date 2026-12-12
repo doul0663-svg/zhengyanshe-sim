@@ -50,45 +50,39 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-4">
-      <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-body-sm text-ink-mute">
-        <span className="font-medium text-ink">
-          {fmtYmd(nowParts.date)} 週{weekday}
-        </span>
-        <span className={status === '盤中' ? 'font-medium text-down' : ''}>{status}</span>
-        {official && (
-          <span>
-            最新收盤資料 <span className="num text-ink-soft">{fmtYmd(official.date)}</span>
-          </span>
-        )}
-        <span>官方資料：證交所</span>
-      </p>
-
       {/* 左右兩欄等高:右欄最後一張卡會撐滿,兩欄底部對齊 */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-        <section className="card p-5 sm:p-6">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+        <section className="card p-4 sm:p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-caption text-ink-mute">
-            <span className="tracking-widest">今日盤勢　加權指數</span>
             <span>
+              <span className="tracking-widest">加權指數</span>　
+              <span className="font-medium text-ink-soft">{fmtYmd(nowParts.date)} 週{weekday}</span>　
+              <span className={status === '盤中' ? 'font-medium text-down' : ''}>{status}</span>
+            </span>
+            <span title="盤中即時報價需開啟手機報價程式">
               {useLive && isStale(live) && !(closedToday && (live?.quote_time ?? '') >= '13:25:00') ? (
                 <span className="text-warn">報價更新延遲</span>
               ) : useLive ? (
                 `盤中即時，更新 ${live?.quote_time ?? '—'}`
               ) : (
-                '收盤後約 14:30 自動更新'
+                official ? `${fmtYmd(official.date)} 證交所官方收盤，收盤後約 14:30 更新` : '收盤後約 14:30 自動更新'
               )}
             </span>
           </div>
 
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           {price !== null && idxChange !== null && idxPct !== null ? (
-            <h1 className="mt-2 max-w-[30em] break-keep font-serif text-xl font-bold leading-snug sm:text-[1.65rem]">
+            <h1 className="mt-1 max-w-[30em] break-keep font-serif text-lg font-bold leading-snug sm:text-xl">
               {sign(idxChange)} {Math.abs(idxChange).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 點，{idxChange < 0 ? '跌幅' : '漲幅'} {fmtPct(idxPct).replace(/^[+−]/, '')}。
             </h1>
           ) : (
-            <h1 className="mt-2 font-serif text-xl font-bold">加權指數</h1>
+            <h1 className="mt-1 font-serif text-lg font-bold sm:text-xl">加權指數</h1>
           )}
+          <Link href="/taiex" className="text-body-sm text-brand hover:underline">台指完整頁面（技術指標、期貨夜盤）→</Link>
+          </div>
 
-          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <p className={`${BIG_PRICE_CLASS} !text-[2.25rem] sm:!text-[3.5rem] ${trendColor(idxChange)}`} style={{ letterSpacing: 0 }}>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p className={`${BIG_PRICE_CLASS} !text-[2rem] sm:!text-[2.5rem] ${trendColor(idxChange)}`} style={{ letterSpacing: 0 }}>
               <BigPrice value={price} />
             </p>
             {idxChange !== null && idxPct !== null && (
@@ -97,23 +91,15 @@ export default function DashboardPage() {
               </p>
             )}
           </div>
-          <p className="mt-1 text-caption text-ink-mute">
-            {useLive ? '盤中即時報價' : official ? `${fmtYmd(official.date)} 官方收盤` : '尚無資料'}。盤中即時報價需開啟手機報價程式。
-          </p>
-
           {indexChart.data && (
-            <div className="mt-4 border-t border-line-soft pt-3">
-              <StockCharts data={indexChart.data} panes={['price']} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 300 : undefined} />
-              <p className="mt-2 text-right text-body-sm">
-                <Link href="/taiex" className="text-brand hover:underline">看台指完整頁面：技術指標、期貨日夜盤、期現貨基差 →</Link>
-              </p>
+            <div className="mt-3 border-t border-line-soft pt-2">
+              <StockCharts data={indexChart.data} panes={['price']} priceHeight={homeChartHeight()} />
             </div>
           )}
         </section>
 
         <div className="flex flex-col gap-5 [&>*:last-child]:flex-1">
           <RankPanel stocks={heat.data?.stocks} date={heat.data?.date} loading={heat.data === undefined && !heat.error} />
-          <ObservePanel stocks={heat.data?.stocks} date={heat.data?.date} />
         </div>
       </div>
     </div>
@@ -145,7 +131,7 @@ function RankPanel({ stocks, date, loading }: { stocks: HeatStock[] | undefined;
   const rows = lists?.[tab] ?? [];
 
   return (
-    <section className="card p-5">
+    <section className="card p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-h2">市場排行</h2>
         {date && <span className="text-caption text-ink-mute">資料日 {fmtYmd(date)}</span>}
@@ -169,13 +155,13 @@ function RankPanel({ stocks, date, loading }: { stocks: HeatStock[] | undefined;
         <ul className="divide-y divide-line-soft">
           {rows.map((r, i) => (
             <li key={r.code}>
-              <Link href={`/stock/${r.code}`} className="grid min-h-11 grid-cols-[1.25rem_1fr_auto] items-center gap-2 py-1.5 hover:text-brand">
+              <Link href={`/stock/${r.code}`} className="grid min-h-10 grid-cols-[1.25rem_1fr_auto] items-center gap-2 py-1 hover:text-brand">
                 <span className="num text-caption text-ink-mute">{i + 1}</span>
-                <span className="min-w-0 truncate text-sm sm:text-base">
+                <span className="min-w-0 truncate text-sm">
                   <span className="num mr-1.5 text-caption text-ink-mute">{r.code}</span>
                   {r.name}
                 </span>
-                <span className="num text-right text-body-sm">
+                <span className="num text-right text-sm">
                   <span className="mr-2 text-ink-soft">{tab === 'value' ? `${(r.value / 1e8).toFixed(0)} 億` : fmtPrice(r.close)}</span>
                   <span className={`font-medium ${r.limit ? limitChip(r.limit) : trendColor(r.pct)}`} title={r.limit === 'up' ? '漲停' : r.limit === 'down' ? '跌停' : undefined}>
                     {r.pct > 0 ? '▲' : r.pct < 0 ? '▼' : ''} {fmtPct(r.pct).replace(/^[+−]/, '')}
@@ -186,58 +172,45 @@ function RankPanel({ stocks, date, loading }: { stocks: HeatStock[] | undefined;
           ))}
         </ul>
       )}
-      <p className="mt-2 text-caption text-ink-mute">上市股；漲跌幅排行只看成交金額 1 億元以上。</p>
+      <ObserveLine stocks={stocks} />
+      <p className="mt-1 text-caption text-ink-mute">上市股；漲跌幅排行只看成交金額 1 億元以上。</p>
     </section>
   );
 }
 
-/** 市場觀測:全市場成交金額與漲跌家數(由熱力圖資料算出,上市股) */
-function ObservePanel({ stocks, date }: { stocks: HeatStock[] | undefined; date: string | undefined }) {
+/** 首頁指數圖的高度:依螢幕可用高度縮放,讓整張卡片(含指數與圖)在一個畫面內看完 */
+function homeChartHeight(): number {
+  if (typeof window === 'undefined') return 300;
+  if (window.innerWidth < 640) return 260;
+  return Math.round(Math.max(200, Math.min(400, window.innerHeight - 380)));
+}
+
+/** 排行卡底部的一行市場觀測:上市成交金額與漲跌家數(由熱力圖資料算出) */
+function ObserveLine({ stocks }: { stocks: HeatStock[] | undefined }) {
   const m = useMemo(() => {
     if (!stocks || stocks.length === 0) return null;
     let up = 0;
     let down = 0;
-    let flat = 0;
     let value = 0;
     for (const s of stocks) {
       value += s.value;
       const p = changePct(s);
       if (p > 0) up++;
       else if (p < 0) down++;
-      else flat++;
     }
-    return { up, down, flat, value, total: up + down + flat };
+    return { up, down, flat: stocks.length - up - down, value };
   }, [stocks]);
   if (!m) return null;
-  const pct = (n: number) => `${(n / m.total) * 100}%`;
+  const n = (v: number) => v.toLocaleString('zh-TW');
   return (
-    <section className="card p-5">
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-h2">市場觀測</h2>
-        {date && <span className="text-caption text-ink-mute">資料日 {fmtYmd(date)}</span>}
-      </div>
-      <dl className="mt-2 divide-y divide-line-soft text-body-sm">
-        <div className="flex items-baseline justify-between py-2">
-          <dt className="text-ink-soft">上市成交金額</dt>
-          <dd className="num text-body font-medium">{Math.round(m.value / 1e8).toLocaleString('zh-TW')} 億</dd>
-        </div>
-        <div className="py-2">
-          <dt className="mb-2 text-ink-soft">漲跌家數（上市股 {m.total.toLocaleString('zh-TW')} 檔）</dt>
-          <dd>
-            <div className="flex h-2 overflow-hidden rounded-full" role="img" aria-label={`上漲 ${m.up} 檔、平盤 ${m.flat} 檔、下跌 ${m.down} 檔`}>
-              <span className="bg-up" style={{ width: pct(m.up) }} />
-              <span className="bg-line-strong" style={{ width: pct(m.flat) }} />
-              <span className="bg-down" style={{ width: pct(m.down) }} />
-            </div>
-            <div className="num mt-1.5 flex justify-between text-caption">
-              <span className="text-up">▲ 上漲 {m.up.toLocaleString('zh-TW')}</span>
-              <span className="text-ink-mute">平盤 {m.flat.toLocaleString('zh-TW')}</span>
-              <span className="text-down">▼ 下跌 {m.down.toLocaleString('zh-TW')}</span>
-            </div>
-          </dd>
-        </div>
-      </dl>
-    </section>
+    <p className="num mt-2 flex flex-wrap justify-between gap-x-3 border-t border-line-soft pt-2 text-body-sm text-ink-soft">
+      <span>
+        成交 <span className="text-ink">{n(Math.round(m.value / 1e8))} 億</span>
+      </span>
+      <span>
+        <span className="text-up">漲 {n(m.up)}</span>　平 {n(m.flat)}　<span className="text-down">跌 {n(m.down)}</span>
+      </span>
+    </p>
   );
 }
 

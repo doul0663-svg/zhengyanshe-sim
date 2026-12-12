@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 
 /** 文字大小的級距(相對於 100%) */
 const LEVELS = [0.875, 1, 1.125, 1.25, 1.5];
-const KEY = 'zys-text-scale-v2'; // v2:預設改為 113%,舊的選擇不沿用
-const DEFAULT_SCALE = 1.125;
+const KEY = 'zys-text-scale-v2'; // 2026-12-12 起預設改回 100%(自己選過的照舊)
+const DEFAULT_SCALE = 1;
 
 function apply(scale: number) {
   document.documentElement.style.setProperty('--text-scale', String(scale));

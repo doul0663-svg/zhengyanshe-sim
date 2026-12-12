@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { aggregateIndustries, changePct, industryNet, netValue, squarify, type FlowMode, type HeatStock, type IndustryAgg, type Rect } from '@zys/shared';
 import { useHeatmap } from '@/lib/useHeatmap';
 import { fmtUpdated } from '@/lib/useFreshness';
@@ -18,15 +19,51 @@ const MODES: { key: Mode; label: string }[] = [
   { key: 'dealer', label: '自營商' },
 ];
 
-const neutral = () => (isDark() ? [40, 52, 72] : [226, 230, 236]);
-const UP = [214, 58, 58]; // 台股慣例:紅=漲/買超
-const DOWN = [22, 138, 92]; // 綠=跌/賣超
-const CHANGE_SAT = 5; // 漲跌幅 ±5% 顏色最深
-const FLOW_SAT = 0.1; // 買賣超金額占成交金額 ±10% 顏色最深
+// 分段色階(美編提案 heatmap-color-v2):在 0／1／2.5／5／7.5／10% 各指定一個鮮明的顏色,中間直線過渡,中段不會變灰。
+// 淺色:平盤接近白色,越深 = 漲跌越大(漲停深紅、跌停墨綠);深夜:底色暗,改成越鮮越亮 = 漲跌越大。
+const STOPS = [0, 0.1, 0.25, 0.5, 0.75, 1];
+const LIGHT_DOWN = [[246, 247, 249], [218, 241, 227], [158, 217, 181], [60, 168, 108], [22, 126, 74], [10, 92, 58]];
+const LIGHT_UP = [[246, 247, 249], [253, 226, 225], [247, 168, 163], [230, 100, 94], [204, 50, 52], [176, 24, 34]];
+const DARK_DOWN = [[44, 54, 72], [36, 74, 70], [28, 104, 80], [22, 138, 88], [26, 164, 98], [40, 192, 114]];
+const DARK_UP = [[44, 54, 72], [84, 52, 64], [122, 50, 58], [166, 46, 52], [200, 44, 50], [228, 56, 58]];
+const CHANGE_SAT = 10; // 漲跌幅 ±10%(漲停/跌停)顏色最深
+/** 買賣超模式顏色最深的比例:依當天分布自動決定(約 9 成個股落在色階內),取整齊的級距;固定 10% 會讓大多數方塊都到最深色 */
+const FLOW_STEPS = [0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3];
+function flowSatOf(industries: IndustryAgg[], mode: Mode): number {
+  if (mode === 'change') return 0.1;
+  const r: number[] = [];
+  for (const a of industries)
+    for (const st of a.stocks) {
+      const n = netValue(st, mode as FlowMode);
+      if (n !== null && st.value > 0) r.push(Math.abs(n / st.value));
+    }
+  if (r.length === 0) return 0.1;
+  r.sort((x, y) => x - y);
+  const p90 = r[Math.floor(r.length * 0.9)]!;
+  return FLOW_STEPS.find((v) => v >= p90) ?? FLOW_STEPS[FLOW_STEPS.length - 1]!;
+}
+/** 方塊之間的縫(比方塊暗,平盤的白色方塊才有邊) */
+const gapColor = () => (isDark() ? '#0b1220' : '#cfd6df');
 
-const mix = (t: number, c: number[]) => `rgb(${neutral().map((n, i) => Math.round(n + (c[i]! - n) * t)).join(',')})`;
+const mix = (t: number, up: boolean) => {
+  const cols = isDark() ? (up ? DARK_UP : DARK_DOWN) : up ? LIGHT_UP : LIGHT_DOWN;
+  let i = 1;
+  while (i < STOPS.length - 1 && t > STOPS[i]!) i++;
+  const a = cols[i - 1]!, b = cols[i]!;
+  const k = Math.min(1, Math.max(0, (t - STOPS[i - 1]!) / (STOPS[i]! - STOPS[i - 1]!)));
+  return `rgb(${a.map((n, j) => Math.round(n + (b[j]! - n) * k)).join(',')})`;
+};
 /** v 為已除以飽和值的比例(-1 ~ 1),正紅負綠 */
-const colorOf = (v: number | null) => (v === null ? (isDark() ? '#1b2740' : '#f1f3f6') : mix(Math.min(Math.abs(v), 1), v >= 0 ? UP : DOWN));
+const colorOf = (v: number | null) => (v === null ? (isDark() ? '#1b2740' : '#f1f3f6') : mix(Math.min(Math.abs(v), 1), v >= 0));
+
+/** 依底色亮度選字色:深色方塊用白字、淺色方塊用深字,確保看得清楚 */
+const inkOn = (fill: string, soft = false) => {
+  const m = fill.match(/\d+/g);
+  if (!m || fill.startsWith('#')) return isDark() ? (soft ? '#cbd5e1' : '#e5e7eb') : soft ? '#374151' : '#1f2937';
+  const [r, g, b] = m.map(Number) as [number, number, number];
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum < 160 ? (soft ? 'rgba(255,255,255,0.88)' : '#ffffff') : soft ? '#374151' : '#1f2937';
+};
 
 const yi = (v: number) => {
   const digits = Math.abs(v) >= 1e10 ? 0 : 1;
@@ -38,16 +75,18 @@ const pct = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}%`;
 const pctA = (v: number) => `${v >= 0 ? '▲' : '▼'}${Math.abs(v).toFixed(2)}%`;
 const yiA = (v: number) => `${v > 0 ? '▲' : v < 0 ? '▼' : ''}${yi(v).replace(/^[+−]/, '')}`;
 
-function stockColor(s: HeatStock, mode: Mode): string {
+function stockColor(s: HeatStock, mode: Mode, sat: number): string {
   if (mode === 'change') return colorOf(changePct(s) / CHANGE_SAT);
   const n = netValue(s, mode);
-  return colorOf(n === null ? null : n / s.value / FLOW_SAT);
+  return colorOf(n === null ? null : n / s.value / sat);
 }
-function industryColor(a: IndustryAgg, mode: Mode): string {
+function industryColor(a: IndustryAgg, mode: Mode, sat: number): string {
   if (mode === 'change') return colorOf(a.changePct / CHANGE_SAT);
   const n = industryNet(a, mode);
-  return colorOf(n === null ? null : n / a.value / FLOW_SAT / 0.5);
+  return colorOf(n === null ? null : n / a.value / sat / 0.5);
 }
+/** 小於這個面積(螢幕像素平方)的個股,在同產業裡合併成「其他 N 檔」,避免一堆放不下字的小格像雜訊 */
+const MIN_TILE_AREA = 360;
 
 const PAD = 3;
 const MAX_ZOOM = 8;
@@ -62,29 +101,57 @@ interface Tile {
   fill: string;
   label: string;
   sub: string;
+  /** 可點進個股頁(合併的「其他」方塊不行) */
+  link: boolean;
 }
 
 function layout(industries: IndustryAgg[], mode: Mode, W: number, H: number) {
+  const sat = flowSatOf(industries, mode);
   const groups: { key: string; rect: Rect; label: string; sub: string; fill: string }[] = [];
   const tiles: Tile[] = [];
   for (const g of squarify(industries.map((a) => ({ item: a, value: a.value })), { x: 0, y: 0, w: W, h: H })) {
     const a = g.item;
     const net = mode === 'change' ? null : industryNet(a, mode);
     const sub = mode === 'change' ? pctA(a.changePct) : net === null ? '法人資料未公布' : yiA(net);
-    groups.push({ key: a.industry, rect: g.rect, label: a.name, sub, fill: industryColor(a, mode) });
+    groups.push({ key: a.industry, rect: g.rect, label: a.name, sub, fill: industryColor(a, mode, sat) });
     const showHead = g.rect.h > HEAD + 16 && g.rect.w > 50;
     const inner: Rect = { x: g.rect.x + PAD, y: g.rect.y + PAD + (showHead ? HEAD : 0), w: g.rect.w - PAD * 2, h: g.rect.h - PAD * 2 - (showHead ? HEAD : 0) };
     if (inner.w <= 2 || inner.h <= 2) continue;
-    for (const t of squarify(a.stocks.map((s) => ({ item: s, value: s.value })), inner)) {
-      const s = t.item;
+    const area = inner.w * inner.h;
+    const small = a.stocks.filter((st) => (area * st.value) / a.value < MIN_TILE_AREA);
+    const merge = small.length >= 2;
+    const big = merge ? a.stocks.filter((st) => !small.includes(st)) : a.stocks;
+    type Item = { stock: HeatStock } | { others: HeatStock[] };
+    const items: { item: Item; value: number }[] = big.map((st) => ({ item: { stock: st }, value: st.value }));
+    if (merge) items.push({ item: { others: small }, value: small.reduce((x, st) => x + st.value, 0) });
+    for (const t of squarify(items, inner)) {
+      if ('others' in t.item) {
+        const list = t.item.others;
+        const v = list.reduce((x, st) => x + st.value, 0);
+        const wPct = list.reduce((x, st) => x + st.value * changePct(st), 0) / (v || 1);
+        const nets = list.map((st) => (mode === 'change' ? null : netValue(st, mode)));
+        const net = nets.every((n) => n === null) ? null : nets.reduce<number>((x, n) => x + (n ?? 0), 0);
+        tiles.push({
+          key: `others-${a.industry}`,
+          rect: t.rect,
+          fill: mode === 'change' ? colorOf(wPct / CHANGE_SAT) : colorOf(net === null ? null : net / v / sat),
+          title: `${a.name}其他 ${list.length} 檔（成交金額小，合併顯示；放大或到產業頁可看個別股票）\n${list.slice(0, 12).map((st) => st.name).join('、')}${list.length > 12 ? '…' : ''}`,
+          label: `其他 ${list.length} 檔`,
+          sub: mode === 'change' ? pctA(wPct) : net === null ? '—' : yiA(net),
+          link: false,
+        });
+        continue;
+      }
+      const s = t.item.stock;
       const n = mode === 'change' ? null : netValue(s, mode);
       tiles.push({
         key: s.code,
         rect: t.rect,
-        fill: stockColor(s, mode),
+        fill: stockColor(s, mode, sat),
         title: `${s.code} ${s.name}\n收盤 ${s.close}(${pct(changePct(s))})\n成交金額 ${(s.value / 1e8).toFixed(1)} 億${mode === 'change' ? '' : `\n${MODES.find((m) => m.key === mode)!.label}買賣超（估計） ${n === null ? '尚未公布' : yi(n)}`}`,
         label: s.name,
         sub: mode === 'change' ? pctA(changePct(s)) : n === null ? '—' : yiA(n),
+        link: true,
       });
     }
   }
@@ -119,13 +186,17 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
   }, []);
 
   const wd = Math.max(280, W);
-  const SURF = isDark() ? '#141e2e' : '#ffffff';
   // 手機(窄螢幕)用直式比例,方塊才夠大、字才看得清楚;全螢幕依畫面高度
   const winH = typeof window === 'undefined' ? 800 : window.innerHeight;
-  const H = full ? Math.round(Math.min(wd * 0.62, winH * 0.8)) : wd < 640 ? Math.round(wd * 1.35) : Math.round(wd * 0.64);
+  // 平板以上:高度也不超過畫面高度約七成(扣掉頂部選單與工具列),整張圖一個畫面看得完
+  const H = full ? Math.round(Math.min(wd * 0.62, winH * 0.8)) : wd < 640 ? Math.round(wd * 1.35) : Math.round(Math.max(360, Math.min(wd * 0.64, winH * 0.68)));
   const FULL_VB: VB = useMemo(() => ({ x: 0, y: 0, w: wd, h: H }), [wd, H]);
-  const [vb, setVb] = useState<VB>(FULL_VB);
-  useEffect(() => setVb(FULL_VB), [FULL_VB]);
+  // 只有使用者自己放大或拖曳時才記住目前的可視範圍;沒有操作時一律用整張圖(跟著目前寬高),
+  // 避免寬度剛量好的那一刻留下舊範圍,看起來像被放大、只剩一個產業
+  const [zoomVb, setZoomVb] = useState<VB | null>(null);
+  useEffect(() => setZoomVb(null), [FULL_VB]);
+  const vb = zoomVb ?? FULL_VB;
+  const setVb = (v: VB) => setZoomVb(v.w >= FULL_VB.w - 0.5 && v.h >= FULL_VB.h - 0.5 ? null : v);
   const vbRef = useRef(vb);
   vbRef.current = vb;
   const pts = useRef(new Map<number, { x: number; y: number }>());
@@ -147,9 +218,18 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
     const h = w * (H / wd);
     setVb(clampVb({ x: cur.x + cur.w * fx - w * fx, y: cur.y + cur.h * fy - h * fy, w, h }));
   };
+  // 點一下方塊進入該股的個股頁;拖曳或雙指縮放時不算點擊
+  const router = useRouter();
+  const tap = useRef<{ x: number; y: number; ok: boolean }>({ x: 0, y: 0, ok: false });
+  const openStock = (code: string, e: React.MouseEvent) => {
+    if (!tap.current.ok || Math.hypot(e.clientX - tap.current.x, e.clientY - tap.current.y) > 8) return;
+    router.push(`/stock/${code}`);
+  };
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    tap.current = { x: e.clientX, y: e.clientY, ok: pts.current.size === 0 };
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.current.size === 2) {
+      tap.current.ok = false; // 雙指縮放不算點擊
       const [a, b] = [...pts.current.values()] as [{ x: number; y: number }, { x: number; y: number }];
       gesture.current = { dist: Math.hypot(a.x - b.x, a.y - b.y) };
     }
@@ -199,7 +279,7 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
             height={H}
             viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
             className="block select-none"
-            style={{ touchAction: zoomed ? 'none' : 'pan-y' }}
+            style={{ touchAction: zoomed ? 'none' : 'pan-y', background: gapColor() }}
             role="img"
             aria-label="全市場熱力圖"
             onPointerDown={onPointerDown}
@@ -210,7 +290,7 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
             onDoubleClick={() => setVb(FULL_VB)}
           >
             {groups.filter((g) => inView(g.rect)).map((g) => (
-              <rect key={g.key} x={g.rect.x} y={g.rect.y} width={g.rect.w} height={g.rect.h} fill={SURF} stroke={isDark() ? '#3a4a66' : '#9aa5b5'} strokeWidth={1 / s} />
+              <rect key={g.key} x={g.rect.x} y={g.rect.y} width={g.rect.w} height={g.rect.h} fill={gapColor()} />
             ))}
             {tiles.filter((t) => inView(t.rect)).map((t) => {
               const wpx = t.rect.w * s, hpx = t.rect.h * s;
@@ -220,16 +300,16 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
               const showSub = !!label && hpx >= fMain + fSub + 14 && fit(t.sub, wpx - 6, fSub) === t.sub;
               const cx = t.rect.x + t.rect.w / 2, cy = t.rect.y + t.rect.h / 2;
               return (
-                <g key={t.key}>
-                  <title>{t.title}</title>
-                  <rect x={t.rect.x} y={t.rect.y} width={t.rect.w} height={t.rect.h} fill={t.fill} stroke={SURF} strokeWidth={1 / s} />
+                <g key={t.key} onClick={t.link ? (e) => openStock(t.key, e) : undefined} className={t.link ? 'cursor-pointer' : undefined} role={t.link ? 'link' : undefined} aria-label={t.link ? `${t.label}，點擊看個股頁` : t.label}>
+                  <title>{t.link ? `${t.title}\n（點一下看個股頁）` : t.title}</title>
+                  <rect x={t.rect.x} y={t.rect.y} width={t.rect.w} height={t.rect.h} fill={t.fill} stroke={gapColor()} strokeWidth={1 / s} />
                   {label && (
-                    <text x={cx} y={cy + (showSub ? -2 : fMain * 0.35) / s} textAnchor="middle" fontSize={fMain / s} fill={isDark() ? '#e5e7eb' : '#1f2937'} style={{ pointerEvents: 'none' }}>
+                    <text x={cx} y={cy + (showSub ? -2 : fMain * 0.35) / s} textAnchor="middle" fontSize={fMain / s} fill={inkOn(t.fill)} style={{ pointerEvents: 'none' }}>
                       {label}
                     </text>
                   )}
                   {showSub && (
-                    <text x={cx} y={cy + (fSub + 2) / s} textAnchor="middle" fontSize={fSub / s} fill={isDark() ? '#cbd5e1' : '#374151'} style={{ pointerEvents: 'none' }}>
+                    <text x={cx} y={cy + (fSub + 2) / s} textAnchor="middle" fontSize={fSub / s} fill={inkOn(t.fill, true)} style={{ pointerEvents: 'none' }}>
                       {t.sub}
                     </text>
                   )}
@@ -241,14 +321,17 @@ function HeatCanvas({ industries, mode, full }: { industries: IndustryAgg[]; mod
               const wpx = g.rect.w * s;
               const fHead = clamp(HEAD * s * 0.6, 11, 16);
               const both = `${g.label} ${g.sub}`;
-              const text = fit(both, wpx - 8, fHead) === both ? both : fit(g.label, wpx - 8, fHead);
+              const withSub = fit(both, wpx - 8, fHead) === both;
+              const text = withSub ? g.label : fit(g.label, wpx - 8, fHead);
+              const subStyle = { fill: g.sub.startsWith('▲') ? 'rgb(var(--up-ink))' : g.sub.startsWith('▼') ? 'rgb(var(--down-ink))' : undefined };
               const bandH = HEAD - 1;
               return (
                 <g key={`h-${g.key}`} style={{ pointerEvents: 'none' }}>
-                  <rect x={g.rect.x + 1} y={g.rect.y + 1} width={g.rect.w - 2} height={bandH} fill={g.fill} />
+                  <rect x={g.rect.x + 1} y={g.rect.y + 1} width={g.rect.w - 2} height={bandH} fill={isDark() ? '#1c2940' : '#e3e8ee'} />
                   {text && (
-                    <text x={g.rect.x + 4 / s} y={g.rect.y + 1 + bandH / 2 + (fHead * 0.35) / s} fontSize={fHead / s} fontWeight={700} fill={isDark() ? '#f3f4f6' : '#111827'}>
+                    <text x={g.rect.x + 4 / s} y={g.rect.y + 1 + bandH / 2 + (fHead * 0.35) / s} fontSize={fHead / s} fontWeight={700} fill={isDark() ? '#e5e7eb' : '#1f2937'}>
                       {text}
+                      {withSub && <tspan style={subStyle}>{` ${g.sub}`}</tspan>}
                     </text>
                   )}
                 </g>
@@ -320,11 +403,11 @@ export function MarketHeatmap() {
           <div className="flex flex-wrap items-center gap-3 text-xs text-ink-mute">
             <span className="flex items-center gap-1">
               {mode === 'change' ? '下跌' : '賣超'}
-              <span className="inline-block h-2.5 w-28 rounded-sm" style={{ background: `linear-gradient(to right, ${colorOf(-1)}, ${colorOf(0)}, ${colorOf(1)})` }} />
+              <span className="inline-block h-2.5 w-28 rounded-sm" style={{ background: `linear-gradient(to right, ${[-1, -0.75, -0.5, -0.25, -0.1, 0, 0.1, 0.25, 0.5, 0.75, 1].map(colorOf).join(', ')})` }} />
               {mode === 'change' ? '上漲' : '買超'}
             </span>
             <span>▲ 為{mode === 'change' ? '上漲' : '買超'}、▼ 為{mode === 'change' ? '下跌' : '賣超'}（紅漲綠跌）</span>
-            <span>{mode === 'change' ? `顏色最深 = 漲跌 ±${CHANGE_SAT}%` : `顏色最深 = 買賣超占成交金額 ±${FLOW_SAT * 100}%（產業標題色以 ±${FLOW_SAT * 50}% 為最深）`}</span>
+            <span>{mode === 'change' ? isDark() ? `平盤為暗色，顏色越鮮亮 = 漲跌越大，最亮 = 漲停／跌停（±${CHANGE_SAT}%）；點方塊可看個股` : `平盤接近白色，顏色最深 = 漲停／跌停（±${CHANGE_SAT}%）；點方塊可看個股` : `顏色最深 = 買賣超占該股成交金額 ±${Math.round(flowSatOf(industries, mode) * 100)}%（依當天分布自動調整）；成交金額太小的股票合併成「其他」`}</span>
             <span>方塊大小 = 成交金額（全市場 {(totalValue / 1e8).toLocaleString('zh-TW', { maximumFractionDigits: 0 })} 億，{data.stocks.length} 檔）</span>
           </div>
 

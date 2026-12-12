@@ -19,9 +19,9 @@ interface StockLite {
 /** 電腦版頁首導覽 */
 const NAV = [
   { href: '/', label: '首頁' },
+  { href: '/macro', label: '總體經濟' },
   { href: '/watchlist', label: '自選股' },
   { href: '/calendar', label: '行事曆' },
-  { href: '/macro', label: '總體經濟' },
   { href: '/learn', label: '學習' },
   { href: '/help', label: '說明' },
   { href: '/feedback', label: '反應區' },
@@ -60,9 +60,9 @@ const Icon = ({ d }: { d: keyof typeof ICONS }) => (
 
 const BOTTOM_TABS: { href: string; label: string; icon: keyof typeof ICONS }[] = [
   { href: '/', label: '首頁', icon: 'home' },
+  { href: '/macro', label: '總經', icon: 'macro' },
   { href: '/watchlist', label: '自選股', icon: 'star' },
   { href: '/calendar', label: '行事曆', icon: 'calendar' },
-  { href: '/macro', label: '總經', icon: 'macro' },
 ];
 
 export function Header({ displayName, isAdmin = false }: { displayName: string; isAdmin?: boolean }) {
@@ -135,21 +135,21 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
   return (
     <>
       <header className="hdr-dark z-20 border-b-[3px] border-double border-[#e3b25a] lg:sticky lg:top-0">
-        <div className="mx-auto flex max-w-6xl items-center gap-x-4 gap-y-2 px-4 py-2 xl:gap-x-6 lg:flex-wrap lg:py-2.5">
-          <Link href="/" className="font-serif text-lg font-bold tracking-wider text-white lg:order-1">
+        <div className="mx-auto flex max-w-6xl items-center gap-x-3 gap-y-2 px-4 py-2 xl:gap-x-5 lg:py-1.5">
+          <Link href="/" className="shrink-0 whitespace-nowrap font-serif text-lg font-bold tracking-wider text-white lg:order-1">
             {APP_NAME}
           </Link>
 
           {/* 電腦版:橫向導覽與搜尋框 */}
           <nav className="hidden gap-1 text-sm lg:order-2 lg:flex" aria-label="主要導覽">
             {links.map((n) => (
-              <Link key={n.href} href={n.href} className={`shrink-0 border-b-2 px-2 py-1.5 xl:px-3 ${isActive(n.href) ? 'border-[#e3b25a] font-bold text-white' : 'border-transparent text-ink-soft hover:text-white'}`}>
+              <Link key={n.href} href={n.href} className={`shrink-0 whitespace-nowrap border-b-2 px-2 py-1.5 2xl:px-3 ${isActive(n.href) ? 'border-[#e3b25a] font-bold text-white' : 'border-transparent text-ink-soft hover:text-white'}`}>
                 {n.label}
               </Link>
             ))}
           </nav>
 
-          <div ref={boxRef} className="relative hidden w-44 lg:order-3 xl:w-56 2xl:w-72 lg:mx-auto lg:block">
+          <div ref={boxRef} className="relative hidden w-32 shrink-0 lg:order-3 xl:w-52 2xl:w-64 lg:mx-auto lg:block">
             <input
               className="input !py-2"
               placeholder="搜尋股票代號或名稱"
@@ -168,7 +168,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             {open && q.trim() && <ul className="card absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-auto shadow-pop">{searchList(go)}</ul>}
           </div>
 
-          <div className="ml-auto flex items-center gap-2 text-sm lg:order-4 lg:ml-0 lg:gap-3">
+          <div className="ml-auto flex items-center gap-2 text-sm lg:order-4 lg:ml-0 lg:gap-2 lg:shrink-0">
             <InstallButton />
             {isAdmin && (
               <div className="hidden md:block">
@@ -181,7 +181,7 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             <div className="hidden md:block">
               <TextSizeControl />
             </div>
-            <span className="hidden text-ink-soft 2xl:inline">{displayName}</span>
+            <span className="sr-only">{displayName}</span>
             <button onClick={logout} className="hidden text-ink-mute hover:text-ink md:inline">
               登出
             </button>

@@ -17,7 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Bar, Level, Pivot, RegressionChannel } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { applyInitialRange, MAX_SPACING, MIN_SPACING, phonePriceHeight, tickPrices } from '@/lib/chartConfig';
+import { applyInitialRange, mainChartHeight, MAX_SPACING, MIN_SPACING, phonePriceHeight, tickPrices } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a';
@@ -175,7 +175,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
           </span>
         ))}
       </div>
-      <div ref={ref} style={{ height: full ? 'calc(100dvh - 270px)' : (phonePriceHeight() ?? 540) }} />
+      <div ref={ref} style={{ height: full ? 'calc(100dvh - 270px)' : (phonePriceHeight() ?? mainChartHeight()) }} />
     </div>
       )}
     </ChartFrame>

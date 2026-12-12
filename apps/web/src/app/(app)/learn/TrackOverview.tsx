@@ -73,6 +73,14 @@ export function TrackOverview({ trackId, done, ready }: { trackId: TrackId; done
         })}
       </nav>
 
+      <Link href="/learn/channels" className="card flex items-center justify-between gap-3 px-4 py-3 hover:border-line-strong hover:bg-paper">
+        <span>
+          <span className="font-serif font-bold text-ink">延伸學習：推薦頻道</span>
+          <span className="ml-2 text-body-sm text-ink-mute">總經、估值、長期投資的優質 YouTube 頻道</span>
+        </span>
+        <span className="text-brand" aria-hidden="true">→</span>
+      </Link>
+
       {/* 路線說明與「繼續學習」 */}
       <section className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="min-w-0">

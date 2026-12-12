@@ -30,7 +30,7 @@ export function ThemeButton() {
           <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
         )}
       </svg>
-      <span className="text-body-sm">{dark ? "淺色" : "深夜"}</span>
+      <span className="sr-only">{dark ? "淺色" : "深夜"}</span>
     </button>
   );
 }

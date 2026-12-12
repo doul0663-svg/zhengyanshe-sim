@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Bar, ChartPattern } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { applyInitialRange, MAX_SPACING, MIN_SPACING, phonePriceHeight, tickPrices } from '@/lib/chartConfig';
+import { applyInitialRange, mainChartHeight, MAX_SPACING, MIN_SPACING, phonePriceHeight, tickPrices } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a';
@@ -137,7 +137,7 @@ export function PatternShapeChart({ bars, pattern }: { bars: Bar[]; pattern: Cha
         ))}
         <span className="text-ink-mute">頸線為黃色，三角形邊線為藍色</span>
       </div>
-      <div ref={ref} style={{ height: full ? 'calc(100dvh - 270px)' : (phonePriceHeight() ?? 520) }} />
+      <div ref={ref} style={{ height: full ? 'calc(100dvh - 270px)' : (phonePriceHeight() ?? mainChartHeight()) }} />
     </div>
       )}
     </ChartFrame>

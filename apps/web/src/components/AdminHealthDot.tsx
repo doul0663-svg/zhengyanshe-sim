@@ -51,7 +51,7 @@ export function AdminHealthDot() {
   return (
     <Link href="/admin/status" title={title} aria-label={`${text}。${title}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 text-body-sm text-ink-soft hover:bg-paper">
       <span className={`h-2.5 w-2.5 rounded-full ${cls}`} aria-hidden="true" />
-      {text}
+      <span className="sr-only">{text}</span>
     </Link>
   );
 }

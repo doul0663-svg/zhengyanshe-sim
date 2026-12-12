@@ -32,8 +32,8 @@
   }
   html {
     background: rgb(var(--paper));
-    /* 文字大小可在右上角調整(預設 1.125 = 113%);網頁本身不給縮放,避免誤觸放大 */
-    font-size: calc(16px * var(--text-scale, 1.125));
+    /* 文字大小可在右上角調整(預設 1 = 100%);網頁本身不給縮放,避免誤觸放大 */
+    font-size: calc(16px * var(--text-scale, 1));
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     touch-action: pan-x pan-y;
