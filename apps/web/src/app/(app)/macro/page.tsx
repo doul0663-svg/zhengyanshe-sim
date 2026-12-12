@@ -19,7 +19,7 @@ const STORE = 'zys-macro-tab';
 
 /** 各分頁的快速跳轉標籤:[顯示文字, 卡片代號] */
 const JUMPS: Record<Tab, [string, string][]> = {
-  tw: [['熱力圖', 'heat'], ['台指期', 'fut'], ['選擇權', 'pcr'], ['法人期貨', 'inst'], ['外資動向', 'flows'], ['匯率', 'fx']],
+  tw: [['熱力圖', 'heat'], ['台指期', 'fut'], ['選擇權', 'pcr'], ['法人台指部位', 'inst'], ['外資動向', 'flows'], ['匯率', 'fx']],
   us: [['美股指數', 'us-idx'], ['相對表現', 'us-rel'], ['公債殖利率', 'treasury'], ['經濟數據', 'econ']],
   oil: [],
   gold: [],

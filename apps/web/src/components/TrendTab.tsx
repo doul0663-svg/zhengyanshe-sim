@@ -57,9 +57,10 @@ export function TrendTab({ data }: { data: ChartData }) {
           : '迴歸線向下';
 
   return (
-    <div className="space-y-5">
-      <section className="card space-y-3 p-5">
-        <h2 className="text-h2">轉折點、支撐壓力與趨勢通道</h2>
+    <div className="space-y-3">
+      {/* 設定區壓縮、說明移到圖下方:電腦一個畫面就看得到圖 */}
+      <section className="card space-y-2 px-4 py-3">
+        <h2 className="text-h3">轉折點、支撐壓力與趨勢通道</h2>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="label mr-1">轉折敏感度</span>
@@ -84,12 +85,12 @@ export function TrendTab({ data }: { data: ChartData }) {
             <Chip on={showChannel} onClick={() => setShowChannel(!showChannel)}>迴歸通道</Chip>
           </div>
         </div>
-        <p className="text-xs text-ink-mute">
-          敏感度是「價格從上一個極值反向走多少才算一個轉折」：數字越小，轉折越多、越細；數字越大，只留下大波段。沒有哪個設定是唯一正確的，多切換看看差異。
-        </p>
       </section>
 
       <TrendChart bars={bars} pivots={pivots} levels={levels} channel={channel} showZigzag={showZigzag} showLevels={showLevels} showChannel={showChannel} />
+      <p className="text-xs text-ink-mute">
+        敏感度是「價格從上一個極值反向走多少才算一個轉折」：數字越小，轉折越多、越細；數字越大，只留下大波段。沒有哪個設定是唯一正確的，多切換看看差異。
+      </p>
 
       <div className="grid gap-5 md:grid-cols-2">
         <section className="card space-y-2 p-5">

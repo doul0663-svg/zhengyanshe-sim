@@ -51,10 +51,13 @@ export function ChartPatternTab({ data }: { data: ChartData }) {
   const baseline = stats?.get('cp:_baseline');
 
   return (
-    <div className="space-y-5">
-      <section className="card space-y-2 p-5">
-        <h2 className="text-h2">價格形態</h2>
-        <p className="text-sm leading-relaxed text-ink-soft">程式自動辨識近 {CP.maxAge} 個交易日內的 W 底、M 頭、頭肩頂、頭肩底與三角收斂。點下方的形態卡片可切換圖上顯示的形態。</p>
+    <div className="space-y-3">
+      {/* 說明壓成一行、圖往上移:電腦一個畫面就看得到圖 */}
+      <section className="space-y-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="text-h3">價格形態</h2>
+          <p className="text-sm text-ink-soft">近 {CP.maxAge} 個交易日內的 W 底、M 頭、頭肩頂、頭肩底與三角收斂；點下方的形態卡片可切換圖上顯示的形態。</p>
+        </div>
         <details className="text-body-sm text-ink-mute">
           <summary className="cursor-pointer select-none">這些形態可靠嗎？</summary>
           <p className="mt-1 leading-6">這些形態的名稱來自教科書，但<b>教科書沒有公定的數字門檻</b>，辨識的條件是本專案的設定（每張卡片都寫了），不同的人畫出來的形態常常不同。</p>

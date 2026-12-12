@@ -20,7 +20,7 @@ export function StatusStrip({ statuses, onMore, moreLabel = '看技術面詳細�
       <span className="text-ink-soft">
         <b className="text-up">{s.bull}</b> 偏多 · <b className="text-down">{s.bear}</b> 偏空 · {s.neutral} 中性
       </span>
-      <span className="flex gap-1">
+      <span className="flex flex-wrap gap-1">
         {statuses.map((x) => (
           <span key={x.key} className={`whitespace-nowrap rounded px-1.5 py-0.5 text-xs ${DIR[x.direction].chip}`}>
             {x.name}

@@ -29,6 +29,16 @@ const GROUPS: { title: string; intro: string; items: Channel[] }[] = [
     ],
   },
   {
+    title: '技術分析：看懂 K 線與指標',
+    intro: '技術分析是判斷機率的工具，不是預言；先學懂原理，再搭配本站的「圖表分析」練習。',
+    items: [
+      { name: '學吧（LearningPa）', url: 'https://www.youtube.com/@LearningPa', lang: '中文', desc: '用圖解從零講 K 棒、均線、趨勢與常見指標，一支影片一個觀念，適合入門。' },
+      { name: '袋鼠金融', url: yt('袋鼠金融 技術分析'), lang: '中文', desc: '知識型財經節目，有技術分析系列（KD、均線、型態、量價關係），用對談方式把觀念講清楚；部分集數與券商合作。' },
+      { name: '林穎（走圖小天后）', url: yt('林穎 走圖 技術分析'), lang: '中文', desc: '以實際走圖講 K 線、均線、支撐與壓力，示範怎麼一步步判斷趨勢。', paid: '教學影片免費；另有開設付費課程' },
+      { name: 'StockCharts TV', url: 'https://www.youtube.com/@StockChartsTV', lang: '英文', desc: '專做圖表與技術分析教學的頻道；新手可以從「Sarah at StockCharts」系列開始。' },
+    ],
+  },
+  {
     title: '總體經濟與市場：看懂大環境',
     intro: '利率、景氣循環、資金流向，影響整個股市的大方向。',
     items: [

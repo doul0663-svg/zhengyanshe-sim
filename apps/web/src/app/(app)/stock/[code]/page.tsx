@@ -322,25 +322,38 @@ function TechTab({ chart, liveBar }: { chart: ReturnType<typeof useChartData>; l
 
   return (
     <div className="space-y-5">
-      {/* 先看圖，再看一列狀態標籤，詳細說明放在下面 */}
-      <StockCharts data={chart.data} panes={['price', 'macd', 'kd', 'rsi']} showBollinger liveBar={liveBar} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 340 : undefined} />
-      <StatusStrip statuses={chart.data.statuses} moreLabel="看各指標說明 ↓" onMore={() => document.getElementById('status-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+      {/* 電腦與平板橫放：圖在左、指標狀態與數值在右側欄（圖不會太扁，旁邊放有用的數字而不是空白）；手機與直放平板上下排 */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="min-w-0">
+          <StockCharts data={chart.data} panes={['price', 'macd', 'kd', 'rsi']} showBollinger liveBar={liveBar} priceHeight={typeof window !== 'undefined' && window.innerWidth < 640 ? 340 : undefined} />
+        </div>
+        <aside className="space-y-3 lg:sticky lg:top-16 lg:self-start" aria-label="指標狀態與數值">
+          <StatusStrip statuses={chart.data.statuses} moreLabel="看各指標說明 ↓" onMore={() => document.getElementById('status-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
+          {last && (
+            <div className="card p-4">
+              <p className="label">最新指標數值</p>
+              <div className="mt-2 grid grid-cols-3 gap-x-4 gap-y-2 text-sm sm:grid-cols-6 lg:grid-cols-2">
+                <Cell k="MA5" v={f(last.ma5)} />
+                <Cell k="MA10" v={f(last.ma10)} />
+                <Cell k="MA20" v={f(last.ma20)} />
+                <Cell k="MA60" v={f(last.ma60)} />
+                <Cell k="DIF" v={f(last.dif)} />
+                <Cell k="DEA" v={f(last.dea)} />
+                <Cell k="MACD 柱狀" v={f(last.macd_hist)} cls={trendColor(last.macd_hist)} />
+                <Cell k="RSI(14)" v={f(last.rsi14, 1)} />
+                <Cell k="K" v={f(last.k, 1)} />
+                <Cell k="D" v={f(last.d, 1)} />
+                <Cell k="布林上軌" v={f(last.bb_upper)} />
+                <Cell k="布林下軌" v={f(last.bb_lower)} />
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
       {chart.data.pendingDate && (
         <p className="rounded-md border border-warn-line bg-warn-soft px-3 py-2 text-xs text-ink-soft">
           {fmtYmd(chart.data.pendingDate)} 的收盤價已經進來，上面的指標狀態還是 {chart.data.statusDate ? fmtYmd(chart.data.statusDate) : '前一天'} 的，正在計算中（通常幾分鐘內完成）。
         </p>
-      )}
-      {last && (
-        <div className="card grid grid-cols-2 gap-x-6 gap-y-3 p-5 text-sm sm:grid-cols-4">
-          <Cell k="MA5 / MA10" v={`${f(last.ma5)} / ${f(last.ma10)}`} />
-          <Cell k="MA20 / MA60" v={`${f(last.ma20)} / ${f(last.ma60)}`} />
-          <Cell k="DIF / DEA" v={`${f(last.dif)} / ${f(last.dea)}`} />
-          <Cell k="MACD 柱狀" v={f(last.macd_hist)} cls={trendColor(last.macd_hist)} />
-          <Cell k="K / D" v={`${f(last.k, 1)} / ${f(last.d, 1)}`} />
-          <Cell k="RSI(14)" v={f(last.rsi14, 1)} />
-          <Cell k="布林上軌" v={f(last.bb_upper)} />
-          <Cell k="布林下軌" v={f(last.bb_lower)} />
-        </div>
       )}
       <StatusPanel id="status-detail" statuses={chart.data.statuses} date={chart.data.statusDate} pendingDate={chart.data.pendingDate} />
       <SignalCards signals={chart.data.signals.filter((s) => s.category === '技術面')} date={chart.data.signalDate} />

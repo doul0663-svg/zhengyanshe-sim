@@ -81,13 +81,12 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
   const latest = hits.find((h) => h.date === lastDate);
 
   return (
-    <div className="space-y-5">
-      <div className="card p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-h2">K 線型態</h2>
-          <p className="text-xs text-ink-mute">近 {LOOKBACK} 個交易日 · 點圖上的記號可看說明</p>
-        </div>
-        <p className="mt-2 text-sm text-ink-soft">
+    <div className="space-y-3">
+      {/* 摘要壓成一行、圖往上移:電腦一個畫面就看得到圖 */}
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="text-h3">K 線型態</h2>
+        <p className="text-sm text-ink-soft">
+          近 {LOOKBACK} 個交易日
           共出現 <b>{all.length}</b> 次型態：
           <b className="mx-1 text-up">{count('偏多')} 次偏多</b>、<b className="mx-1 text-down">{count('偏空')} 次偏空</b>、{count('中性')} 次中性。
           {latest ? (
@@ -125,9 +124,8 @@ export function PatternTab({ data, liveBar }: { data: ChartData; liveBar?: Bar |
               </button>
             )}
           </div>
-          <p className="text-xs text-ink-mute">
-            <span className="text-up">▲ 紅色向上箭頭</span>=偏多、<span className="text-down">▼ 綠色向下箭頭</span>=偏空、● 灰點=中性。
-            長紅、長黑、十字線出現得很頻繁，圖上只畫記號、不寫字：點一下記號會跳到下方對應的卡片，或用上面的標籤把不想看的型態關掉。
+          <p className="text-xs text-ink-mute" title="長紅、長黑、十字線出現得很頻繁，圖上只畫記號、不寫字。">
+            <span className="text-up">▲ 偏多</span>、<span className="text-down">▼ 偏空</span>、● 中性；點圖上的記號看下方說明卡，點標籤可隱藏該型態。
           </p>
         </div>
       )}

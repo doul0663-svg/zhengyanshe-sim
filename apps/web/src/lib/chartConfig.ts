@@ -87,7 +87,7 @@ export const PHONE_PRICE_HEIGHT = 300;
  * 讓 K 線和下方的指標狀態能出現在同一個畫面,不用一打開就要往下滑。
  */
 export const mainChartHeight = (): number =>
-  typeof window === 'undefined' ? 500 : Math.round(Math.max(320, Math.min(500, window.innerHeight * 0.5)));
+  typeof window === 'undefined' ? 450 : Math.round(Math.max(280, Math.min(500, window.innerHeight * 0.5, window.innerHeight - 400))); // 約半個螢幕高,且扣掉個股頁上方標題與分頁(約 400px)後仍放得下
 
 /** MACD、KD、RSI 等副圖高度:手機 130px;平板以上約畫面高度兩成(140px 起,不超過原本高度) */
 export const subChartHeight = (base: number): number => {
