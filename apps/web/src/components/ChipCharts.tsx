@@ -13,7 +13,7 @@ import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef } from 'react';
 import type { ChipRow } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
-import { applyInitialRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { applyInitialRange, MAX_SPACING, MIN_SPACING, monthFmt, timeFmt } from '@/lib/chartConfig';
 
 const UP = '#d63a3a'; // 買超(台股慣例:紅)
 const DOWN = '#168a5c'; // 賣超(綠)
@@ -57,6 +57,7 @@ export function ChipCharts({ rows }: { rows: ChipRow[] }) {
         timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
         handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
         crosshair: { mode: 1 },
+        localization: { timeFormatter: timeFmt },
       });
       charts.push(chart);
 

@@ -13,7 +13,7 @@ import {
 import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useMemo, useRef } from 'react';
 import { ChartFrame } from './ChartFrame';
-import { applyInitialRange, MAX_SPACING, MIN_SPACING, tickPrices } from '@/lib/chartConfig';
+import { applyInitialRange, MAX_SPACING, MIN_SPACING, pinCrosshairToClose, tickPrices, timeFmt } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a'; // 台股慣例:紅漲
@@ -64,7 +64,7 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
     if (!host) return;
     const chart: IChartApi = createChart(host, {
       autoSize: true,
-      localization: { tickmarksPriceFormatter: tickPrices },
+      localization: { timeFormatter: timeFmt, tickmarksPriceFormatter: tickPrices },
       height,
       layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
       grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
@@ -90,7 +90,10 @@ export function SeriesChart({ title, series, refLines = [], height = 220, note, 
         const c = chart.addSeries(CandlestickSeries, { upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN, priceLineVisible: false });
         c.setData(s.data.map((d) => ({ ...d, time: d.time as Time })));
         total = Math.max(total, s.data.length);
-        detachTip = attachCloseTip(host, chart, s.data.map((d) => ({ time: d.time, close: d.close })));
+        const tip = attachCloseTip(host, chart, s.data.map((d) => ({ time: d.time, close: d.close })));
+        chart.applyOptions({ crosshair: { mode: 0 } });
+        const unpin = pinCrosshairToClose(chart, c, s.data.map((d) => ({ time: d.time, close: d.close })));
+        detachTip = () => { tip(); unpin(); };
         if (first) refLinesRef.current.forEach((r) => c.createPriceLine({ price: r.value, color: chartTheme().dim, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.label }));
       } else if (s.kind === 'line') {
         const l = chart.addSeries(LineSeries, { color: s.color, lineWidth: 2, priceLineVisible: false, lastValueVisible: true });

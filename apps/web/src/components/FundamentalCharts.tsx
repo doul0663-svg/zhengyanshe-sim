@@ -13,7 +13,7 @@ import { chartTheme } from '@/lib/chartTheme';
 import { useEffect, useRef } from 'react';
 import type { FundamentalData } from '@/lib/useFundamentalData';
 import { ChartFrame } from './ChartFrame';
-import { applyInitialRange, MAX_SPACING, MIN_SPACING } from '@/lib/chartConfig';
+import { applyInitialRange, MAX_SPACING, MIN_SPACING, monthFmt, timeFmt } from '@/lib/chartConfig';
 
 const UP = '#d63a3a';
 const DOWN = '#168a5c';
@@ -27,6 +27,7 @@ const baseOptions = (height: number) => ({
   timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
   handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
   crosshair: { mode: 1 as const },
+  localization: { timeFormatter: timeFmt },
 });
 
 /** 已放大到上限還繼續往前滾:擋掉,避免圖表在極限處緩慢漂移。 */
@@ -124,6 +125,7 @@ export function RevenueChart({ data }: { data: FundamentalData }) {
     if (!ref.current || rows.length === 0) return;
     const chart = createChart(ref.current, {
       ...baseOptions(200),
+      localization: { timeFormatter: monthFmt },
       timeScale: { borderColor: chartTheme().border, rightOffset: 0, fixLeftEdge: true, fixRightEdge: true, timeVisible: false },
       handleScale: false,
       handleScroll: false,

@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Bar, Level, Pivot, RegressionChannel } from '@zys/shared';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { applyInitialRange, mainChartHeight, MAX_SPACING, MIN_SPACING, phonePriceHeight, tickPrices } from '@/lib/chartConfig';
+import { applyInitialRange, mainChartHeight, MAX_SPACING, MIN_SPACING, phonePriceHeight, pinCrosshairToClose, tickPrices, timeFmt } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a';
@@ -62,14 +62,14 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     if (!ref.current) return;
     const chart = createChart(ref.current, {
       autoSize: true,
-      localization: { tickmarksPriceFormatter: tickPrices },
+      localization: { timeFormatter: timeFmt, tickmarksPriceFormatter: tickPrices },
       height: 420,
       layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
       grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
       rightPriceScale: { borderColor: chartTheme().border },
       timeScale: { borderColor: chartTheme().border, rightOffset: 0, minBarSpacing: MIN_SPACING, maxBarSpacing: MAX_SPACING, fixLeftEdge: true, fixRightEdge: true, lockVisibleTimeRangeOnResize: true },
       handleScale: { axisPressedMouseMove: { time: true, price: false }, axisDoubleClickReset: { time: true, price: true } },
-      crosshair: { mode: 1 },
+      crosshair: { mode: 0 },
     });
     const candle = chart.addSeries(CandlestickSeries, { upColor: UP, downColor: DOWN, borderUpColor: UP, borderDownColor: DOWN, wickUpColor: UP, wickDownColor: DOWN });
     candle.setData(bars.map((b) => ({ time: b.date as Time, open: b.open, high: b.high, low: b.low, close: b.close })));
@@ -93,6 +93,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     ref.current.addEventListener('wheel', guard, { capture: true, passive: false });
     const el = ref.current;
     const detachTip = attachCloseTip(el, chart, bars.map((b) => ({ time: b.date, close: b.close })));
+    const unpin = pinCrosshairToClose(chart, candle, bars.map((b) => ({ time: b.date, close: b.close })));
 
     const stopRange = applyInitialRange([chart], el, bars.length);
     if (process.env.NODE_ENV !== 'production') (window as unknown as { __zysCharts?: IChartApi[] }).__zysCharts = [chart];
@@ -100,6 +101,7 @@ export function TrendChart({ bars, pivots, levels, channel, showZigzag, showLeve
     return () => {
       stopRange();
       detachTip();
+      unpin();
       el.removeEventListener('wheel', guard, true);
       api.current = null;
       chart.remove();

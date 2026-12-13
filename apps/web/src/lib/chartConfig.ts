@@ -1,4 +1,5 @@
-import type { IChartApi, Logical, LogicalRange } from 'lightweight-charts';
+import type { IChartApi, ISeriesApi, Logical, LogicalRange, MouseEventParams, SeriesType } from 'lightweight-charts';
+import { fmtYmd } from './format';
 
 /** 一根 K 線的寬度下限(縮小時看完整一年)與上限(放大時最多放到多大),碰到極限就固定不動 */
 export const MIN_SPACING = 2.5;
@@ -96,3 +97,48 @@ export const subChartHeight = (base: number): number => {
   return Math.round(Math.min(base, Math.max(140, window.innerHeight * 0.2)));
 };
 export const phonePriceHeight = (): number | undefined => (typeof window !== 'undefined' && window.innerWidth < 640 ? PHONE_PRICE_HEIGHT : undefined);
+
+/**
+ * 十字線的橫線固定在滑鼠所在那根 K 棒的「收盤價」。
+ * 圖表內建的磁吸模式會吸到最近的那條線（均線、布林通道、轉折線…），看到的價格就不是收盤價。
+ * 用法：圖表的 crosshair.mode 設為 0（一般模式），加入 K 線後呼叫這個函式；回傳值用來取消。
+ */
+export function pinCrosshairToClose(chart: IChartApi, candle: ISeriesApi<SeriesType>, bars: { time: string; close: number }[]): () => void {
+  const close = new Map(bars.map((b) => [b.time, b.close]));
+  let pinned = false;
+  const onMove = (param: MouseEventParams) => {
+    if (!param.time || !param.point) {
+      // 滑鼠離開圖表：把程式放上去的十字線收掉（只收一次，避免來回觸發）
+      if (pinned) {
+        pinned = false;
+        chart.clearCrosshairPosition();
+      }
+      return;
+    }
+    const c = close.get(String(param.time));
+    if (c === undefined) return;
+    const y = candle.priceToCoordinate(c);
+    if (y !== null && Math.abs(param.point.y - y) < 0.5) return; // 已經在收盤價上
+    pinned = true;
+    chart.setCrosshairPosition(c, param.time, candle);
+  };
+  chart.subscribeCrosshairMove(onMove);
+  return () => chart.unsubscribeCrosshairMove(onMove);
+}
+
+/** 十字線底下的日期:統一顯示成「2026 12/13」,不用套件預設的「13 12月 '26」。 */
+export const timeFmt = (t: unknown): string => {
+  if (typeof t === 'string') return fmtYmd(t);
+  if (t && typeof t === 'object' && 'year' in t) {
+    const b = t as { year: number; month: number; day: number };
+    return `${b.year} ${b.month}/${b.day}`;
+  }
+  if (typeof t === 'number') return fmtYmd(new Date(t * 1000).toISOString().slice(0, 10));
+  return '';
+};
+
+/** 月資料(例如月營收)用「2026 12月」。 */
+export const monthFmt = (t: unknown): string => {
+  const s = typeof t === 'string' ? t : timeFmt(t);
+  return typeof t === 'string' ? `${s.slice(0, 4)} ${Number(s.slice(5, 7))}月` : s;
+};

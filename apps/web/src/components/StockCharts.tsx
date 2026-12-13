@@ -1,6 +1,5 @@
 'use client';
 
-import { fmtYmd } from '@/lib/format';
 import {
   CandlestickSeries,
   ColorType,
@@ -23,7 +22,7 @@ import type { Bar } from '@zys/shared';
 import type { ChartData, IndRow } from '@/lib/useChartData';
 import { ChartFrame } from './ChartFrame';
 import { OhlcBar } from './OhlcBar';
-import { applyInitialRange, mainChartHeight, MAX_SPACING, MIN_SPACING, subChartHeight, tickPrices } from '@/lib/chartConfig';
+import { applyInitialRange, mainChartHeight, MAX_SPACING, MIN_SPACING, pinCrosshairToClose, subChartHeight, tickPrices, timeFmt } from '@/lib/chartConfig';
 import { attachCloseTip } from '@/lib/closeTip';
 
 const UP = '#d63a3a'; // 台股:紅漲
@@ -145,7 +144,7 @@ export function StockCharts({
     const base = (el: HTMLDivElement, h: number) =>
       createChart(el, {
         autoSize: true,
-        localization: { timeFormatter: (t: Time) => (typeof t === 'string' ? fmtYmd(t) : ''), tickmarksPriceFormatter: tickPrices },
+        localization: { timeFormatter: timeFmt, tickmarksPriceFormatter: tickPrices },
         height: h,
         layout: { background: { type: ColorType.Solid, color: chartTheme().bg }, textColor: chartTheme().text, fontFamily: 'var(--font-mono), monospace', fontSize: 11 },
         grid: { vertLines: { color: chartTheme().grid }, horzLines: { color: chartTheme().grid } },
@@ -193,6 +192,8 @@ export function StockCharts({
         });
         chart.subscribeCrosshairMove((param) => setHoverDate(param.time ? String(param.time) : null));
         cleanups.push(attachCloseTip(el, chart, data.bars.map((b) => ({ time: b.date, close: b.close }))));
+        chart.applyOptions({ crosshair: { mode: 0 } });
+        cleanups.push(pinCrosshairToClose(chart, candle, data.bars.map((b) => ({ time: b.date, close: b.close }))));
 
         (['ma5', 'ma10', 'ma20', 'ma60'] as const).forEach((k) => {
           const s = chart.addSeries(LineSeries, { color: COLORS[k], lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, autoscaleInfoProvider: () => null });
