@@ -149,10 +149,10 @@ export function Header({ displayName, isAdmin = false }: { displayName: string; 
             ))}
           </nav>
 
-          <div ref={boxRef} className="relative hidden w-32 shrink-0 lg:order-3 xl:w-52 2xl:w-64 lg:mx-auto lg:block">
+          <div ref={boxRef} className="relative hidden min-w-[7.5rem] max-w-xs flex-1 lg:order-3 lg:block">
             <input
               className="input !py-2"
-              placeholder="搜尋股票代號或名稱"
+              placeholder="搜尋代號或名稱"
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);

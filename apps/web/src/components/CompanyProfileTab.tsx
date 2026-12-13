@@ -9,7 +9,7 @@ type State = ReturnType<typeof useCompanyProfile>;
 
 /**
  * 公司簡介分頁。資料分層:基本資料(官方 OpenAPI,每週同步)→ 子公司(財報附註表格)→ 敘述內容(年報整理的 AI 草稿)。
- * 沒有敘述內容時顯示「詳細資料尚未建立」與「申請建立」按鈕;敘述內容是 draft 時,上方標示「AI 草稿,尚未核對」。
+ * 沒有敘述內容時顯示「詳細資料尚未建立」與「申請建立」按鈕;敘述內容是 draft 時,上方標示「AI 整理，不會人工核對」。
  */
 export function CompanyProfileTab({ state, knownCodes }: { state: State; knownCodes: Set<string>; industry?: string | null }) {
   const { basic, profile, subs, parents, market, loading, requested, error, request } = state;
@@ -61,11 +61,11 @@ function DataNotice({ status }: { status?: string | null }) {
     <details className="alert-warn">
       <summary className="cursor-pointer select-none font-medium">
         資料來源與使用提醒
-        {status === 'draft' && <span className="chip-warn ml-2">AI 草稿，尚未核對</span>}
+        {status === 'draft' && <span className="chip-warn ml-2">AI 整理，不會人工核對</span>}
         {status === 'reviewed' && <span className="chip-neutral ml-2">已由社內核對</span>}
         <span className="ml-2 text-body-sm font-normal text-ink-mute">（點開閱讀）</span>
       </summary>
-      {status === 'draft' && <p className="mt-2 text-body-sm">以下「子公司與轉投資、產業地位與核心產品」由 AI 依官方年報與財報整理，可能有誤或過時，請以公司公告與財報為準。</p>}
+      {status === 'draft' && <p className="mt-2 text-body-sm">以下「子公司與轉投資、產業地位與核心產品」由 AI 依官方年報與財報整理，社內<b>不會</b>逐一人工核對，內容可能有誤或過時。引用前請自己對照公司公告與財報，一切以官方資料為準。</p>}
       <ul className="mt-2 list-disc space-y-1 pl-5 text-body-sm">
         <li>
           <b>資料來源：</b>公司基本資料取自證交所、櫃買中心的公開資料（每週日自動更新一次）；子公司、轉投資、產業地位與核心產品整理自公開資訊觀測站的最新年報與合併財報（通常一年更新一次）；股價與市值取自最近一個交易日的收盤價（每個交易日收盤後更新）。

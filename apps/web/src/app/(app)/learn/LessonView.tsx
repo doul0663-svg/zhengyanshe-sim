@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { EXAMPLE_NOTE, type LessonSection, type QuizItem } from '@/lib/lessons-types';
 import { TRACKS, TRACK_LESSONS, countDone, lessonHref, levelLessons, trackHref, type Entry } from './data';
 import { DoneMark, ProgressBar } from './ui';
+import { G, GlossScope } from './Glossed';
 
 /** 一堂課：一句話說明 → 在網站哪裡看 → 各段內容（舉例、要注意）→ 單元最後一課附自我檢查 → 上一課／下一課 */
 export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: Set<string>; toggle: (id: string) => void; mark: (id: string) => void }) {
@@ -78,6 +79,7 @@ export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: 
         </aside>
 
         <article className="card min-w-0 p-5 sm:p-8">
+          <GlossScope lessonId={lesson.id}>
           <div className="mx-auto max-w-[40rem]">
             <p className="text-caption tracking-wide text-ink-mute">
               {track.levels.length > 1 ? `第 ${level.no} 級 · 單元 ${level.no}-${unitIdx + 1} · ` : ''}第 {posInUnit + 1}／{unit.lessons.length} 課 · 約 {lesson.minutes} 分鐘
@@ -86,7 +88,9 @@ export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: 
             <h1 className="mt-1.5 text-[1.6rem] font-bold leading-tight sm:text-h1">{lesson.title}</h1>
 
             {/* 一句話說明：完全沒接觸過的人，先看這一句 */}
-            <p className="mt-4 border-l-4 border-brand pl-4 text-lg font-medium leading-8 text-ink">{lesson.plain}</p>
+            <p className="mt-4 border-l-4 border-brand pl-4 text-lg font-medium leading-8 text-ink">
+              <G id="plain">{lesson.plain}</G>
+            </p>
 
             {/* 在網站哪裡看 */}
             {lesson.where && lesson.where.length > 0 && (
@@ -94,14 +98,16 @@ export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: 
                 <p className="text-body-sm font-bold text-ink-soft">在網站哪裡看</p>
                 <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-body leading-7 text-ink marker:text-ink-mute">
                   {lesson.where.map((w, i) => (
-                    <li key={i}>{w}</li>
+                    <li key={i}>
+                      <G id={`w${i}`}>{w}</G>
+                    </li>
                   ))}
                 </ol>
               </div>
             )}
 
             {withExtras(lesson.id, lesson.sections).map((s, i) => (
-              <Section key={`${s.h}-${i}`} s={s} />
+              <Section key={`${s.h}-${i}`} s={s} k={`s${i}`} />
             ))}
 
             {/* 動作列 */}
@@ -147,6 +153,7 @@ export function LessonView({ entry, done, toggle, mark }: { entry: Entry; done: 
               {lesson.source}
             </p>
           </div>
+          </GlossScope>
         </article>
       </div>
     </div>
@@ -166,23 +173,25 @@ function withExtras(id: string, sections: LessonSection[]): LessonSection[] {
   return out;
 }
 
-function Section({ s }: { s: LessonSection }) {
+function Section({ s, k }: { s: LessonSection; k: string }) {
   // 只有「要注意」一個框的段落：直接顯示提醒框，不重複標題
   const onlyWarn = s.warn && !s.p && !s.ul && !s.ex && !s.tip && !s.widget;
-  if (onlyWarn) return <Warn title={s.h === '要注意' ? '要注意' : s.h} text={s.warn!} />;
+  if (onlyWarn) return <Warn title={s.h === '要注意' ? '要注意' : s.h} text={s.warn!} k={k} />;
   const exTitle = s.h.startsWith('舉例') ? null : '舉例';
   return (
     <section className="mt-7">
       <h2 className="text-h2 text-ink">{s.h}</h2>
       {s.p?.map((t, i) => (
         <p key={i} className="mt-2.5 text-body leading-8 text-ink">
-          {t}
+          <G id={`${k}p${i}`}>{t}</G>
         </p>
       ))}
       {s.ul && (
         <ul className="mt-2.5 list-disc space-y-2 pl-5 text-body leading-7 text-ink marker:text-ink-mute">
           {s.ul.map((t, i) => (
-            <li key={i}>{t}</li>
+            <li key={i}>
+              <G id={`${k}u${i}`}>{t}</G>
+            </li>
           ))}
         </ul>
       )}
@@ -192,24 +201,30 @@ function Section({ s }: { s: LessonSection }) {
           <div className="space-y-1.5 text-body leading-7 text-ink">
             {s.ex.map((t, i) => (
               <p key={i}>
-                {t}
+                <G id={`${k}e${i}`}>{t}</G>
               </p>
             ))}
           </div>
         </div>
       )}
       {s.widget && <LessonWidget id={s.widget} />}
-      {s.tip && <p className="alert-info mt-3">{s.tip}</p>}
-      {s.warn && <Warn title="要注意" text={s.warn} />}
+      {s.tip && (
+        <p className="alert-info mt-3">
+          <G id={`${k}t`}>{s.tip}</G>
+        </p>
+      )}
+      {s.warn && <Warn title="要注意" text={s.warn} k={k} />}
     </section>
   );
 }
 
-function Warn({ title, text }: { title: string; text: string }) {
+function Warn({ title, text, k }: { title: string; text: string; k: string }) {
   return (
     <div className="alert-warn mt-6 !py-3">
       <p className="font-bold text-warn">{title}</p>
-      <p className="mt-1 text-body-sm leading-7">{text}</p>
+      <p className="mt-1 text-body-sm leading-7">
+        <G id={`${k}w`}>{text}</G>
+      </p>
     </div>
   );
 }
