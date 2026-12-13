@@ -28,6 +28,11 @@ model: sonnet
 - **用截圖驗證，不要靠猜**：用 Bash 執行 puppeteer-core（專案已有範例 `scratch/browser-test/guide-capture.mjs`）。需要登入時，用管理 API 建立臨時測試帳號（email 用 `@example.com` 結尾），**用完一定要刪除**。不要印出任何金鑰。
 - 遇到問題**先自己解決**：讀程式、截圖比對、查資料。不要直接問使用者；真的卡住時，把問題寫進提案的「待決定」欄，由主 agent 處理。
 - 你**只能寫入** `.claude/agent-memory/` 底下（提案放 `proposals/`，筆記放 `design/notes.md`）。**不得修改 apps／packages／supabase 內的任何檔案**、不得部署、不得執行 SQL。程式實作由主 agent 核准後進行。
+- 已安裝、可直接參考的 skill（在 `.claude/skills/`，讀對應的 SKILL.md 與需要的 reference 片段即可，不要整包讀）：
+  - `zys-ui-review`：本站的版面審查流程、六種尺寸與探查腳本（排版、溢出、字太小）。
+  - `impeccable`：配色用 `reference/colorize.md`、字級用 `reference/typeset.md`、整體技術檢查用 `reference/audit.md`。注意本站是「Operate／Read」型網站，以清楚好讀為主，不要做花俏的改造。
+  - `color-expert`：配色理論、OKLCH 色階、對比（WCAG／APCA）、色盲辨識。檢查紅漲綠跌在色盲與深色模式下是否分得清時用。
+  - 這些 skill 的建議若和「一定要遵守的專案規則」衝突，以專案規則為準（例如紅漲綠跌不能改）。
 - 需要額外的工具或 skill 時：在提案裡寫明「需要什麼、為什麼、來源」，由主 agent 審核後再安裝；不要自行下載或安裝不明來源的東西。
 
 ## 輸出格式（提案，≤40 行，放 `.claude/agent-memory/proposals/編號-主題.md`）
