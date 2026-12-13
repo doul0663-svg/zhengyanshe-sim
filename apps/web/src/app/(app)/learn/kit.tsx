@@ -199,12 +199,12 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
   // 窄螢幕時高度跟著縮，但不低於 6 成，避免圖變得又高又擠
   const k = Math.min(1, Math.max(0.6, W / 600));
   const padR = compact ? 6 : 44;
-  const padT = 14;
+  const padT = marks.some((m) => !m.below) ? 24 : 14;
   const volH = vol ? Math.round(46 * k) : 0;
   const subH = sub ? Math.round(90 * k) : 0;
   const mainH = Math.round(height * k);
   // 標在 K 棒下方的標籤（例如「▲ 最低」）要預留空間，不然會被圖的下緣切掉
-  const markB = marks.some((m) => m.below) ? 18 : 0;
+  const markB = marks.some((m) => m.below) ? 24 : 0;
   const totalH = padT + mainH + markB + (vol ? volH + 6 : 0) + (sub ? subH + 18 : 0) + 6;
   const n = bars.length;
   const step = (W - padR - 4) / n;
@@ -271,13 +271,20 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
       {segs.map((s, i) => (
         <line key={i} x1={x(s.i1)} y1={y(s.v1)} x2={x(s.i2)} y2={y(s.v2)} stroke={s.color} strokeWidth={s.width ?? 2} strokeDasharray={s.dash ? '5 4' : undefined} />
       ))}
-      {marks.map((m, i) => (
-        <g key={i}>
-          <text x={clampX(x(m.i), `▲ ${m.text}`, 2, W - padR)} y={m.below ? y(m.v) + 16 : y(m.v) - 8} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: m.color }}>
-            {m.below ? '▲' : '▼'} {m.text}
-          </text>
-        </g>
-      ))}
+      {marks.map((m, i) => {
+        // 小三角形尖端對準那根 K 棒的最高／最低點，文字放在三角形正上方（或正下方）
+        const px = x(m.i);
+        const py = y(m.v);
+        const tri = m.below ? `${px},${py + 3} ${px - 4.5},${py + 10} ${px + 4.5},${py + 10}` : `${px},${py - 3} ${px - 4.5},${py - 10} ${px + 4.5},${py - 10}`;
+        return (
+          <g key={i}>
+            <polygon points={tri} style={{ fill: m.color }} />
+            <text x={clampX(px, m.text, 2, W - padR)} y={m.below ? py + 23 : py - 14} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: m.color }}>
+              {m.text}
+            </text>
+          </g>
+        );
+      })}
       {vol &&
         vol.map((v, i) => {
           const b = bars[i]!;
@@ -516,9 +523,11 @@ export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = 
   const padL = 4;
   const padR = 48;
   const padT = 18;
-  const padB = 22;
   const n = labels.length;
   const step = (W - padL - padR) / Math.max(1, n);
+  // 長條圖名字一行放不下時，改成上下交錯兩行，每根長條都有名字
+  const stagger = kind === 'bar' && n > 2 && labels.some((l) => textW(l, 10) + 6 > step) && labels.every((l) => textW(l, 10) + 6 <= step * 2);
+  const padB = stagger ? 34 : 22;
   const x = (i: number) => padL + step * (i + 0.5);
   const all = [...series.flatMap((s) => s.values.filter((v): v is number => v !== null)), ...refs.map((r) => r.v), ...(kind === 'bar' ? [0] : [])];
   let hi = Math.max(...all);
@@ -530,7 +539,7 @@ export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = 
   const fmt = (v: number) => `${v.toLocaleString('zh-TW', { maximumFractionDigits: digits })}${unit}`;
   // 標籤放得下才全部顯示；放不下就只標頭、中、尾
   const fits = labels.reduce((s, l) => s + textW(l, 10) + 8, 0) <= W - padL - padR;
-  const tickIdx = n <= 6 && fits ? labels.map((_, i) => i) : n <= 2 ? labels.map((_, i) => i) : [0, Math.round((n - 1) / 2), n - 1];
+  const tickIdx = ((n <= 6 || kind === 'bar') && fits) || stagger ? labels.map((_, i) => i) : n <= 2 ? labels.map((_, i) => i) : [0, Math.round((n - 1) / 2), n - 1];
   const bw = Math.max(2, (step * 0.7) / (kind === 'bar' ? series.length : 1));
   return (
     <div ref={box}>
@@ -541,16 +550,6 @@ export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = 
             <text x={W - padR + 4} y={y(t) + 4} className="text-[10px]" style={{ fill: MUTE }}>
               {fmt(t)}
             </text>
-          </g>
-        ))}
-        {refs.map((r, i) => (
-          <g key={`r${i}`}>
-            <line x1={padL} x2={W - padR} y1={y(r.v)} y2={y(r.v)} stroke={r.color ?? INK} strokeDasharray="5 4" strokeWidth={1.3} />
-            {r.label && (
-              <text x={padL + 4} y={y(r.v) - 4} className="text-[11px] font-bold" style={{ fill: r.color ?? INK }}>
-                {r.label}
-              </text>
-            )}
           </g>
         ))}
         {kind === 'bar'
@@ -570,6 +569,17 @@ export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = 
               });
               return <path key={si} d={d} fill="none" stroke={s.color ?? BRAND} strokeWidth={2} />;
             })}
+        {/* 參考線畫在長條之後，才不會被長條蓋住 */}
+        {refs.map((r, i) => (
+          <g key={`r${i}`}>
+            <line x1={padL} x2={W - padR} y1={y(r.v)} y2={y(r.v)} stroke={r.color ?? INK} strokeDasharray="5 4" strokeWidth={1.3} />
+            {r.label && (
+              <text x={padL + 4} y={y(r.v) - 5} className="text-[11px] font-bold" style={{ fill: r.color ?? INK, paintOrder: 'stroke', stroke: 'rgb(var(--surface))', strokeWidth: 4, strokeLinejoin: 'round' }}>
+                {r.label}
+              </text>
+            )}
+          </g>
+        ))}
         {marks.map((m, i) => {
           const v = series[0]!.values[m.i];
           if (v === null || v === undefined) return null;
@@ -583,7 +593,7 @@ export function SeriesChart({ labels, series, kind = 'line', refs = [], marks = 
           );
         })}
         {tickIdx.map((i) => (
-          <text key={`t${i}`} x={x(i)} y={padT + height + 16} textAnchor={i === 0 && n > 6 ? 'start' : i === n - 1 && n > 6 ? 'end' : 'middle'} className="text-[10px]" style={{ fill: MUTE }}>
+          <text key={`t${i}`} x={x(i)} y={padT + height + 16 + (stagger && i % 2 ? 13 : 0)} textAnchor={tickIdx.length < n && i === 0 ? 'start' : tickIdx.length < n && i === n - 1 ? 'end' : 'middle'} className="text-[10px]" style={{ fill: MUTE }}>
             {labels[i]}
           </text>
         ))}
@@ -622,9 +632,9 @@ export function Steps({ title = '圖解', hint, items }: { title?: string; hint?
     <Frame title={title} hint={hint}>
       <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
         {items.map((it, i) => (
-          <li key={it.title} className="flex flex-1 flex-col sm:flex-row sm:items-center">
+          <li key={it.title} className="flex flex-1 flex-col sm:min-w-0 sm:flex-row sm:items-stretch">
             <div className="flex-1 rounded-lg border border-line-soft bg-paper/50 p-3">
-              <p className="flex items-center gap-2 font-bold text-ink">
+              <p className="flex items-center gap-2 font-bold text-ink sm:flex-col sm:items-start sm:gap-1.5">
                 <span className="num inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-caption text-white">{it.icon ?? i + 1}</span>
                 {it.title}
               </p>
