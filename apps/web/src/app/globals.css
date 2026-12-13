@@ -38,6 +38,14 @@
     text-size-adjust: 100%;
     touch-action: pan-x pan-y;
   }
+  /* 平板橫放（觸控螢幕、寬 1100 以上，例如 11 吋平板橫放 1180）：資料頁的字大一級（112.5%）。2026-12-14 使用者用對照頁選的結果。
+     寬度不到 1100 的平板不放大：頁首選單放不下（1024 寬會擠出 94px）。
+     手機與筆電（滑鼠）不變；學習區的字在平板上已經剛好，所以避開（學習區外框有 data-zys-learn）。 */
+  @media (min-width: 1100px) and (pointer: coarse) {
+    html:not(:has([data-zys-learn])) {
+      font-size: calc(18px * var(--text-scale, 1));
+    }
+  }
   body {
     @apply bg-paper font-sans text-ink antialiased;
     /* 中文內文:行距與字距略放寬,密集的段落才好讀(數字、表格用等寬字型,不加字距) */
