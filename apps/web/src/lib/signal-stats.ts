@@ -1,4 +1,4 @@
-/** 由 scratch/signal-stats.mjs 自動產生，請不要手改。每個訊號出現後 10 個交易日的漲跌統計（up：上漲比例 %、avg／med：平均／中位數報酬 %）。 */
+/** 由 scripts/signal-stats.mjs 自動產生，請不要手改。每個訊號出現後 10 個交易日的漲跌統計（up：上漲比例 %、avg／med：平均／中位數報酬 %）。 */
 export const SIGNAL_STATS = {
   "from": "2025-10-01",
   "to": "2026-12-11",
