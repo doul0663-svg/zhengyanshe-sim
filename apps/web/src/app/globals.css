@@ -46,6 +46,12 @@
   }
   h1, h2, h3 {
     @apply font-serif;
+    /* 標題要換行時，兩行切得差不多長，不會只剩一兩個字掉到下一行 */
+    text-wrap: balance;
+  }
+  /* 段落與清單：避免最後一行只剩一個字（孤字）。不支援的瀏覽器會自動忽略，不影響版面 */
+  p, li, dd, dt, figcaption, blockquote, td, th, label, summary {
+    text-wrap: pretty;
   }
   :focus-visible {
     outline: 2px solid rgb(var(--brand));
