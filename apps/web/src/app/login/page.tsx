@@ -32,7 +32,7 @@ export default function LoginPage() {
     if (mode === 'forgot') {
       // 不論這個 Email 有沒有註冊,回應都一樣,避免被拿來探測誰有帳號
       await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/login/reset` });
-      setNotice('如果這個 Email 已註冊，重設密碼的信會在幾分鐘內寄到。沒收到請先看垃圾信件匣，仍然沒有再找社團幹部。');
+      setNotice('如果這個 Email 已註冊，重設密碼的信會在幾分鐘內寄到。寄件者是「K線氣象台」，信常會被放進「垃圾郵件」，收件匣沒看到請先去那裡找；找到後按「回報為非垃圾郵件」，以後的信就會進收件匣。信裡的連結一小時內有效，仍然沒收到請找社團幹部。');
       setBusy(false);
       return;
     }
