@@ -199,7 +199,9 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
   // 窄螢幕時高度跟著縮，但不低於 6 成，避免圖變得又高又擠
   const k = Math.min(1, Math.max(0.6, W / 600));
   const padR = compact ? 6 : 44;
-  const padT = marks.some((m) => !m.below) ? 24 : 14;
+  // 區塊標籤（例如「訊號日」「之後 10 天」）放在圖上方專用的一條，不壓到 K 棒
+  const zoneT = zones.some((z) => z.label) ? 16 : 0;
+  const padT = (marks.some((m) => !m.below) ? 24 : 14) + zoneT;
   const volH = vol ? Math.round(46 * k) : 0;
   const subH = sub ? Math.round(90 * k) : 0;
   const mainH = Math.round(height * k);
@@ -236,9 +238,9 @@ export function MiniChart({ bars, overlays = [], hlines = [], segs = [], marks =
     <svg viewBox={`0 0 ${W} ${totalH}`} className="block w-full" role="img" aria-label="模擬 K 線圖">
       {zones.map((z, i) => (
         <g key={i}>
-          <rect x={x(z.i1) - step / 2} y={padT} width={x(z.i2) - x(z.i1) + step} height={mainH} fill={z.color} opacity={0.12} />
+          <rect x={x(z.i1) - step / 2} y={padT - zoneT} width={x(z.i2) - x(z.i1) + step} height={mainH + zoneT} fill={z.color} opacity={z.i1 === z.i2 ? 0.3 : 0.12} />
           {z.label && (
-            <text x={clampX((x(z.i1) + x(z.i2)) / 2, z.label, 2, W - padR)} y={padT + 12} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: z.color }}>
+            <text x={clampX((x(z.i1) + x(z.i2)) / 2, z.label, 2, W - padR)} y={padT - zoneT + 12} textAnchor="middle" className="text-[11px] font-bold" style={{ fill: z.color }}>
               {z.label}
             </text>
           )}
