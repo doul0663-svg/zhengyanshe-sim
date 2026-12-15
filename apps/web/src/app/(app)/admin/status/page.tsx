@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MemberList } from '@/components/MemberList';
+import { UsageStats } from '@/components/UsageStats';
 import { fmtDateTime } from '@/lib/format';
 import { supabase } from '@/lib/supabase/client';
 
@@ -159,6 +160,8 @@ export default function StatusPage() {
           ? '自動更新看起來正常：各項資料都在最近幾天內。'
           : `有 ${problems.length + failedRecent.length} 項需要留意：${[...problems.map((p) => p.label), ...failedRecent.map(([j]) => JOB_LABEL[j] ?? j)].join('、')}。請確認 Worker 有在執行。`}
       </div>
+
+      <UsageStats />
 
       <MemberList />
 

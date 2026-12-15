@@ -29,6 +29,31 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     })();
   }, []);
 
+  // 使用情況紀錄：每天第一次打開網站時記一筆「今天有來」（管理員只看得到整體人數）。
+  // 同一台裝置一天只呼叫一次；分頁開著過夜、隔天切回來時也會補記。
+  useEffect(() => {
+    const touch = () => {
+      if (document.visibilityState !== 'visible') return;
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+      try {
+        if (localStorage.getItem('zys-active-day') === today) return;
+      } catch {
+        /* 讀不到就照樣記，資料庫本身不會重複 */
+      }
+      void supabase.rpc('touch_active').then(({ error }) => {
+        if (error) return;
+        try {
+          localStorage.setItem('zys-active-day', today);
+        } catch {
+          /* 存不了下次再記一次也沒關係 */
+        }
+      });
+    };
+    touch();
+    document.addEventListener('visibilitychange', touch);
+    return () => document.removeEventListener('visibilitychange', touch);
+  }, []);
+
   return (
     // 手機底部有固定分頁列(約 56px),所以整頁底部要留空間,頁尾才不會被蓋住
     <div className="flex min-h-screen flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
