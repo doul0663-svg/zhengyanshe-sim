@@ -96,7 +96,8 @@ function chartFor(st: Stock, s: number, e: number, show: Show, extra: Partial<Mi
     const m = macdSeries(c);
     props.sub = { label: 'MACD', bars: cut(m.hist), lines: [{ values: cut(m.dif), color: MA5 }, { values: cut(m.dea), color: MA20 }], hlines: [0] };
   }
-  if (show === 'vol') props.vol = st.bars.slice(s, e).map((x) => x.v);
+  // 成交量每一題都畫：很多訊號的真假要看量有沒有放大（騙線提醒也常提到量）
+  props.vol = st.bars.slice(s, e).map((x) => x.v);
   return props;
 }
 
