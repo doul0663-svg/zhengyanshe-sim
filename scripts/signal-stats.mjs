@@ -1,5 +1,5 @@
 // 統計每個技術訊號出現後 10 個交易日的漲跌，寫進 apps/web/src/lib/signal-stats.ts（練習區揭曉答案時用）
-// 用法：在專案根目錄執行 node --env-file=.env scripts/signal-stats.mjs（資料累積更多後可重跑，數字會更新）
+// 用法：在專案根目錄執行 npx tsx --env-file=.env scripts/signal-stats.mjs（資料累積更多後可重跑，數字會更新）
 import fs from 'node:fs';
 import { findSignals, SIGNALS, HORIZON } from '../apps/web/src/lib/signals.ts';
 
@@ -33,7 +33,7 @@ async function one(code) {
   if (b.reduce((s, x) => s + x.v, 0) / b.length < MIN_VOL) return;
   used++;
   if (rows[0].date < first) first = rows[0].date;
-  const sig = findSignals(b);
+  const sig = findSignals(b).hits;
   const end = b.length - HORIZON;
   for (const s of SIGNALS) for (const i of sig[s.id]) if (i < end) rets[s.id].push(b[i + HORIZON].c / b[i].c - 1);
   for (let i = 30; i < end; i++) base.push(b[i + HORIZON].c / b[i].c - 1);
